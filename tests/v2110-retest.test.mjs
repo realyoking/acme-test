@@ -4,9 +4,9 @@ import fs from 'node:fs';
 import assert from 'node:assert';
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const tycoon = fs.readFileSync(new URL('../tycoon3d.js', import.meta.url), 'utf8');
-assert.ok(html.includes('v0.22.4'), 'version bumped');
+assert.ok(html.includes('v0.22.6'), 'version bumped');
 for (const f of ['school.js','tycoon3d.js','auth.js'])
-  assert.ok(html.includes(f + '?v=0.22.4'), f + ' cache-busted');
+  assert.ok(html.includes(f + '?v=0.22.6'), f + ' cache-busted');
 // v0.21.12 superseded: static underlay ABOVE canvas (opaque blue canvas
 // was covering the z0 underlay); see v2111-retest.test.mjs
 assert.ok(html.includes('.ty-fallback{position:absolute;inset:0;z-index:1'), 'underlay below canvas (v0.21.12)');
