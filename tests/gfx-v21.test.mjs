@@ -45,7 +45,7 @@ assert.ok(n[4 * 4 + 2] < 255 && n[4 * 4 + 2] > 128, 'z stays dominant');
 // settings toggle + version wiring present in index.html
 const index = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 assert.ok(index.includes('id="gfxToggle"') && index.includes('高畫質') && index.includes('慳電模式'));
-assert.ok(index.includes('v0.22.4'));
+assert.ok(index.includes('v0.22.6'));
 for (const f of ['tycoon3d.js', 'street.js', 'boss3d.js']) {
   const scene = fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
   assert.ok(scene.includes("from './gfx.js?v=0.21.0'"), f + ' imports gfx');
