@@ -8,9 +8,9 @@ const tycoon = fs.readFileSync(new URL('../tycoon3d.js', import.meta.url), 'utf8
 const auth = fs.readFileSync(new URL('../auth.js', import.meta.url), 'utf8');
 const school = fs.readFileSync(new URL('../school.js', import.meta.url), 'utf8');
 
-assert.ok(html.includes('v0.22.4'), 'version bumped');
+assert.ok(html.includes('v0.22.6'), 'version bumped');
 for (const f of ['school.js', 'tycoon3d.js', 'auth.js'])
-  assert.ok(html.includes(f + '?v=0.22.4'), f + ' cache-busted');
+  assert.ok(html.includes(f + '?v=0.22.6'), f + ' cache-busted');
 
 // grading: paper consumed before paying, close button exists
 assert.ok(html.includes('actMarking.paper=null; /* consume first'), 'paper consumed first');
@@ -24,7 +24,7 @@ assert.ok(html.includes('try{renderTy();}catch(e){}'), 'actGain render guarded')
 
 // toast + marking button clear the 2-row action grid (~210px)
 assert.ok(html.includes('#toast{position:fixed;left:50%;bottom:calc(300px'), 'toast raised');
-assert.ok(html.includes('#actMarkBtn{position:absolute;z-index:5;right:12px;bottom:calc(222px'),
+assert.ok(html.includes('#actMarkBtn{position:absolute;z-index:5;right:10px;bottom:calc(222px'),
   'marking button above actions');
 
 // top bars wrap instead of cutting text; clock hidden in gameplay screens
