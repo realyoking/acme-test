@@ -25,9 +25,18 @@
   var NIGHT = { fee: 1.25, spawn: 1.35, moodDrain: 3 };
   /* 考試日: 90s, fee +50%, answer reward +50%, hands ~2x, 10-min cooldown */
   var EXAM = { seconds: 90, cooldownMs: 600000, fee: 1.5, answer: 1.5, hand: 0.55 };
-  function examBonus(servedDuring, buildingLv, scholarshipLv) {
-    var per = 8 + clampInt(buildingLv, 1, 15, 1) * 2 + clampInt(scholarshipLv, 0, 10, 0) * 3;
-    return Math.min(3000, Math.max(0, Math.floor(servedDuring) || 0) * per);
+  /* v0.22.6: settlement scales with current tuition fee, so it stays
+     worth it late-game. per student = max(old flat rate, fee/2);
+     cap = max($3,000, fee x 60). No fee passed = old behaviour. */
+  function examPerStudent(buildingLv, scholarshipLv, fee) {
+    var flat = 8 + clampInt(buildingLv, 1, 15, 1) * 2 + clampInt(scholarshipLv, 0, 10, 0) * 3;
+    var f = Math.max(0, Number(fee) || 0);
+    return Math.max(flat, Math.round(f * 0.5) + clampInt(scholarshipLv, 0, 10, 0) * 3);
+  }
+  function examBonus(servedDuring, buildingLv, scholarshipLv, fee) {
+    var per = examPerStudent(buildingLv, scholarshipLv, fee);
+    var cap = Math.max(3000, Math.round((Math.max(0, Number(fee) || 0)) * 60));
+    return Math.min(cap, Math.max(0, Math.floor(servedDuring) || 0) * per);
   }
   /* combined multipliers, hard-capped so modes+buffs can't snowball */
   function modeMults(state, now) {
@@ -85,7 +94,7 @@
     clampBoard: clampBoard, clampFlyer: clampFlyer,
     boardCost: boardCost, flyerCost: flyerCost,
     PRICING: PRICING, pricing: pricing, NIGHT: NIGHT, EXAM: EXAM,
-    examBonus: examBonus, modeMults: modeMults,
+    examBonus: examBonus, examPerStudent: examPerStudent, modeMults: modeMults,
     DAILY_POOL: DAILY_POOL, dailyMissions: dailyMissions, dateKey: dateKey
   };
 })(typeof window !== 'undefined' ? window : globalThis);
