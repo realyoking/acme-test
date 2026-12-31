@@ -5,9 +5,9 @@ import assert from 'node:assert';
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const version = JSON.parse(fs.readFileSync(new URL('../version.json', import.meta.url), 'utf8'));
 
-assert.equal(version.version, '0.22.5', 'version.json bumped');
-assert.ok(html.includes("window.ACME_VERSION='0.22.5'"), 'ACME_VERSION bumped');
-assert.ok(!html.includes('0.22.4'), 'no stale 0.22.4 refs in index');
+assert.equal(version.version, '0.22.6', 'version.json bumped');
+assert.ok(html.includes("window.ACME_VERSION='0.22.6'"), 'ACME_VERSION bumped');
+assert.ok(!html.includes('?v=0.22.5'), 'no stale cache-busters in index');
 
 // compact pill: 44px tappable, no subtitle line
 const css = html.match(/#actMarkBtn\{[^}]+\}/)[0];
