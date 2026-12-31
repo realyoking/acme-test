@@ -512,18 +512,18 @@
       '<div class="sc-3dwrap" id="sc3dWrap" style="display:none"><div id="sc3d" style="position:absolute;inset:0"></div></div>' +
       '<div class="sc-campus" id="scCampus">' +
       '<div class="sc-path"></div>' +
-      '<div class="sc-main">' + mainBuildingSvg() + '<img class="sc-main-logo" src="assets/school-logo-shield.webp?v=0.22.4" alt="" data-fb="🏫"></div>' +
+      '<div class="sc-main">' + mainBuildingSvg() + '<img class="sc-main-logo" src="assets/school-logo-shield.webp?v=0.22.6" alt="" data-fb="🏫"></div>' +
       '<div class="sc-tree" style="left:2%;top:30%">🌳</div>' +
       '<div class="sc-tree" style="right:2%;top:30%">🌳</div>' +
       '<div class="sc-tree" style="left:6%;top:82%">🌲</div>' +
       '<div class="sc-tree" style="right:6%;top:82%">🌲</div>' +
       '<div id="scPlots"></div>' +
       '<div id="scWalkers"></div>' +
-      '<div class="sc-gate"><img class="sc-gate-logo" src="assets/school-logo.webp?v=0.22.4" data-fb="🏫" alt="' + SCHOOL_NAME + '校徽"><span class="sc-gate-sign">' + SCHOOL_NAME + '</span></div>' +
+      '<div class="sc-gate"><img class="sc-gate-logo" src="assets/school-logo.webp?v=0.22.6" data-fb="🏫" alt="' + SCHOOL_NAME + '校徽"><span class="sc-gate-sign">' + SCHOOL_NAME + '</span></div>' +
       '</div>' +
       '<div class="sc-hud">' +
-      '<span class="sc-title"><img src="assets/school-logo-shield.webp?v=0.22.4" alt="" data-fb="🏫">' + SCHOOL_NAME + '</span>' +
-      '<span class="sc-pill" id="scCoinsPill"><img src="assets/coins.webp?v=0.22.4" alt="" data-fb="🪙">$<span id="scCoins">0</span></span>' +
+      '<span class="sc-title"><img src="assets/school-logo-shield.webp?v=0.22.6" alt="" data-fb="🏫">' + SCHOOL_NAME + '</span>' +
+      '<span class="sc-pill" id="scCoinsPill"><img src="assets/coins.webp?v=0.22.6" alt="" data-fb="🪙">$<span id="scCoins">0</span></span>' +
       '<button class="sc-back" id="scBack">返補習社 ⌂</button>' +
       '</div>' +
       '<div class="sc-bonus" id="scBonus"></div>' +
