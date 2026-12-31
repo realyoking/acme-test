@@ -5,7 +5,7 @@ import assert from 'node:assert';
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const boss = fs.readFileSync(new URL('../boss3d.js', import.meta.url), 'utf8');
 
-assert.ok(html.includes('v0.22.4'), 'version bumped');
+assert.ok(html.includes('v0.22.6'), 'version bumped');
 for (const hp of [900, 1350, 1400, 1900])
   assert.ok(html.includes('hp:' + hp + ',throwDmg:'), 'boss HP ' + hp);
 for (const [kind, name] of [
