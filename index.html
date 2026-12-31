@@ -11,7 +11,7 @@
    (Cache-Control: max-age=600) and in-app browsers may ignore hard refresh,
    so dih still saw v0.21.12 after v0.22.0 shipped. Check version.json
    no-store on load; if it differs, reload once with a cache-busting ?v=. */
-window.ACME_VERSION='0.22.7';
+window.ACME_VERSION='0.22.8';
 (function(){try{
   if(sessionStorage.getItem('acmeVerTried')===window.ACME_VERSION)return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'})
@@ -33,14 +33,14 @@ window.ACME_VERSION='0.22.7';
      on first entry (only icon-book+coins were in the loading preload list).
      Preload every critical icon up front, versioned to match the <img> src
      so the preload actually hits the same cache entry. -->
-<link rel="preload" as="image" href="assets/icon-homework.webp?v=0.22.7">
-<link rel="preload" as="image" href="assets/icon-quiz.webp?v=0.22.7">
-<link rel="preload" as="image" href="assets/icon-recruit.webp?v=0.22.7">
-<link rel="preload" as="image" href="assets/icon-book.webp?v=0.22.7">
-<link rel="preload" as="image" href="assets/icon-boss.webp?v=0.22.7">
-<link rel="preload" as="image" href="assets/icon-fix.webp?v=0.22.7">
-<link rel="preload" as="image" href="assets/coins.webp?v=0.22.7">
-<link rel="preload" as="image" href="assets/school-logo-shield.webp?v=0.22.7">
+<link rel="preload" as="image" href="assets/icon-homework.webp?v=0.22.8">
+<link rel="preload" as="image" href="assets/icon-quiz.webp?v=0.22.8">
+<link rel="preload" as="image" href="assets/icon-recruit.webp?v=0.22.8">
+<link rel="preload" as="image" href="assets/icon-book.webp?v=0.22.8">
+<link rel="preload" as="image" href="assets/icon-boss.webp?v=0.22.8">
+<link rel="preload" as="image" href="assets/icon-fix.webp?v=0.22.8">
+<link rel="preload" as="image" href="assets/coins.webp?v=0.22.8">
+<link rel="preload" as="image" href="assets/school-logo-shield.webp?v=0.22.8">
 <script>
 /* v0.22.5 icon guard: an icon must NEVER stay blank. On any <img> error
    (network blip, stale/404 cache entry, CDN hiccup): retry once with the
@@ -1119,7 +1119,7 @@ document.addEventListener('DOMContentLoaded',function(){
       <button class="settings-close" id="settingsClose" aria-label="關閉設定">✕</button>
     </div>
     <div class="settings-row" id="accountRow" style="display:none"><span class="k">校長帳號</span><span class="v" id="accountName"></span></div>
-    <div class="settings-row"><span class="k">版本</span><span class="v">v0.22.7</span></div>
+    <div class="settings-row"><span class="k">版本</span><span class="v">v0.22.8</span></div>
     <button class="settings-row" id="gfxToggle" type="button">
       <span class="k">畫質<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">撳一下切換 · 會重新載入</small></span>
       <span class="gfx-pill" id="gfxPill">高畫質</span>
@@ -1153,7 +1153,7 @@ document.addEventListener('DOMContentLoaded',function(){
   <!-- v0.21.12: static 2D classroom UNDERLAY below the canvas; watchdog reveals it only after a grace period if 3D paint is never proven -->
   <div class="ty-fallback" id="tyFallback"><img class="bg" src="assets/bg-classroom.webp" alt=""><div class="chip">平面課室模式（3D 顯示唔到，自動重試緊）</div><div class="seats"><div class="seat"><img class="stu" src="assets/char-student.webp" alt=""><img class="desk" src="assets/desk.webp" alt=""></div><div class="seat"><img class="stu" src="assets/student-girl1.webp" alt=""><img class="desk" src="assets/desk.webp" alt=""></div><div class="seat"><img class="stu" src="assets/student-boy2.webp" alt=""><img class="desk" src="assets/desk.webp" alt=""></div><div class="seat"><img class="stu" src="assets/student-girl2.webp" alt=""><img class="desk" src="assets/desk.webp" alt=""></div><div class="seat"><img class="stu" src="assets/char-student.webp" alt=""><img class="desk" src="assets/desk.webp" alt=""></div></div></div>
   <div class="ty-hud">
-    <span class="ty-pill"><img src="assets/coins.webp?v=0.22.7" alt="" data-fb="🪙">$<span id="tyCoins">0</span></span>
+    <span class="ty-pill"><img src="assets/coins.webp?v=0.22.8" alt="" data-fb="🪙">$<span id="tyCoins">0</span></span>
     <span class="ty-pill">🎓 <span id="tyStudents">0</span><small>累計學生</small></span>
     <span class="ty-pill">🏢 Lv<span id="tyLevel">1</span><small id="tyBuildingName">破舊細課室</small></span>
     <span class="ty-pill rep">⭐<span id="tyRep">1.0</span></span>
@@ -1187,14 +1187,14 @@ document.addEventListener('DOMContentLoaded',function(){
         <div class="book-page on" id="bookPage-shop">
           <div class="book-head">
             <span class="book-stamp">商店</span>
-            <span class="ty-pill"><img src="assets/coins.webp?v=0.22.7" alt="" data-fb="🪙">$<span id="tyMarketCoins">0</span></span>
+            <span class="ty-pill"><img src="assets/coins.webp?v=0.22.8" alt="" data-fb="🪙">$<span id="tyMarketCoins">0</span></span>
             <button class="book-close" data-book-close aria-label="閂校簿">✕</button>
           </div>
           <p class="book-sub">買嘢升級課室，學生溫得快啲、學費收多啲、聲譽升得高啲。</p>
           <div id="tyShop"></div>
           <div id="casinoBox" style="margin-top:16px;padding:14px;border:3px dashed #d62839;border-radius:18px;background:#fff3f3">
             <b style="font-size:19px">🎰 補習社幸運輪盤 Casino</b>
-            <p style="margin:6px 0;font-size:13px;color:#5a6a8a;font-weight:700">用遊戲錢下注，轉中倍數贏錢；長玩會蝕，係 money sink 嚟㗎，量力而為！</p>
+            <p style="margin:6px 0;font-size:13px;color:#5a6a8a;font-weight:700">用遊戲錢下注，倍數 ×0–×50（×0 乜都冇、最高 ×50），轉中倍數贏錢；長玩會蝕，係 money sink 嚟㗎，量力而為！</p>
             <div id="casinoWheel" style="font-size:34px;text-align:center;padding:8px">🎡</div>
             <div id="casinoBtns" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"></div>
             <p id="casinoMsg" style="text-align:center;font-weight:900;margin:8px 0 0"></p>
@@ -1203,7 +1203,7 @@ document.addEventListener('DOMContentLoaded',function(){
         <div class="book-page" id="bookPage-staff">
           <div class="book-head">
             <span class="book-stamp">員工</span>
-            <span class="ty-pill"><img src="assets/coins.webp?v=0.22.7" alt="" data-fb="🪙">$<span id="tyStaffCoins">0</span></span>
+            <span class="ty-pill"><img src="assets/coins.webp?v=0.22.8" alt="" data-fb="🪙">$<span id="tyStaffCoins">0</span></span>
             <button class="book-close" data-book-close aria-label="閂校簿">✕</button>
           </div>
           <p class="book-sub">打贏老師先請得到佢哋。請咗之後喺度派佢去邊層、調人工、睇心情：人工每 60 秒出一次，心情越好教得越勁，冇糧出會罷工㗎！</p>
@@ -1221,7 +1221,7 @@ document.addEventListener('DOMContentLoaded',function(){
         <div class="book-page" id="bookPage-missions">
           <div class="book-head">
             <span class="book-stamp">任務</span>
-            <span class="ty-pill"><img src="assets/coins.webp?v=0.22.7" alt="" data-fb="🪙">$<span id="tyMissionCoins">0</span></span>
+            <span class="ty-pill"><img src="assets/coins.webp?v=0.22.8" alt="" data-fb="🪙">$<span id="tyMissionCoins">0</span></span>
             <button class="book-close" data-book-close aria-label="閂校簿">✕</button>
           </div>
           <p class="book-sub">功課表嚟㗎，做完老師俾獎金，幫你儲錢請 Billy。</p>
@@ -1242,7 +1242,7 @@ document.addEventListener('DOMContentLoaded',function(){
         <div class="book-page" id="bookPage-modes">
           <div class="book-head">
             <span class="book-stamp">玩法</span>
-            <span class="ty-pill"><img src="assets/coins.webp?v=0.22.7" alt="" data-fb="🪙">$<span id="tyModesCoins">0</span></span>
+            <span class="ty-pill"><img src="assets/coins.webp?v=0.22.8" alt="" data-fb="🪙">$<span id="tyModesCoins">0</span></span>
             <button class="book-close" data-book-close aria-label="閂校簿">✕</button>
           </div>
           <p class="book-sub">唔同玩法，唔同賺法：定價、夜間班、考試日，全部有取捨，揀啱你間補習社嘅打法。</p>
@@ -1260,7 +1260,7 @@ document.addEventListener('DOMContentLoaded',function(){
         <div class="book-page" id="bookPage-weapons">
           <div class="book-head">
             <span class="book-stamp">武器店</span>
-            <span class="ty-pill"><img src="assets/coins.webp?v=0.22.7" alt="" data-fb="🪙">$<span id="tyWeaponCoins">0</span></span>
+            <span class="ty-pill"><img src="assets/coins.webp?v=0.22.8" alt="" data-fb="🪙">$<span id="tyWeaponCoins">0</span></span>
             <button class="book-close" data-book-close aria-label="閂校簿">✕</button>
           </div>
           <p class="book-sub">文具即係武器。一開始只有鉛筆槍，其他要用金幣買，愈勁愈貴，買完永久擁有。</p>
@@ -1296,14 +1296,14 @@ document.addEventListener('DOMContentLoaded',function(){
     </div>
   </div>
   <div class="ty-actions">
-    <button class="ty-btn" id="tyHomework"><img src="assets/icon-homework.webp?v=0.22.7" alt="" data-fb="📚"><b>派功課</b><small id="tyHomeworkInfo">全班加速</small></button>
-    <button class="ty-btn" id="tyQuiz"><img src="assets/icon-quiz.webp?v=0.22.7" alt="" data-fb="📝"><b>開小測</b><small>答啱有獎金</small></button>
-    <button class="ty-btn" id="tyRecruit"><img src="assets/icon-recruit.webp?v=0.22.7" alt="" data-fb="🎒"><b>招生日</b><small id="tyRecruitInfo">即刻嚟一班學生</small></button>
-    <button class="ty-btn" id="tyBook"><span id="tyBookBadge"></span><img src="assets/icon-book.webp?v=0.22.7" alt="" data-fb="📖"><b>校簿</b><small>商店 · 玩法 · 員工</small></button>
-    <button class="ty-btn" id="tyBoss"><img src="assets/icon-boss.webp?v=0.22.7" alt="" data-fb="⚔️"><b id="tyBossName">挑戰 Billy</b><small id="tyBossInfo">賺夠 $500 解鎖</small></button>
-    <button class="ty-btn" id="tyFix"><img src="assets/icon-fix.webp?v=0.22.7" alt="" data-fb="🔧"><b>維修</b><small id="tyFixInfo">一切正常</small></button>
+    <button class="ty-btn" id="tyHomework"><img src="assets/icon-homework.webp?v=0.22.8" alt="" data-fb="📚"><b>派功課</b><small id="tyHomeworkInfo">全班加速</small></button>
+    <button class="ty-btn" id="tyQuiz"><img src="assets/icon-quiz.webp?v=0.22.8" alt="" data-fb="📝"><b>開小測</b><small>答啱有獎金</small></button>
+    <button class="ty-btn" id="tyRecruit"><img src="assets/icon-recruit.webp?v=0.22.8" alt="" data-fb="🎒"><b>招生日</b><small id="tyRecruitInfo">即刻嚟一班學生</small></button>
+    <button class="ty-btn" id="tyBook"><span id="tyBookBadge"></span><img src="assets/icon-book.webp?v=0.22.8" alt="" data-fb="📖"><b>校簿</b><small>商店 · 玩法 · 員工</small></button>
+    <button class="ty-btn" id="tyBoss"><img src="assets/icon-boss.webp?v=0.22.8" alt="" data-fb="⚔️"><b id="tyBossName">挑戰 Billy</b><small id="tyBossInfo">賺夠 $500 解鎖</small></button>
+    <button class="ty-btn" id="tyFix"><img src="assets/icon-fix.webp?v=0.22.8" alt="" data-fb="🔧"><b>維修</b><small id="tyFixInfo">一切正常</small></button>
     <button class="ty-btn" id="tyLayout"><span style="font-size:30px;line-height:1">🪑</span><b>佈置</b><small>自己擺枱櫈</small></button>
-    <button class="ty-btn" id="tySchool"><img src="assets/school-logo-shield.webp?v=0.22.7" alt="" data-fb="🏫" style="height:38px;width:auto;display:block;margin:0 auto"><b>學校</b><small>唐子深紀念書院</small></button>
+    <button class="ty-btn" id="tySchool"><img src="assets/school-logo-shield.webp?v=0.22.8" alt="" data-fb="🏫" style="height:38px;width:auto;display:block;margin:0 auto"><b>學校</b><small>唐子深紀念書院</small></button>
   </div>
   <div id="tyEditBar" aria-label="佈置模式">
     <p id="tyEditInfo">🪑 佈置模式<small>拖枱櫈去你想擺嘅位</small></p>
@@ -1322,7 +1322,7 @@ document.addEventListener('DOMContentLoaded',function(){
   <div id="stCanvas"></div>
   <div class="st-hud">
     <span class="st-title">🏙️ 補習街</span>
-    <span class="st-pill"><img src="assets/coins.webp?v=0.22.7" alt="" data-fb="🪙">$<span id="stCoins">0</span></span>
+    <span class="st-pill"><img src="assets/coins.webp?v=0.22.8" alt="" data-fb="🪙">$<span id="stCoins">0</span></span>
     <span class="st-pill">🏢 Lv<span id="stMyLv">1</span></span>
     <span class="st-pill">🎓 入舖 <span id="stEntered">0</span></span>
     <button id="stBack" aria-label="返主畫面">⌂</button>
@@ -1452,13 +1452,13 @@ document.addEventListener('DOMContentLoaded',function(){
 <script src="active-core.js?v=0.17.0"></script>
 <script src="expansion-core.js?v=0.17.0"></script>
 <script src="daynight-core.js?v=0.20.0"></script>
-<script src="school.js?v=0.22.7"></script>
+<script src="school.js?v=0.22.8"></script>
 <script type="module" src="students.js?v=0.16.0"></script>
-<script type="module" src="school3d.js?v=0.22.7"></script>
-<script type="module" src="tycoon3d.js?v=0.22.7"></script>
-<script type="module" src="boss3d.js?v=0.22.7"></script>
-<script type="module" src="street.js?v=0.22.7"></script>
-<script type="module" src="auth.js?v=0.22.7"></script>
+<script type="module" src="school3d.js?v=0.22.8"></script>
+<script type="module" src="tycoon3d.js?v=0.22.8"></script>
+<script type="module" src="boss3d.js?v=0.22.8"></script>
+<script type="module" src="street.js?v=0.22.8"></script>
+<script type="module" src="auth.js?v=0.22.8"></script>
 <script>
 (function(){
   // Preload the poster that matches this screen's shape (same breakpoints as CSS).
@@ -1467,7 +1467,7 @@ document.addEventListener('DOMContentLoaded',function(){
     ratio<=1.5?'assets/poster-ipad.webp':'assets/poster-pc.webp';
   var homeSrc=ratio<=0.6?'assets/home-phone.webp':ratio<=1?'assets/home-square.webp':
     ratio<=1.5?'assets/home-ipad.webp':'assets/home-pc.webp';
-  var assets=[{src:posterSrc,name:'海報'},{src:homeSrc,name:'主畫面'},{src:'assets/pencil-bar.webp',name:'鉛筆'},{src:'assets/logo.webp',name:'遊戲標誌'},{src:'assets/byykstudio.webp',name:'工作室標誌'},{src:'assets/yk-icon.webp',name:'工作室標誌'},{src:'assets/char-mrslee.webp',name:'Mrs Lee'},{src:'assets/char-billy.webp?v=0.16.1',name:'Billy Au'},{src:'assets/char-windson.webp?v=0.16.1',name:'WindSon'},{src:'assets/char-chow.webp',name:'周老師'},{src:'assets/char-student.webp',name:'主角'},{src:'assets/char-mrslee-paper.webp',name:'Mrs Lee'},{src:'assets/char-billy-glasses.webp?v=0.16.1',name:'Billy Au'},{src:'assets/char-billy-pen.webp?v=0.16.1',name:'Billy Au'},{src:'assets/char-student-shocked.webp',name:'主角'},{src:'assets/bg-classroom.webp',name:'課室'},{src:'assets/bg-street.webp',name:'街道'},{src:'assets/bg-starter.webp',name:'新課室'},{src:'assets/char-student-run.webp',name:'主角'},{src:'assets/char-mrslee-chase.webp',name:'Mrs Lee'},{src:'assets/char-billy-write.webp?v=0.16.1',name:'Billy Au'},{src:'assets/char-student-idea.webp',name:'主角'},{src:'assets/desk.webp',name:'枱櫈'},{src:'assets/coins.webp?v=0.22.7',name:'金幣'},{src:'assets/paper.webp',name:'校簿'},{src:'assets/icon-book.webp?v=0.22.7',name:'校簿'},{src:'assets/icon-homework.webp?v=0.22.7',name:'派功課'},{src:'assets/icon-quiz.webp?v=0.22.7',name:'小測'},{src:'assets/icon-recruit.webp?v=0.22.7',name:'招生'},{src:'assets/icon-boss.webp?v=0.22.7',name:'挑戰'},{src:'assets/icon-fix.webp?v=0.22.7',name:'維修'},{src:'assets/school-logo-shield.webp?v=0.22.7',name:'學校'},{src:'assets/label-gold.webp',name:'校簿'},{src:'assets/student-girl1.webp',name:'小晴'},{src:'assets/student-boy2.webp',name:'阿軒'},{src:'assets/student-girl2.webp',name:'Mia'},{src:'assets/char-tangzisen.webp',name:'唐子森'}];
+  var assets=[{src:posterSrc,name:'海報'},{src:homeSrc,name:'主畫面'},{src:'assets/pencil-bar.webp',name:'鉛筆'},{src:'assets/logo.webp',name:'遊戲標誌'},{src:'assets/byykstudio.webp',name:'工作室標誌'},{src:'assets/yk-icon.webp',name:'工作室標誌'},{src:'assets/char-mrslee.webp',name:'Mrs Lee'},{src:'assets/char-billy.webp?v=0.16.1',name:'Billy Au'},{src:'assets/char-windson.webp?v=0.16.1',name:'WindSon'},{src:'assets/char-chow.webp',name:'周老師'},{src:'assets/char-student.webp',name:'主角'},{src:'assets/char-mrslee-paper.webp',name:'Mrs Lee'},{src:'assets/char-billy-glasses.webp?v=0.16.1',name:'Billy Au'},{src:'assets/char-billy-pen.webp?v=0.16.1',name:'Billy Au'},{src:'assets/char-student-shocked.webp',name:'主角'},{src:'assets/bg-classroom.webp',name:'課室'},{src:'assets/bg-street.webp',name:'街道'},{src:'assets/bg-starter.webp',name:'新課室'},{src:'assets/char-student-run.webp',name:'主角'},{src:'assets/char-mrslee-chase.webp',name:'Mrs Lee'},{src:'assets/char-billy-write.webp?v=0.16.1',name:'Billy Au'},{src:'assets/char-student-idea.webp',name:'主角'},{src:'assets/desk.webp',name:'枱櫈'},{src:'assets/coins.webp?v=0.22.8',name:'金幣'},{src:'assets/paper.webp',name:'校簿'},{src:'assets/icon-book.webp?v=0.22.8',name:'校簿'},{src:'assets/icon-homework.webp?v=0.22.8',name:'派功課'},{src:'assets/icon-quiz.webp?v=0.22.8',name:'小測'},{src:'assets/icon-recruit.webp?v=0.22.8',name:'招生'},{src:'assets/icon-boss.webp?v=0.22.8',name:'挑戰'},{src:'assets/icon-fix.webp?v=0.22.8',name:'維修'},{src:'assets/school-logo-shield.webp?v=0.22.8',name:'學校'},{src:'assets/label-gold.webp',name:'校簿'},{src:'assets/student-girl1.webp',name:'小晴'},{src:'assets/student-boy2.webp',name:'阿軒'},{src:'assets/student-girl2.webp',name:'Mia'},{src:'assets/char-tangzisen.webp',name:'唐子森'}];
   var loaded=0, failed=[], ready=false, shown=0, start=0, splashDone=false;
   var fill=document.getElementById('barFill'), pct=document.getElementById('loadPct'),
       status=document.getElementById('loadStatus'), bar=document.getElementById('bar');
@@ -2104,20 +2104,20 @@ document.addEventListener('DOMContentLoaded',function(){
      cost:function(){return upCost(2000,'notes');},buy:function(){upgradeItem('notes');}},
     /* v0.22.6 endgame money sinks (handteacher6): substantial prices,
        Lv10 each via upCost x1.9/lv — maxing all three sinks ~$160M */
-    {id:'goldstatue',icon:'🗿',name:'黃金校長像',fx:'學費 +$60／級 · 門面',lvl:function(){return lv('goldstatue');},
+    {id:'goldstatue',max:10,icon:'🗿',name:'黃金校長像',fx:'學費 +$60／級 · 門面',lvl:function(){return lv('goldstatue');},
      cost:function(){return upCost(25000,'goldstatue');},buy:function(){upgradeItem('goldstatue');}},
-    {id:'vipwing',icon:'💎',name:'VIP 貴賓翼',fx:'學費 +$150／級 · 富貴家長專區',lvl:function(){return lv('vipwing');},
+    {id:'vipwing',max:10,icon:'💎',name:'VIP 貴賓翼',fx:'學費 +$150／級 · 富貴家長專區',lvl:function(){return lv('vipwing');},
      cost:function(){return upCost(60000,'vipwing');},buy:function(){upgradeItem('vipwing');}},
-    {id:'empirecrown',icon:'👑',name:'帝國皇冠塔尖',fx:'學費 +$400／級 · 全街地標',lvl:function(){return lv('empirecrown');},
+    {id:'empirecrown',max:10,icon:'👑',name:'帝國皇冠塔尖',fx:'學費 +$400／級 · 全街地標',lvl:function(){return lv('empirecrown');},
      cost:function(){return upCost(150000,'empirecrown');},buy:function(){upgradeItem('empirecrown');}},
     /* v0.22.7 batch2 earning lines (handteacher6) */
-    {id:'onlinecourse',icon:'🎥',name:'網上課程平台',fx:'學費 +$25／級 · 全港招生',lvl:function(){return lv('onlinecourse');},
+    {id:'onlinecourse',max:10,icon:'🎥',name:'網上課程平台',fx:'學費 +$25／級 · 全港招生',lvl:function(){return lv('onlinecourse');},
      cost:function(){return upCost(8000,'onlinecourse');},buy:function(){upgradeItem('onlinecourse');}},
-    {id:'examcamp',icon:'⛺',name:'考試衝刺營',fx:'學費 +$45／級',lvl:function(){return lv('examcamp');},
+    {id:'examcamp',max:10,icon:'⛺',name:'考試衝刺營',fx:'學費 +$45／級',lvl:function(){return lv('examcamp');},
      cost:function(){return upCost(18000,'examcamp');},buy:function(){upgradeItem('examcamp');}},
-    {id:'franchise',icon:'🏪',name:'加盟分校授權',fx:'學費 +$90／級 · 被動收入',lvl:function(){return lv('franchise');},
+    {id:'franchise',max:10,icon:'🏪',name:'加盟分校授權',fx:'學費 +$90／級 · 被動收入',lvl:function(){return lv('franchise');},
      cost:function(){return upCost(40000,'franchise');},buy:function(){upgradeItem('franchise');}},
-    {id:'aiplatform',icon:'🤖',name:'AI 智能教學平台',fx:'學費 +$220／級',lvl:function(){return lv('aiplatform');},
+    {id:'aiplatform',max:10,icon:'🤖',name:'AI 智能教學平台',fx:'學費 +$220／級',lvl:function(){return lv('aiplatform');},
      cost:function(){return upCost(90000,'aiplatform');},buy:function(){upgradeItem('aiplatform');}}
   ];
   function renderShop(){
@@ -2127,7 +2127,7 @@ document.addEventListener('DOMContentLoaded',function(){
       var b=document.createElement('button');
       b.className='ty-btn'+(c===null?' owned':(ty.coins<c?' cant':''));
       var l=item.lvl?item.lvl():0;
-      b.innerHTML='<b>'+item.name+(l>0?' Lv'+l:'')+'</b><small>'+
+      b.innerHTML='<b>'+item.name+(item.max?' Lv'+l+'/'+item.max:(l>0?' Lv'+l:''))+'</b><small>'+
         (c===null?'MAX ✓':(l>0?'升級 $'+c:'$'+c))+'</small><span class="fx">'+item.fx+'</span>';
       b.addEventListener('click',function(){
         var cost=item.cost();
@@ -2241,7 +2241,10 @@ document.addEventListener('DOMContentLoaded',function(){
     document.getElementById('tyBoss').classList.toggle('cant',!!nb&&!nb.gate());
     document.getElementById('tyFixInfo').textContent=
       brokenDesk>=0?'有張枱壞咗！$120':'一切正常';
-    renderShop(); renderStaff(); renderMissions(); activeRender(); renderModeHud();
+    /* v0.22.8: isolate renderers — one throwing (shop/modes) must not
+       block the staff page refresh (dih: toggle/salary needed reopen) */
+    [renderStaff,renderShop,renderMissions,activeRender,renderModeHud]
+      .forEach(function(fn){try{fn();}catch(e){}});
     saveTy(); refreshContinue(); maybeScheduleStreetUnlock(1100);
   }
   function popText(x,y,text){
@@ -3168,7 +3171,11 @@ document.addEventListener('DOMContentLoaded',function(){
     return Math.round(t.trainBase*Math.pow(1.8,inst.level-1)/100)*100;
   }
   function afterStaffChange(){
-    normalizeStaff(); saveTy(); renderTy(); applyBuildingInterior(); armSpawner();
+    normalizeStaff(); saveTy();
+    try{renderStaff();}catch(e){} /* v0.22.8 immediate staff UI */
+    try{renderTy();}catch(e){}
+    try{applyBuildingInterior();}catch(e){}
+    armSpawner();
   }
   function hireStaff(typeId){
     var t=staffType(typeId);
@@ -3202,13 +3209,21 @@ document.addEventListener('DOMContentLoaded',function(){
       if(!autoBtn._wired){autoBtn._wired=true;
         autoBtn.addEventListener('click',function(){
           ty.autoStaff=!ty.autoStaff;
+          /* v0.22.8: reflect toggle instantly before heavy passes */
+          autoBtn.textContent=ty.autoStaff?'開緊 ✓':'未開';
+          autoBtn.classList.toggle('on',!!ty.autoStaff);
+          autoBtn.setAttribute('aria-pressed',ty.autoStaff?'true':'false');
           if(ty.autoStaff){
             var raised=autoSalaryPass(),tea=autoTeaPass();
-            syncStaffCounts(); saveTy(); renderTy();
+            syncStaffCounts(); saveTy();
+            try{renderStaff();}catch(e){}
+            try{renderTy();}catch(e){}
             showToast('🤖 自動管理開咗：人工至少 100%，心情低自動請珍奶，唔使逐個撳');
             if(tea.tea||tea.short||raised)setTimeout(function(){autoStaffToast(tea,raised);},2600);
           }else{
-            saveTy(); renderTy();
+            saveTy();
+            try{renderStaff();}catch(e){}
+            try{renderTy();}catch(e){}
             showToast('🤖 自動管理閂咗，員工要自己打理返喇');
           }
         });
