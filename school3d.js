@@ -1,4 +1,4 @@
-// 《補習社帝國》v0.22.0 — 唐子深紀念書院真 3D 七層大樓（dollhouse cutaway）。
+// 《補習社帝國》v0.22.2 — 唐子深紀念書院真 3D 七層大樓（dollhouse cutaway）。
 // 7 floors x 4 named rooms, drag to orbit, tap a room / classmate sprite,
 // lift selector focuses one floor (others dim). Phone-first: low mesh count
 // (~250 simple boxes), one 1024 shadow map in 高畫質， none in 慳電模式，
@@ -206,15 +206,14 @@ function setFloor(f) {
   const portrait = aspectNow() < 0.75;
   if (f < 0) {
     /* Portrait: fit a slightly cropped width so the 7 storeys fill the
-       space between the header/tabs and the bottom chips; shift the target
-       right/up so the building sits left of the lift column and below the
-       tabs instead of centred behind them. Outer room edges crop a little;
-       lift focus / drag orbit still reach every room. */
-    targetGoal.set(portrait ? 0.9 : 0, H / 2 + (portrait ? 0.9 : -0.4), 0);
-    distGoal = fitDist(portrait ? 14.8 : 18.6, H + 3.2);
+       space between the header/tabs/lift row and the bottom chips, shifted
+       down a little so it sits below the tabs instead of behind them.
+       Only the plinth edges crop; every room label stays on screen. */
+    targetGoal.set(0, H / 2 + (portrait ? 0.7 : -0.4), 0);
+    distGoal = fitDist(portrait ? 16.5 : 18.6, H + 3.2);
   } else {
-    targetGoal.set(portrait ? 0.7 : 0, f * FLOOR_H + FLOOR_H / 2 + (portrait ? 0.5 : 0), 0);
-    distGoal = fitDist(portrait ? 14.6 : 18.2, 6.4);
+    targetGoal.set(0, f * FLOOR_H + FLOOR_H / 2 + (portrait ? 0.4 : 0), 0);
+    distGoal = fitDist(portrait ? 16.3 : 18.2, 6.4);
   }
   floorMats.forEach((mats, fi) => {
     const dim = f >= 0 && fi !== f;
