@@ -8,9 +8,9 @@ const tycoon = fs.readFileSync(new URL('../tycoon3d.js', import.meta.url), 'utf8
 const auth = fs.readFileSync(new URL('../auth.js', import.meta.url), 'utf8');
 const school = fs.readFileSync(new URL('../school.js', import.meta.url), 'utf8');
 
-assert.ok(html.includes('v0.22.0'), 'version bumped');
+assert.ok(html.includes('v0.22.2'), 'version bumped');
 for (const f of ['school.js', 'tycoon3d.js', 'auth.js'])
-  assert.ok(html.includes(f + '?v=0.22.0'), f + ' cache-busted');
+  assert.ok(html.includes(f + '?v=0.22.2'), f + ' cache-busted');
 
 // grading: paper consumed before paying, close button exists
 assert.ok(html.includes('actMarking.paper=null; /* consume first'), 'paper consumed first');
@@ -31,7 +31,7 @@ assert.ok(html.includes('#actMarkBtn{position:absolute;z-index:5;right:12px;bott
 assert.ok(html.includes('.ty-hud{flex-wrap:wrap'), 'tycoon hud wraps');
 assert.ok(html.includes('white-space:nowrap;flex:0 0 auto'), 'pills do not shrink');
 assert.ok(html.includes("['tycoon','street','school','boss']"), 'clock hidden in game screens');
-assert.ok(school.includes('.sc-bonus{top:calc(112px'), 'school bonus below wrapped hud');
+assert.ok(school.includes('.sc-bonus{position:absolute;z-index:6;top:calc(104px'), 'school bonus below tabs row (v0.22.2 layout)');
 
 // portrait camera widens so desks/students are on-screen
 assert.ok(tycoon.includes('6.07 / Math.max(aspect, 0.3)'), 'portrait camera widened');
