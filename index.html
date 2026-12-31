@@ -6,6 +6,26 @@
 <title>補習社帝國 Acme Empire</title>
 <meta name="description" content="《補習社帝國 Acme Empire》— indie game by ByYKStudio">
 <meta name="theme-color" content="#07142e">
+<script>
+/* v0.22.2 auto-update: GitHub Pages caches index.html for 10 min
+   (Cache-Control: max-age=600) and in-app browsers may ignore hard refresh,
+   so dih still saw v0.21.12 after v0.22.0 shipped. Check version.json
+   no-store on load; if it differs, reload once with a cache-busting ?v=. */
+window.ACME_VERSION='0.22.2';
+(function(){try{
+  if(sessionStorage.getItem('acmeVerTried')===window.ACME_VERSION)return;
+  fetch('version.json?t='+Date.now(),{cache:'no-store'})
+    .then(function(r){return r.ok?r.json():null;})
+    .then(function(j){
+      if(j&&j.version&&j.version!==window.ACME_VERSION&&
+         sessionStorage.getItem('acmeVerTried')!==j.version){
+        sessionStorage.setItem('acmeVerTried',j.version);
+        var u=new URL(location.href);u.searchParams.set('v',j.version);
+        location.replace(u.toString());
+      }})
+    .catch(function(){});
+}catch(e){}})();
+</script>
 <link rel="icon" href="assets/byykstudio.webp">
 <link rel="preload" as="image" href="assets/yk-icon.webp" fetchpriority="high">
 <style>
@@ -1032,7 +1052,7 @@
       <button class="settings-close" id="settingsClose" aria-label="關閉設定">✕</button>
     </div>
     <div class="settings-row" id="accountRow" style="display:none"><span class="k">校長帳號</span><span class="v" id="accountName"></span></div>
-    <div class="settings-row"><span class="k">版本</span><span class="v">v0.22.0</span></div>
+    <div class="settings-row"><span class="k">版本</span><span class="v">v0.22.2</span></div>
     <button class="settings-row" id="gfxToggle" type="button">
       <span class="k">畫質<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">撳一下切換 · 會重新載入</small></span>
       <span class="gfx-pill" id="gfxPill">高畫質</span>
@@ -1066,7 +1086,7 @@
   <!-- v0.21.12: static 2D classroom UNDERLAY below the canvas; watchdog reveals it only after a grace period if 3D paint is never proven -->
   <div class="ty-fallback" id="tyFallback"><img class="bg" src="assets/bg-classroom.webp" alt=""><div class="chip">平面課室模式（3D 顯示唔到，自動重試緊）</div><div class="seats"><div class="seat"><img class="stu" src="assets/char-student.webp" alt=""><img class="desk" src="assets/desk.webp" alt=""></div><div class="seat"><img class="stu" src="assets/student-girl1.webp" alt=""><img class="desk" src="assets/desk.webp" alt=""></div><div class="seat"><img class="stu" src="assets/student-boy2.webp" alt=""><img class="desk" src="assets/desk.webp" alt=""></div><div class="seat"><img class="stu" src="assets/student-girl2.webp" alt=""><img class="desk" src="assets/desk.webp" alt=""></div><div class="seat"><img class="stu" src="assets/char-student.webp" alt=""><img class="desk" src="assets/desk.webp" alt=""></div></div></div>
   <div class="ty-hud">
-    <span class="ty-pill"><img src="assets/coins.webp?v=0.22.0" alt="">$<span id="tyCoins">0</span></span>
+    <span class="ty-pill"><img src="assets/coins.webp?v=0.22.2" alt="">$<span id="tyCoins">0</span></span>
     <span class="ty-pill">🎓 <span id="tyStudents">0</span><small>累計學生</small></span>
     <span class="ty-pill">🏢 Lv<span id="tyLevel">1</span><small id="tyBuildingName">破舊細課室</small></span>
     <span class="ty-pill rep">⭐<span id="tyRep">1.0</span></span>
@@ -1100,7 +1120,7 @@
         <div class="book-page on" id="bookPage-shop">
           <div class="book-head">
             <span class="book-stamp">商店</span>
-            <span class="ty-pill"><img src="assets/coins.webp?v=0.22.0" alt="">$<span id="tyMarketCoins">0</span></span>
+            <span class="ty-pill"><img src="assets/coins.webp?v=0.22.2" alt="">$<span id="tyMarketCoins">0</span></span>
             <button class="book-close" data-book-close aria-label="閂校簿">✕</button>
           </div>
           <p class="book-sub">買嘢升級課室，學生溫得快啲、學費收多啲、聲譽升得高啲。</p>
@@ -1109,7 +1129,7 @@
         <div class="book-page" id="bookPage-staff">
           <div class="book-head">
             <span class="book-stamp">員工</span>
-            <span class="ty-pill"><img src="assets/coins.webp?v=0.22.0" alt="">$<span id="tyStaffCoins">0</span></span>
+            <span class="ty-pill"><img src="assets/coins.webp?v=0.22.2" alt="">$<span id="tyStaffCoins">0</span></span>
             <button class="book-close" data-book-close aria-label="閂校簿">✕</button>
           </div>
           <p class="book-sub">打贏老師先請得到佢哋。請咗之後喺度派佢去邊層、調人工、睇心情：人工每 60 秒出一次，心情越好教得越勁，冇糧出會罷工㗎！</p>
@@ -1122,7 +1142,7 @@
         <div class="book-page" id="bookPage-missions">
           <div class="book-head">
             <span class="book-stamp">任務</span>
-            <span class="ty-pill"><img src="assets/coins.webp?v=0.22.0" alt="">$<span id="tyMissionCoins">0</span></span>
+            <span class="ty-pill"><img src="assets/coins.webp?v=0.22.2" alt="">$<span id="tyMissionCoins">0</span></span>
             <button class="book-close" data-book-close aria-label="閂校簿">✕</button>
           </div>
           <p class="book-sub">功課表嚟㗎，做完老師俾獎金，幫你儲錢請 Billy。</p>
@@ -1143,7 +1163,7 @@
         <div class="book-page" id="bookPage-modes">
           <div class="book-head">
             <span class="book-stamp">玩法</span>
-            <span class="ty-pill"><img src="assets/coins.webp?v=0.22.0" alt="">$<span id="tyModesCoins">0</span></span>
+            <span class="ty-pill"><img src="assets/coins.webp?v=0.22.2" alt="">$<span id="tyModesCoins">0</span></span>
             <button class="book-close" data-book-close aria-label="閂校簿">✕</button>
           </div>
           <p class="book-sub">唔同玩法，唔同賺法：定價、夜間班、考試日，全部有取捨，揀啱你間補習社嘅打法。</p>
@@ -1161,7 +1181,7 @@
         <div class="book-page" id="bookPage-weapons">
           <div class="book-head">
             <span class="book-stamp">武器店</span>
-            <span class="ty-pill"><img src="assets/coins.webp?v=0.22.0" alt="">$<span id="tyWeaponCoins">0</span></span>
+            <span class="ty-pill"><img src="assets/coins.webp?v=0.22.2" alt="">$<span id="tyWeaponCoins">0</span></span>
             <button class="book-close" data-book-close aria-label="閂校簿">✕</button>
           </div>
           <p class="book-sub">文具即係武器。一開始只有鉛筆槍，其他要用金幣買，愈勁愈貴，買完永久擁有。</p>
@@ -1197,12 +1217,12 @@
     </div>
   </div>
   <div class="ty-actions">
-    <button class="ty-btn" id="tyHomework"><img src="assets/icon-homework.webp?v=0.22.0" alt=""><b>派功課</b><small id="tyHomeworkInfo">全班加速</small></button>
-    <button class="ty-btn" id="tyQuiz"><img src="assets/icon-quiz.webp?v=0.22.0" alt=""><b>開小測</b><small>答啱有獎金</small></button>
-    <button class="ty-btn" id="tyRecruit"><img src="assets/icon-recruit.webp?v=0.22.0" alt=""><b>招生日</b><small id="tyRecruitInfo">即刻嚟一班學生</small></button>
-    <button class="ty-btn" id="tyBook"><span id="tyBookBadge"></span><img src="assets/icon-book.webp?v=0.22.0" alt=""><b>校簿</b><small>商店 · 玩法 · 員工</small></button>
-    <button class="ty-btn" id="tyBoss"><img src="assets/icon-boss.webp?v=0.22.0" alt=""><b id="tyBossName">挑戰 Billy</b><small id="tyBossInfo">賺夠 $500 解鎖</small></button>
-    <button class="ty-btn" id="tyFix"><img src="assets/icon-fix.webp?v=0.22.0" alt=""><b>維修</b><small id="tyFixInfo">一切正常</small></button>
+    <button class="ty-btn" id="tyHomework"><img src="assets/icon-homework.webp?v=0.22.2" alt=""><b>派功課</b><small id="tyHomeworkInfo">全班加速</small></button>
+    <button class="ty-btn" id="tyQuiz"><img src="assets/icon-quiz.webp?v=0.22.2" alt=""><b>開小測</b><small>答啱有獎金</small></button>
+    <button class="ty-btn" id="tyRecruit"><img src="assets/icon-recruit.webp?v=0.22.2" alt=""><b>招生日</b><small id="tyRecruitInfo">即刻嚟一班學生</small></button>
+    <button class="ty-btn" id="tyBook"><span id="tyBookBadge"></span><img src="assets/icon-book.webp?v=0.22.2" alt=""><b>校簿</b><small>商店 · 玩法 · 員工</small></button>
+    <button class="ty-btn" id="tyBoss"><img src="assets/icon-boss.webp?v=0.22.2" alt=""><b id="tyBossName">挑戰 Billy</b><small id="tyBossInfo">賺夠 $500 解鎖</small></button>
+    <button class="ty-btn" id="tyFix"><img src="assets/icon-fix.webp?v=0.22.2" alt=""><b>維修</b><small id="tyFixInfo">一切正常</small></button>
     <button class="ty-btn" id="tyLayout"><span style="font-size:30px;line-height:1">🪑</span><b>佈置</b><small>自己擺枱櫈</small></button>
     <button class="ty-btn" id="tySchool"><img src="assets/school-logo-shield.webp" alt="" style="height:38px;width:auto;display:block;margin:0 auto"><b>學校</b><small>唐子深紀念書院</small></button>
   </div>
@@ -1223,7 +1243,7 @@
   <div id="stCanvas"></div>
   <div class="st-hud">
     <span class="st-title">🏙️ 補習街</span>
-    <span class="st-pill"><img src="assets/coins.webp?v=0.22.0" alt="">$<span id="stCoins">0</span></span>
+    <span class="st-pill"><img src="assets/coins.webp?v=0.22.2" alt="">$<span id="stCoins">0</span></span>
     <span class="st-pill">🏢 Lv<span id="stMyLv">1</span></span>
     <span class="st-pill">🎓 入舖 <span id="stEntered">0</span></span>
     <button id="stBack" aria-label="返主畫面">⌂</button>
@@ -1353,13 +1373,13 @@
 <script src="active-core.js?v=0.17.0"></script>
 <script src="expansion-core.js?v=0.17.0"></script>
 <script src="daynight-core.js?v=0.20.0"></script>
-<script src="school.js?v=0.22.0"></script>
+<script src="school.js?v=0.22.2"></script>
 <script type="module" src="students.js?v=0.16.0"></script>
-<script type="module" src="school3d.js?v=0.22.0"></script>
-<script type="module" src="tycoon3d.js?v=0.22.0"></script>
-<script type="module" src="boss3d.js?v=0.22.0"></script>
-<script type="module" src="street.js?v=0.22.0"></script>
-<script type="module" src="auth.js?v=0.22.0"></script>
+<script type="module" src="school3d.js?v=0.22.2"></script>
+<script type="module" src="tycoon3d.js?v=0.22.2"></script>
+<script type="module" src="boss3d.js?v=0.22.2"></script>
+<script type="module" src="street.js?v=0.22.2"></script>
+<script type="module" src="auth.js?v=0.22.2"></script>
 <script>
 (function(){
   // Preload the poster that matches this screen's shape (same breakpoints as CSS).
@@ -1368,7 +1388,7 @@
     ratio<=1.5?'assets/poster-ipad.webp':'assets/poster-pc.webp';
   var homeSrc=ratio<=0.6?'assets/home-phone.webp':ratio<=1?'assets/home-square.webp':
     ratio<=1.5?'assets/home-ipad.webp':'assets/home-pc.webp';
-  var assets=[{src:posterSrc,name:'海報'},{src:homeSrc,name:'主畫面'},{src:'assets/pencil-bar.webp',name:'鉛筆'},{src:'assets/logo.webp',name:'遊戲標誌'},{src:'assets/byykstudio.webp',name:'工作室標誌'},{src:'assets/yk-icon.webp',name:'工作室標誌'},{src:'assets/char-mrslee.webp',name:'Mrs Lee'},{src:'assets/char-billy.webp?v=0.16.1',name:'Billy Au'},{src:'assets/char-windson.webp?v=0.16.1',name:'WindSon'},{src:'assets/char-chow.webp',name:'周老師'},{src:'assets/char-student.webp',name:'主角'},{src:'assets/char-mrslee-paper.webp',name:'Mrs Lee'},{src:'assets/char-billy-glasses.webp?v=0.16.1',name:'Billy Au'},{src:'assets/char-billy-pen.webp?v=0.16.1',name:'Billy Au'},{src:'assets/char-student-shocked.webp',name:'主角'},{src:'assets/bg-classroom.webp',name:'課室'},{src:'assets/bg-street.webp',name:'街道'},{src:'assets/bg-starter.webp',name:'新課室'},{src:'assets/char-student-run.webp',name:'主角'},{src:'assets/char-mrslee-chase.webp',name:'Mrs Lee'},{src:'assets/char-billy-write.webp?v=0.16.1',name:'Billy Au'},{src:'assets/char-student-idea.webp',name:'主角'},{src:'assets/desk.webp',name:'枱櫈'},{src:'assets/coins.webp?v=0.22.0',name:'金幣'},{src:'assets/paper.webp',name:'校簿'},{src:'assets/icon-book.webp?v=0.22.0',name:'校簿'},{src:'assets/label-gold.webp',name:'校簿'},{src:'assets/student-girl1.webp',name:'小晴'},{src:'assets/student-boy2.webp',name:'阿軒'},{src:'assets/student-girl2.webp',name:'Mia'},{src:'assets/char-tangzisen.webp',name:'唐子森'}];
+  var assets=[{src:posterSrc,name:'海報'},{src:homeSrc,name:'主畫面'},{src:'assets/pencil-bar.webp',name:'鉛筆'},{src:'assets/logo.webp',name:'遊戲標誌'},{src:'assets/byykstudio.webp',name:'工作室標誌'},{src:'assets/yk-icon.webp',name:'工作室標誌'},{src:'assets/char-mrslee.webp',name:'Mrs Lee'},{src:'assets/char-billy.webp?v=0.16.1',name:'Billy Au'},{src:'assets/char-windson.webp?v=0.16.1',name:'WindSon'},{src:'assets/char-chow.webp',name:'周老師'},{src:'assets/char-student.webp',name:'主角'},{src:'assets/char-mrslee-paper.webp',name:'Mrs Lee'},{src:'assets/char-billy-glasses.webp?v=0.16.1',name:'Billy Au'},{src:'assets/char-billy-pen.webp?v=0.16.1',name:'Billy Au'},{src:'assets/char-student-shocked.webp',name:'主角'},{src:'assets/bg-classroom.webp',name:'課室'},{src:'assets/bg-street.webp',name:'街道'},{src:'assets/bg-starter.webp',name:'新課室'},{src:'assets/char-student-run.webp',name:'主角'},{src:'assets/char-mrslee-chase.webp',name:'Mrs Lee'},{src:'assets/char-billy-write.webp?v=0.16.1',name:'Billy Au'},{src:'assets/char-student-idea.webp',name:'主角'},{src:'assets/desk.webp',name:'枱櫈'},{src:'assets/coins.webp?v=0.22.2',name:'金幣'},{src:'assets/paper.webp',name:'校簿'},{src:'assets/icon-book.webp?v=0.22.2',name:'校簿'},{src:'assets/label-gold.webp',name:'校簿'},{src:'assets/student-girl1.webp',name:'小晴'},{src:'assets/student-boy2.webp',name:'阿軒'},{src:'assets/student-girl2.webp',name:'Mia'},{src:'assets/char-tangzisen.webp',name:'唐子森'}];
   var loaded=0, failed=[], ready=false, shown=0, start=0, splashDone=false;
   var fill=document.getElementById('barFill'), pct=document.getElementById('loadPct'),
       status=document.getElementById('loadStatus'), bar=document.getElementById('bar');
