@@ -3,9 +3,9 @@ import fs from 'node:fs';
 import assert from 'node:assert';
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const tycoon = fs.readFileSync(new URL('../tycoon3d.js', import.meta.url), 'utf8');
-assert.ok(html.includes('v0.22.4'), 'version bumped');
+assert.ok(html.includes('v0.22.6'), 'version bumped');
 for (const f of ['school.js','tycoon3d.js','auth.js'])
-  assert.ok(html.includes(f + '?v=0.22.4'), f + ' cache-busted');
+  assert.ok(html.includes(f + '?v=0.22.6'), f + ' cache-busted');
 // synchronous first frame + rAF-stall watchdog (hidden/headless tab)
 assert.ok(tycoon.includes('function frameStep()'), 'frameStep');
 assert.ok(tycoon.includes('frameStep();\n    verifyPainted();'), 'sync first paint + verify in start');
