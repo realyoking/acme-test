@@ -1,4 +1,4 @@
-/* 《補習社帝國 Acme Empire》v0.22.3 — 唐子深紀念書院真 3D 七層大樓 + 校園地圖
+/* 《補習社帝國 Acme Empire》v0.22.4 — 唐子深紀念書院真 3D 七層大樓 + 校園地圖
    Building view (school3d.js): 7 floors x 4 named rooms, lift selector,
    tap a room for a small activity/reward (per-room cooldown). Campus view
    keeps the v0.18 SimCity-like-but-easy 6 plots （圖書館/操場/小食部 Lv1-5,
@@ -251,7 +251,7 @@
       toastEl.classList.remove('show'); toastEl.classList.remove('reward');
     }, ms || 2600);
   }
-  /* v0.22.3 (dih retest): activity reward was easy to miss and the coins HUD
+  /* v0.22.4 (dih retest): activity reward was easy to miss and the coins HUD
      looked stale. Big centre pop + coins pill pulse, HUD updated first. */
   function rewardPop(text) {
     if (!root) return;
@@ -512,18 +512,18 @@
       '<div class="sc-3dwrap" id="sc3dWrap" style="display:none"><div id="sc3d" style="position:absolute;inset:0"></div></div>' +
       '<div class="sc-campus" id="scCampus">' +
       '<div class="sc-path"></div>' +
-      '<div class="sc-main">' + mainBuildingSvg() + '<img class="sc-main-logo" src="assets/school-logo-shield.webp?v=0.22.3" alt="" data-fb="🏫"></div>' +
+      '<div class="sc-main">' + mainBuildingSvg() + '<img class="sc-main-logo" src="assets/school-logo-shield.webp?v=0.22.4" alt="" data-fb="🏫"></div>' +
       '<div class="sc-tree" style="left:2%;top:30%">🌳</div>' +
       '<div class="sc-tree" style="right:2%;top:30%">🌳</div>' +
       '<div class="sc-tree" style="left:6%;top:82%">🌲</div>' +
       '<div class="sc-tree" style="right:6%;top:82%">🌲</div>' +
       '<div id="scPlots"></div>' +
       '<div id="scWalkers"></div>' +
-      '<div class="sc-gate"><img class="sc-gate-logo" src="assets/school-logo.webp?v=0.22.3" data-fb="🏫" alt="' + SCHOOL_NAME + '校徽"><span class="sc-gate-sign">' + SCHOOL_NAME + '</span></div>' +
+      '<div class="sc-gate"><img class="sc-gate-logo" src="assets/school-logo.webp?v=0.22.4" data-fb="🏫" alt="' + SCHOOL_NAME + '校徽"><span class="sc-gate-sign">' + SCHOOL_NAME + '</span></div>' +
       '</div>' +
       '<div class="sc-hud">' +
-      '<span class="sc-title"><img src="assets/school-logo-shield.webp?v=0.22.3" alt="" data-fb="🏫">' + SCHOOL_NAME + '</span>' +
-      '<span class="sc-pill" id="scCoinsPill"><img src="assets/coins.webp?v=0.22.3" alt="" data-fb="🪙">$<span id="scCoins">0</span></span>' +
+      '<span class="sc-title"><img src="assets/school-logo-shield.webp?v=0.22.4" alt="" data-fb="🏫">' + SCHOOL_NAME + '</span>' +
+      '<span class="sc-pill" id="scCoinsPill"><img src="assets/coins.webp?v=0.22.4" alt="" data-fb="🪙">$<span id="scCoins">0</span></span>' +
       '<button class="sc-back" id="scBack">返補習社 ⌂</button>' +
       '</div>' +
       '<div class="sc-bonus" id="scBonus"></div>' +
@@ -755,7 +755,7 @@
       var r = doActivity(ty(), id);
       if (!r.ok) { schoolToast('⏳ ' + cdText(r.cdLeftMs || 0)); tapRoom(id); return; }
       bridge.save();
-      hideSheet(); /* v0.22.3: sheet staying open hid the reward (dih retest) */
+      hideSheet(); /* v0.22.4: sheet staying open hid the reward (dih retest) */
       renderMap(); /* coins HUD updates instantly */
       if (bridge.render) bridge.render();
       rewardPop('💰 +$' + r.reward);

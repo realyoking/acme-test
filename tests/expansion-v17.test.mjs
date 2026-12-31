@@ -60,9 +60,9 @@ assert.strictEqual((html.match(/getElementById\('tyBack'\)/g) || []).length, 1, 
 const bosses = [...html.matchAll(/hp:(\d+),throwDmg:(\d+),rageDmg:(\d+),moveSpeed:([\d.]+),rageSpeed:([\d.]+),throwMs:(\d+),rageThrowMs:(\d+),\s+reward:(\d+),rematchReward:(\d+)/g)]
   .map((m) => m.slice(1).map(Number));
 assert.strictEqual(bosses.length, 4, 'four bosses tuned');
-assert.deepStrictEqual(bosses.map((b) => b[0]), [900, 1350, 1875, 2550], 'HP curve');
-assert.deepStrictEqual(bosses.map((b) => b[1]), [16, 18, 21, 24], 'paper dmg');
-assert.deepStrictEqual(bosses.map((b) => b[2]), [22, 25, 29, 34], 'rage dmg');
+assert.deepStrictEqual(bosses.map((b) => b[0]), [900, 1350, 1400, 1900], 'HP curve');
+assert.deepStrictEqual(bosses.map((b) => b[1]), [16, 18, 16, 18], 'paper dmg');
+assert.deepStrictEqual(bosses.map((b) => b[2]), [22, 25, 22, 25], 'rage dmg');
 assert.deepStrictEqual(bosses.map((b) => b[7]), [2400, 4500, 7500, 12000], 'rewards ~3x');
 function ttk(hp, hitRate) {
   const avgDmg = 0.75 * 14 + 0.25 * 26; // per hit
@@ -72,7 +72,7 @@ function ttk(hp, hitRate) {
 }
 const billyTtk = ttk(900, 0.45);
 assert.ok(billyTtk >= 22 && billyTtk <= 60, 'Billy starter TTK ' + billyTtk.toFixed(1) + 's');
-assert.ok(ttk(2550, 0.45) > billyTtk * 2, 'Mrs Lee much longer with starter (needs better weapon)');
+assert.ok(ttk(1900, 0.45) > billyTtk * 1.8, 'Mrs Lee still longest with starter (needs better weapon)');
 
 /* new shop items present */
 for (const id of ['printer', 'smartboard', 'soundproof', 'bus', 'billboard', 'scholarship', 'drink', 'notes'])

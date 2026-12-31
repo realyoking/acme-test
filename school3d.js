@@ -1,4 +1,4 @@
-// 《補習社帝國》v0.22.3 — 唐子深紀念書院真 3D 七層大樓（dollhouse cutaway）。
+// 《補習社帝國》v0.22.4 — 唐子深紀念書院真 3D 七層大樓（dollhouse cutaway）。
 // 7 floors x 4 named rooms, drag to orbit, tap a room / classmate sprite,
 // lift selector focuses one floor (others dim). Phone-first: low mesh count
 // (~250 simple boxes), one 1024 shadow map in 高畫質， none in 慳電模式，

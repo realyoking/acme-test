@@ -8,9 +8,9 @@ import fs from 'node:fs';
 import assert from 'node:assert';
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const tycoon = fs.readFileSync(new URL('../tycoon3d.js', import.meta.url), 'utf8');
-assert.ok(html.includes('v0.22.2'), 'version bumped');
+assert.ok(html.includes('v0.22.4'), 'version bumped');
 for (const f of ['school.js','tycoon3d.js','auth.js'])
-  assert.ok(html.includes(f + '?v=0.22.2'), f + ' cache-busted');
+  assert.ok(html.includes(f + '?v=0.22.4'), f + ' cache-busted');
 // impossible threshold gone; aspect-correct, diversity-based proof
 assert.ok(!/paintedOk = opaque > 1000/.test(tycoon), 'old 77% opaque threshold removed');
 assert.ok(tycoon.includes('64 * src.height / src.width'), 'sample keeps real aspect (portrait-safe)');
@@ -28,7 +28,7 @@ assert.ok(html.includes('hideTyFallback(); applyBuildingInterior()'), 'fallback 
 assert.ok(!html.includes('renderTy(); showTyFallback()'), 'no flat classroom flashed on entry');
 assert.ok(html.includes('Date.now()-failSince>6000'), 'sustained-failure rule after verified');
 // flat sprites seated behind desk, not huge standing on it
-assert.ok(html.includes('.ty-fallback .seat img.stu{position:absolute;left:23%;bottom:27%;width:54%;z-index:0}'), 'student seated behind desk, moderately sized (v0.22.2: 36% was too small/hidden)');
+assert.ok(html.includes('.ty-fallback .seat img.stu{position:absolute;left:23%;bottom:27%;width:54%;z-index:0}'), 'student seated behind desk, moderately sized (v0.22.4: 36% was too small/hidden)');
 assert.ok(html.includes('.ty-fallback .seat img.desk{position:relative;z-index:1'), 'desk in front of student');
 // numeric proof the new thresholds separate the three cases (portrait 64x139)
 function judge(opaqueFrac, buckets, dominantFrac){
