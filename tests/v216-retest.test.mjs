@@ -5,9 +5,9 @@ const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const tycoon = fs.readFileSync(new URL('../tycoon3d.js', import.meta.url), 'utf8');
 const auth = fs.readFileSync(new URL('../auth.js', import.meta.url), 'utf8');
 const school = fs.readFileSync(new URL('../school.js', import.meta.url), 'utf8');
-assert.ok(html.includes('v0.22.4'), 'version bumped');
+assert.ok(html.includes('v0.22.6'), 'version bumped');
 for (const f of ['school.js','tycoon3d.js','auth.js'])
-  assert.ok(html.includes(f + '?v=0.22.4'), f + ' cache-busted');
+  assert.ok(html.includes(f + '?v=0.22.6'), f + ' cache-busted');
 // login: handler always enters home, watchdog, bounded presence/logout
 assert.ok(auth.includes('載入出錯照入 Home'), 'auth finally-style enter home');
 assert.ok(auth.includes('保底 watchdog'), 'login watchdog');
