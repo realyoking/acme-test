@@ -1,4 +1,4 @@
-// v0.22.0: 唐子深紀念書院真 3D 七層大樓 — 7 floors x 4 rooms, every room
+// v0.22.2: 唐子深紀念書院真 3D 七層大樓 — 7 floors x 4 rooms, every room
 // has an activity with cooldown + reward; campus plots/NPC kept; flat
 // fallback sprites enlarged/raised; portrait action buttons shrunk.
 import fs from 'node:fs';
@@ -58,9 +58,9 @@ assert.ok(S.buildOn(ty, 0, 'library').ok);
 assert.equal(S.CLASSMATES[0].name, '唐子森');
 
 // 3D module wired in, lift + chips + campus toggle, fallback to campus
-assert.ok(html.includes('school3d.js?v=0.22.0'), 'school3d loaded cache-busted');
-assert.ok(html.includes('school.js?v=0.22.0'));
-assert.ok(html.includes('<span class="v">v0.22.0</span>'), 'version bumped');
+assert.ok(html.includes('school3d.js?v=0.22.2'), 'school3d loaded cache-busted');
+assert.ok(html.includes('school.js?v=0.22.2'));
+assert.ok(html.includes('<span class="v">v0.22.2</span>'), 'version bumped');
 assert.ok(school.includes('scTabBuilding') && school.includes('scTabCampus'), 'building/campus tabs');
 assert.ok(school.includes('sc-lift') && school.includes('升降機'), 'lift floor selector');
 assert.ok(school.includes('AcmeSchool3D.mount'), 'mounts 3D');
@@ -84,3 +84,41 @@ assert.ok(html.includes(".ty-goal{left:10px;transform:none;width:min(57vw,330px)
 assert.ok(html.includes('.ty-goal #actStat,.ty-goal #modeHud,.ty-goal #tyFloorInfo{display:none}'), 'goal panel collapsed by default');
 assert.ok(html.includes("classList.toggle('open')"), 'tap goal panel expands');
 console.log('school-v22 ok');
+
+// v0.22.2 (real.yoking IMG_7665): crest must be a small header icon, never a
+// giant overlay. Root cause was .sc-title img nested inside the unclosed
+// .sc-title rule, so its size never applied.
+const titleRule = school.indexOf("'.sc-title{display:inline-flex");
+const titleClose = school.indexOf("box-shadow:0 4px 0 #0b1e47,0 10px 24px rgba(0,0,0,.3)}'");
+const crestRule = school.indexOf("'.sc-title img{height:26px;width:26px;max-height:26px;max-width:26px");
+assert.ok(titleRule >= 0 && titleClose > titleRule, 'sc-title rule closes');
+assert.ok(crestRule > titleClose, 'crest img rule AFTER .sc-title closes (not nested inside it)');
+assert.ok(school.includes("'.sc-viewtabs{position:absolute;z-index:6;top:calc(58px"), 'tabs row under header');
+assert.ok(school.includes("top:calc(60px + env(safe-area-inset-top));right:10px"), 'floor name shares tabs row');
+assert.ok(school.includes("'.sc-lift{position:absolute;z-index:6;left:10px;top:calc(104px"), 'lift is compact horizontal row, not right column');
+assert.ok(school.includes("'width:39px;padding:6px 0"), 'lift buttons compact');
+assert.ok(!school.includes('right:8px;top:54%'), 'no huge right-hand lift column');
+assert.ok(school.includes("bottom:calc(118px + env(safe-area-inset-bottom))"), 'toast above bonus+chips');
+assert.ok(school.includes("#school.sc-building .sc-bonus{top:auto;bottom:calc(76px"), 'bonus above chips in building view');
+assert.ok(school.includes("root.classList.toggle('sc-building', building)"), 'building class toggled');
+assert.ok(school3d.includes('camera.fov = camera.aspect < 0.65 ? 60'), 'portrait FOV widened');
+assert.ok(school3d.includes('Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))'), 'fit uses live FOV');
+assert.ok(school3d.includes('fitDist(portrait ? 16.5 : 18.6'), 'portrait building fills width');
+assert.ok(school3d.includes('dist = distGoal; target.copy(targetGoal);'), 'camera snaps on entry, no tiny start');
+console.log('school-v221 ok');
+
+// v0.22.2 (dih retest): reward obvious + coins HUD instant + auto-update
+assert.ok(school.includes('function rewardPop(text)'), 'big reward pop');
+assert.ok(school.includes("rewardPop('💰 +$' + r.reward)"), 'activity reward pops');
+assert.ok(school.includes('hideSheet(); /* v0.22.2'), 'sheet closes so reward is visible');
+assert.ok(school.includes('renderMap(); /* coins HUD updates instantly */'), 'coins HUD first');
+assert.ok(school.includes("schoolToast(room.icon + ' ' + r.line"), 'reward toast kept');
+assert.ok(school.includes('3400, true'), 'reward toast stays 3.4s, gold style');
+assert.ok(school.includes("rewardPop(gotStudent ? '🎓 +1 同學' : '💰 +$40')"), '唐子森 tap pops reward');
+assert.ok(school.includes('#school .sc-hud img{max-height:26px}'), 'hud crest can never blow up again');
+assert.ok(html.includes("window.ACME_VERSION='0.22.2'"), 'version constant');
+assert.ok(html.includes("fetch('version.json?t='+Date.now(),{cache:'no-store'})"), 'auto-update check bypasses Pages 10-min cache');
+assert.ok(html.includes("u.searchParams.set('v',j.version)"), 'reload cache-busted');
+const vj = JSON.parse(fs.readFileSync(new URL('../version.json', import.meta.url), 'utf8'));
+assert.equal(vj.version, '0.22.2', 'version.json matches');
+console.log('school-v222 ok');
