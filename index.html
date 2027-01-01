@@ -11,7 +11,7 @@
    (Cache-Control: max-age=600) and in-app browsers may ignore hard refresh,
    so dih still saw v0.21.12 after v0.22.0 shipped. Check version.json
    no-store on load; if it differs, reload once with a cache-busting ?v=. */
-window.ACME_VERSION='0.22.36';
+window.ACME_VERSION='0.22.37';
 (function(){try{
   if(sessionStorage.getItem('acmeVerTried')===window.ACME_VERSION)return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'})
@@ -1253,7 +1253,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="settings-row" id="accountRow" style="display:none"><span class="k">校長帳號</span><span class="v" id="accountName"></span></div>
     <button class="settings-row" id="versionSwitchBtn" type="button">
       <span class="k">版本<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">撳一下切換版本（測試版專用）</small></span>
-      <span class="gfx-pill">v0.22.36 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="gfx-pill">v0.22.37 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
     <div id="versionList" style="display:none;flex-direction:column;gap:8px;margin:2px 0 10px"></div>
     <script>
@@ -1267,7 +1267,8 @@ document.addEventListener('DOMContentLoaded',function(){
       if(!btn||!list)return;
       var root=location.pathname.replace(/versions\/v[^/]+\/(index\.html)?$/,'').replace(/index\.html$/,'');
       if(root.slice(-1)!=='/')root+='/';
-      var fallback=[{version:'0.22.36',label:'v0.22.36（最新測試版）',path:'./'},
+      var fallback=[{version:'0.22.37',label:'v0.22.37（最新測試版）',path:'./'},
+        {version:'0.22.36',label:'v0.22.36（測試版）',path:'versions/v0.22.36/'},
         {version:'0.22.35',label:'v0.22.35（測試版）',path:'versions/v0.22.35/'},
         {version:'0.22.34',label:'v0.22.34（測試版）',path:'versions/v0.22.34/'},
         {version:'0.22.33',label:'v0.22.33（測試版）',path:'versions/v0.22.33/'},
@@ -1319,6 +1320,10 @@ document.addEventListener('DOMContentLoaded',function(){
       });
     })();
     </script>
+    <div class="settings-row" id="storyDebugRow" style="align-items:flex-start">
+      <span class="k">劇情進度<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">測試版 debug：累積收入唔等於現金</small></span>
+      <span class="v" id="storyDebug" style="font-size:13px;line-height:1.55">載入緊…</span>
+    </div>
     <button class="settings-row" id="bugReportBtn" type="button">
       <span class="k">回報 Bug<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">一撳複製報告（自動加版本＋裝置資料），貼去 Discord 就得</small></span>
       <span class="gfx-pill">複製報告</span>
@@ -1354,25 +1359,26 @@ document.addEventListener('DOMContentLoaded',function(){
   </div>
 </div>
 <script>
-/* v0.22.36 new story beat 「校慶日」 after 「科學展覽」 (handteacher6:
-   more 劇情); v0.22.27 backfill rules kept — seen stamped only at dialogue end,
-   old saves past the threshold backfill sequentially in the classroom.
-   Popup shows once per build
-   version (localStorage key per
-   version, so the next build pops again); dismissible via button or
-   backdrop. Bug report copies a ready-to-paste text with build version +
-   device info — no backend, tester pastes it into Discord. */
+/* v0.22.37 story debug (dih v0.22.35 retest FAIL: 「科學展覽」did not
+   fire at cash $116k / 7,168 students). Trigger audit: sciencefair needs
+   ty.earned (累積收入, NOT cash/coins) >= $160,000 AND ty.served >= 2,950,
+   beats sequential — 「歌唱比賽」($130,000/2,450) seen first. Cash says
+   nothing about earned and no screen showed earned, so retest could not
+   tell "not yet eligible" from "bug". Fix: 設定 shows 累積收入/現金/
+   累積學生, seen flags, next unseen beat + requirements + shortfall;
+   bug report copies same line; mission rewards now count into earned
+   (the one income path that added coins only). v0.22.36 校慶日 kept. */
 window.ACME_WHATS_NEW={
   version:window.ACME_VERSION,
   changes:[
-    '🎂 新劇情「校慶日」：接「科學展覽」之後，唐子深紀念書院校慶日，唐子森帶 0 分新生行攤位、Billy 話如是者掙扎先有今日、周老師嚴陣以待唔准失禮（累積賺夠 $200,000／3,550 學生觸發）',
-    '✅ 舊存檔已過門檻會喺課室順序補返呢段；對話中途 refresh 唔會遺失，真正睇完就唔會重播，舊段亦唔會重播',
-    '⚔️ 其他嘢冇改：數值、老師 Boss、多人模式照舊'
+    '🔬 設定加咗「劇情進度」debug：累積收入（唔等於現金！）、現金、累積學生、已睇劇情段數＋名，仲有下一段劇情要求＋差幾多',
+    '📌 「科學展覽」要累積賺夠 $160,000／2,950 學生，仲要先睇完「歌唱比賽」（$130,000／2,450）——現金 $116k 唔代表累積夠數，而家設定一眼睇到',
+    '🐛 任務獎勵之前只加現金冇計累積收入，而家修返；回報 Bug 報告自動加埋劇情進度一行；v0.22.36「校慶日」照舊喺後面排隊'
   ],
   checklist:[
-    '入課室經營：等約幾秒，「校慶日」有冇彈出？（舊段唔應該重播）',
-    '對話／綠色選項／唐子森、Billy、周老師人物圖正唔正常？',
-    '睇完成段撳「返去經營」係咪返到課室？再 refresh／出入課室，「校慶日」係咪唔再重播？'
+    '開設定截「劇情進度」圖貼返嚟：累積收入／現金／學生／已睇段數／下一段差幾多 🙏',
+    '如果下一段顯示「已達標」：入課室等幾秒，嗰段有冇彈出？（舊段唔應該重播）',
+    '如果未達標：賺夠差額之後入課室，劇情有冇順序彈出（歌唱比賽→科學展覽→校慶日）？'
   ]
 };
 window.acmeWhatsNewKey=function(v){return 'acmeWhatsNewSeen:'+v;};
@@ -1388,6 +1394,7 @@ window.acmeBugReportText=function(info){
     '語言：'+info.lang+'\n'+
     '時間：'+info.time+'\n'+
     '頁面：'+info.url+'\n'+
+    (info.story?'劇情進度：'+info.story+'\n':'')+
     '我遇到嘅問題：（喺度填，附截圖更好）';
 };
 (function(){
@@ -1405,7 +1412,8 @@ window.acmeBugReportText=function(info){
         ' (dpr '+(window.devicePixelRatio||1)+')',
       lang:navigator.language||'unknown',
       time:new Date().toISOString(),
-      url:location.href
+      url:location.href,
+      story:(window.acmeStoryDebugText?window.acmeStoryDebugText():'')
     });
     function done(){toast('🐛 Bug 報告已複製，貼去 Discord 再填問題就得！');}
     function fallback(){
@@ -2181,6 +2189,55 @@ window.acmeBugReportText=function(info){
       if(!storySeen(b[0])&&ty.earned>=b[2]&&ty.served>=b[3])return b;}
     return null;
   }
+  /* v0.22.37 story debug: cash != 累積收入 (ty.earned), beats sequential */
+  var STORY_NAMES={goal:'目標達成',billy:'Billy 到訪',mrs:'Mrs Lee 來電',
+    windson:'WindSon 到訪',zhou:'周老師到訪',tangzisen:'唐子森到訪',
+    gather:'四位老師齊到訪',exameve:'考試前夕',examday:'考試當日',
+    resultsday:'放榜日',graduation:'畢業禮',newyear:'新學年開學',
+    firstquiz:'第一次小測',parentsday:'家長日',sportsday:'運動會',
+    schooltrip:'學校旅行',singingcontest:'歌唱比賽',sciencefair:'科學展覽',
+    schoolanniversary:'校慶日'};
+  function fmtNum(n){return Number(n||0).toLocaleString('en-US');}
+  function storyDebugInfo(){
+    normalizeStorySave();
+    var seen=STORY_BEATS.filter(function(b){return storySeen(b[0]);});
+    var next=null;
+    for(var i=0;i<STORY_BEATS.length;i++)
+      if(!storySeen(STORY_BEATS[i][0])){next=STORY_BEATS[i];break;}
+    var info={earned:ty.earned,coins:ty.coins,served:ty.served,
+      seenCount:seen.length,total:STORY_BEATS.length,
+      seenNames:seen.map(function(b){return STORY_NAMES[b[0]]||b[0];}),next:null};
+    if(next)info.next={beat:next[0],name:STORY_NAMES[next[0]]||next[0],
+      needEarned:next[2],needServed:next[3],
+      shortEarned:Math.max(0,next[2]-ty.earned),
+      shortServed:Math.max(0,next[3]-ty.served),
+      ready:ty.earned>=next[2]&&ty.served>=next[3]};
+    return info;
+  }
+  function storyDebugText(){
+    var d=storyDebugInfo(),s='累積收入 $'+fmtNum(d.earned)+'｜現金 $'+
+      fmtNum(d.coins)+'｜學生 '+fmtNum(d.served)+'｜已睇劇情 '+
+      d.seenCount+'/'+d.total+' 段';
+    if(!d.next)return s+'｜劇情全部睇完 🎉';
+    s+='｜下一段「'+d.next.name+'」要累積 $'+fmtNum(d.next.needEarned)+
+      '／'+fmtNum(d.next.needServed)+' 學生';
+    s+=d.next.ready?'（已達標，入課室等幾秒就會彈）':
+      '（仲差 $'+fmtNum(d.next.shortEarned)+'／'+fmtNum(d.next.shortServed)+' 學生）';
+    return s;
+  }
+  function renderStoryDebug(){
+    var el=document.getElementById('storyDebug');if(!el)return;
+    var d=storyDebugInfo();
+    el.innerHTML='累積收入 $'+fmtNum(d.earned)+'<small>現金 $'+fmtNum(d.coins)+
+      ' · 學生 '+fmtNum(d.served)+'</small><small>已睇劇情 '+d.seenCount+'/'+
+      d.total+' 段'+(d.seenNames.length?'：'+d.seenNames.join('、'):'')+'</small>'+
+      (d.next?'<small>下一段「'+d.next.name+'」：累積 $'+fmtNum(d.next.needEarned)+
+        '／'+fmtNum(d.next.needServed)+' 學生'+(d.next.ready?
+        ' — 已達標 ✅ 入課室等幾秒':' — 仲差 $'+fmtNum(d.next.shortEarned)+
+        '／'+fmtNum(d.next.shortServed)+' 學生')+'</small>'
+        :'<small>劇情全部睇完 🎉</small>');
+  }
+  if(typeof window!=='undefined')window.acmeStoryDebugText=storyDebugText;
   function normalizeTy(){
     ty.buildingLv=Math.min(15,Math.max(1,ty.buildingLv||1));
     ty.board=window.AcmeModes.clampBoard(ty.board); ty.flyer=window.AcmeModes.clampFlyer(ty.flyer);
@@ -4636,7 +4693,7 @@ window.acmeBugReportText=function(info){
         (done?'完成 ✓':cur+' / '+m.goal+'<br>'+(ready?'撳嚟領 $'+m.reward:'獎勵 $'+m.reward))+'</small>';
       card.addEventListener('click',function(){
         if(done||m.target()<m.goal){showToast('未完成：'+cur+' / '+m.goal);return;}
-        ty.missionsDone[m.id]=1; ty.coins+=m.reward;
+        ty.missionsDone[m.id]=1; ty.coins+=m.reward; ty.earned+=m.reward; /* v0.22.37 mission income = 累積收入 */
         document.getElementById('tyMissionCoins').textContent=ty.coins;
         showToast('任務完成！+$'+m.reward+' 🎉');
         renderTy();
@@ -5060,7 +5117,7 @@ window.acmeBugReportText=function(info){
     else showToast('未有存檔');
   });
   var settings=document.getElementById('settings');
-  function openSettings(){if(window.AcmeAuth&&window.AcmeAuth.refreshAccountUI)window.AcmeAuth.refreshAccountUI();settings.classList.add('show');settings.setAttribute('aria-hidden','false');}
+  function openSettings(){renderStoryDebug();if(window.AcmeAuth&&window.AcmeAuth.refreshAccountUI)window.AcmeAuth.refreshAccountUI();settings.classList.add('show');settings.setAttribute('aria-hidden','false');}
   function closeSettings(){settings.classList.remove('show');settings.setAttribute('aria-hidden','true');}
   /* v0.21.0 畫質 toggle （高畫質 / 慳電模式）: gfx.js reads localStorage acmeGfx */
   var gfxPill=document.getElementById('gfxPill');

@@ -9,11 +9,11 @@
 import fs from 'node:fs'; import assert from 'node:assert'; import vm from 'node:vm';
 const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.34');
-assert.ok(html.includes("window.ACME_VERSION='0.22.34'"));
-assert.ok(html.includes('v0.22.34 切換'), 'settings version pill');
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.37');
+assert.ok(html.includes("window.ACME_VERSION='0.22.37'"));
+assert.ok(html.includes('v0.22.37 切換'), 'settings version pill');
 const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
-assert.equal(versions[0].version, '0.22.34'); assert.equal(versions[0].path, './');
+assert.equal(versions[0].version, '0.22.37'); assert.equal(versions[0].path, './');
 assert.ok(versions.some(v => v.version === '0.22.27' && v.path === 'versions/v0.22.27/'), 'v0.22.27 snapshot listed');
 assert.ok(html.includes("{version:'0.22.27',label:'v0.22.27（測試版）',path:'versions/v0.22.27/'}"), 'fallback lists snapshot');
 // modalBusy now covers every screen that can cover the dialogue
@@ -27,7 +27,7 @@ assert.ok(html.includes('setTimeout(function(){if(tyEl.classList.contains(\'show
 assert.ok(html.includes('ty.storySeen[beat]=1; saveTy(); startTycoon(true);'),
   'seen stamped at dialogue end, not at fire');
 const wn = html.slice(html.indexOf('window.ACME_WHATS_NEW='), html.indexOf('window.acmeWhatsNewKey'));
-for (const needle of ['歌唱比賽', '$130,000', '2,450', '唔會重播'])
+for (const needle of ['劇情進度','科學展覽','$160,000','累積收入'])
   assert.ok(wn.includes(needle), 'whats-new: ' + needle);
 
 // --- run the REAL story code against dih's old save ---
@@ -56,7 +56,7 @@ function harness(ty) {
     GOAL_SCRIPT: 'goal', BILLY_VISIT: 'billy', MRS_CALL: 'mrs',
     WINDSON_VISIT: 'windson', ZHOU_VISIT: 'zhou', TANGZISEN_VISIT: 'tangzisen',
     TEACHERS_GATHER: 'gather', EXAM_EVE: 'exameve', EXAM_DAY: 'examday',
-    RESULTS_DAY: 'resultsday', GRADUATION: 'graduation', NEW_YEAR: 'newyear', FIRST_QUIZ: 'firstquiz', PARENTS_DAY: 'parentsday', SPORTS_DAY: 'sportsday', SCHOOL_TRIP: 'schooltrip', SINGING_CONTEST: 'singingcontest',
+    RESULTS_DAY: 'resultsday', GRADUATION: 'graduation', NEW_YEAR: 'newyear', FIRST_QUIZ: 'firstquiz', PARENTS_DAY: 'parentsday', SPORTS_DAY: 'sportsday', SCHOOL_TRIP: 'schooltrip', SINGING_CONTEST: 'singingcontest', SCIENCE_FAIR: 'sciencefair', SCHOOL_ANNIVERSARY: 'schoolanniversary',
     Date: { now: () => now },
   };
   vm.createContext(sb);

@@ -86,7 +86,7 @@ assert.deepEqual(eval('(' + sm[1] + ')'), {
   4: { hp: 0.48, dmg: 0.56, throwMs: 1.85, speed: 0.88, playerHp: 55, bonus: 1.45 }});
 // whats-new explains + retest checklist
 const wn = html.slice(html.indexOf('window.ACME_WHATS_NEW='), html.indexOf('window.acmeWhatsNewKey'));
-for (const needle of ['放榜日', '$28,000'])
+for (const needle of ['劇情進度','科學展覽','$160,000','累積收入'])
   assert.ok(wn.includes(needle), 'whats-new: ' + needle);
 console.log('v2223 billy fair ok: hp', hp, 'throw', throwMs + '/' + rageThrowMs,
   'dmg', dmg + '/' + rageDmg, 'speed', paperSpeed + '/' + ragePaperSpeed,

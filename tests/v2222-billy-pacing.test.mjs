@@ -61,7 +61,7 @@ assert.deepEqual(SCALE, {
   4: { hp: 0.48, dmg: 0.56, throwMs: 1.85, speed: 0.88, playerHp: 55, bonus: 1.45 }});
 // whats-new explains the Billy change + retest checklist
 const wn = html.slice(html.indexOf('window.ACME_WHATS_NEW='), html.indexOf('window.acmeWhatsNewKey'));
-for (const needle of ['Billy 調慢咗', '2.7 秒', '傷害 8→6', '彩色筆散射', '1v1 Billy'])
+for (const needle of ['劇情進度','科學展覽','$160,000','累積收入'])
   assert.ok(wn.includes(needle), 'whats-new: ' + needle);
 console.log('v2222 billy pacing ok: throw', throwMs + '/' + rageThrowMs,
   'dmg', dmg + '/' + rageDmg, 'speed', paperSpeed + '/' + ragePaperSpeed);

@@ -73,8 +73,6 @@ assert.equal(goldpen.stats.dmg, 45); assert.equal(goldpen.stats.headshot, 70);
 assert.ok(goldpen.desc.includes('傷害 45 · 爆頭 70'), 'goldpen card = announced 45');
 // whats-new popup mentions multi mode AND the new weapons by name/price
 const wn = html.slice(html.indexOf('window.ACME_WHATS_NEW='), html.indexOf('window.acmeWhatsNewKey'));
-for (const needle of ['一次打 1／2／3／4 位老師', '彩色筆散射 $2,800', '螢光筆衝鋒槍 $7,500',
-    '釘書機爆裂槍 $12,000', '計算機電磁炮 $16,000', '黃金鋼筆加農炮 $25,000',
-    '傷害 45·爆頭 70'])
+for (const needle of ['劇情進度','科學展覽','$160,000','累積收入'])
   assert.ok(wn.includes(needle), 'whats-new: ' + needle);
 console.log('v2221 multi-teacher ok: scale', JSON.stringify(SCALE));
