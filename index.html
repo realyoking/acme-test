@@ -11,7 +11,7 @@
    (Cache-Control: max-age=600) and in-app browsers may ignore hard refresh,
    so dih still saw v0.21.12 after v0.22.0 shipped. Check version.json
    no-store on load; if it differs, reload once with a cache-busting ?v=. */
-window.ACME_VERSION='0.22.15';
+window.ACME_VERSION='0.22.16';
 (function(){try{
   if(sessionStorage.getItem('acmeVerTried')===window.ACME_VERSION)return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'})
@@ -431,7 +431,8 @@ document.addEventListener('DOMContentLoaded',function(){
   .casino-head h2{font-size:24px;font-weight:900;color:#a61e1e;margin:0}
   .casino-head .ty-pill{margin-left:auto}
   #casinoClose{width:38px;height:38px;flex:0 0 auto;border:3px solid #1c2340;background:#fff;
-    border-radius:50%;font-weight:900;cursor:pointer;display:grid;place-items:center}
+    color:#a61e1e;border-radius:50%;font-weight:900;cursor:pointer;display:grid;place-items:center}
+  #casinoClose svg{display:block}
   .casino-sub{margin:6px 0 10px;font-size:13px;color:#5a6a8a;font-weight:700;line-height:1.5}
   .casino-bet-label{font-weight:900;font-size:14px;color:#7a4a2b;margin-bottom:6px}
   #casinoBetBtns{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
@@ -452,8 +453,20 @@ document.addEventListener('DOMContentLoaded',function(){
   .casino-game h3{font-size:19px;color:#a61e1e;margin:0 0 4px;letter-spacing:0}
   .casino-odds{font-size:13px;color:#5a6a8a;font-weight:700;line-height:1.6;margin:4px 0 8px}
   .casino-display{font-size:42px;text-align:center;padding:10px 4px;min-height:66px;
-    letter-spacing:.08em}
-  .casino-msg{text-align:center;font-weight:900;margin:8px 0 0;min-height:22px;font-size:16px}
+    letter-spacing:.08em;color:#1c2340}
+  .casino-display.spinning{animation:casinoShake .12s linear infinite}
+  .casino-display.pop{animation:casinoPop .45s ease}
+  @keyframes casinoShake{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-4px) rotate(-2deg)}
+    75%{transform:translateX(4px) rotate(2deg)}}
+  @keyframes casinoPop{0%{transform:scale(.6)}55%{transform:scale(1.18)}100%{transform:scale(1)}}
+  /* v0.22.16 dih: result sits ABOVE the play button as a big pill so it is
+     visible immediately (was below the button / below the fold) */
+  .casino-msg{text-align:center;font-weight:900;margin:2px 0 10px;font-size:17px;color:#1c2340;
+    background:#fff3cd;border:2.5px solid #1c2340;border-radius:12px;padding:8px 6px;line-height:1.45}
+  .casino-msg:empty{display:none}
+  .casino-msg.win{background:#d3f9d8}
+  .casino-msg.lose{background:#ffe3e3}
+  .casino-play:disabled,.casino-choice:disabled,.casino-bet:disabled{opacity:.5;filter:grayscale(.5);cursor:default}
   .casino-play{width:100%;border:3.5px solid #1c2340;border-radius:16px;padding:14px 0;
     background:linear-gradient(180deg,#ff5d5d,#d62839);color:#fff;font-weight:900;font-size:19px;
     cursor:pointer;font-family:inherit;box-shadow:0 5px 0 #7a1020}
@@ -464,7 +477,7 @@ document.addEventListener('DOMContentLoaded',function(){
     box-shadow:0 4px 0 #1c2340;line-height:1.3}
   .casino-choice small{display:block;font-size:12px;color:#7a4a2b}
   .casino-choice:active{transform:translateY(3px);box-shadow:0 1px 0 #1c2340}
-  #casinoStats{text-align:center;font-size:13px;font-weight:800;color:#7a4a2b;margin:12px 0 0}
+  #casinoStats{text-align:center;font-size:14px;font-weight:900;color:#7a4a2b;margin:0 0 10px}
   @keyframes actWiggle{0%,100%{transform:rotate(0)}5%{transform:rotate(-3deg)}10%{transform:rotate(3deg)}15%{transform:rotate(0)}}
   #actBubbles{position:absolute;inset:0;z-index:4;pointer-events:none}
   .act-bubble{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;cursor:pointer;
@@ -1179,7 +1192,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="settings-row" id="accountRow" style="display:none"><span class="k">校長帳號</span><span class="v" id="accountName"></span></div>
     <button class="settings-row" id="versionSwitchBtn" type="button">
       <span class="k">版本<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">撳一下切換版本（測試版專用）</small></span>
-      <span class="gfx-pill">v0.22.15 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="gfx-pill">v0.22.16 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
     <div id="versionList" style="display:none;flex-direction:column;gap:8px;margin:2px 0 10px"></div>
     <script>
@@ -1193,7 +1206,8 @@ document.addEventListener('DOMContentLoaded',function(){
       if(!btn||!list)return;
       var root=location.pathname.replace(/versions\/v[^/]+\/(index\.html)?$/,'').replace(/index\.html$/,'');
       if(root.slice(-1)!=='/')root+='/';
-      var fallback=[{version:'0.22.15',label:'v0.22.15（最新測試版）',path:'./'},
+      var fallback=[{version:'0.22.16',label:'v0.22.16（最新測試版）',path:'./'},
+        {version:'0.22.15',label:'v0.22.15（測試版）',path:'versions/v0.22.15/'},
         {version:'0.22.14',label:'v0.22.14（測試版）',path:'versions/v0.22.14/'},
         {version:'0.22.13',label:'v0.22.13（測試版）',path:'versions/v0.22.13/'},
         {version:'0.22.12',label:'v0.22.12（測試版）',path:'versions/v0.22.12/'},
@@ -1399,9 +1413,10 @@ document.addEventListener('DOMContentLoaded',function(){
       <div class="casino-head">
         <h2>🎰 Casino</h2>
         <span class="ty-pill"><img src="assets/coins.webp?v=0.22.12" alt="" data-fb="🪙">$<span id="casinoCoins">0</span></span>
-        <button id="casinoClose" type="button" aria-label="閂 Casino"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M5 5 L19 19 M19 5 L5 19" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg></button>
+        <button id="casinoClose" type="button" aria-label="閂 Casino"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M5 5 L19 19 M19 5 L5 19" stroke="#a61e1e" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg></button>
       </div>
       <p class="casino-sub">補習社 Casino，獨立畫面，唔喺商店入面。用遊戲錢下注，四款遊戲全部長玩會蝕（money sink），賠率寫晒喺度，量力而為！</p>
+      <p id="casinoStats"></p>
       <div class="casino-bet-label">💵 下注金額（四款遊戲共用）</div>
       <div id="casinoBetBtns"></div>
       <div class="casino-tabs" role="tablist" aria-label="Casino 遊戲">
@@ -1414,37 +1429,36 @@ document.addEventListener('DOMContentLoaded',function(){
         <h3>🎡 幸運輪盤</h3>
         <p class="casino-odds">倍數 ×0–×50：×0（57%）· ×0.5（22%）· ×1.5（12%）· ×3（6%）· ×8（2.2%）· ×25（0.6%）· ×50（0.2%）</p>
         <div class="casino-display" id="casinoWheel">🎡</div>
+        <p class="casino-msg" id="casinoMsg" role="status"></p>
         <button class="casino-play" id="casinoPlayRoulette" type="button">轉輪盤</button>
-        <p class="casino-msg" id="casinoMsg"></p>
       </div>
       <div class="casino-game" id="casinoGame-slots">
         <h3>🎰 老虎機</h3>
         <p class="casino-odds">三個一樣：🍒×5 · 🍋×8 · ⭐×15 · 💎×40 · 👑×100 · 🎰×250；任何一對 ×0.7（攞返七成）</p>
         <div class="casino-display" id="slotReels">🎰 🎰 🎰</div>
+        <p class="casino-msg" id="slotMsg" role="status"></p>
         <button class="casino-play" id="casinoPlaySlots" type="button">拉老虎機</button>
-        <p class="casino-msg" id="slotMsg"></p>
       </div>
       <div class="casino-game" id="casinoGame-dice">
         <h3>🎲 骰仔大細</h3>
         <p class="casino-odds">兩粒骰總和：細 2–6 · 大 8–12，估中 ×2.1；開 7 莊家通殺，乜都冇</p>
         <div class="casino-display" id="diceFace">🎲 🎲</div>
+        <p class="casino-msg" id="diceMsg" role="status"></p>
         <div class="casino-choices">
           <button class="casino-choice" type="button" data-dice="small">細<small>2–6 · ×2.1</small></button>
           <button class="casino-choice" type="button" data-dice="big">大<small>8–12 · ×2.1</small></button>
         </div>
-        <p class="casino-msg" id="diceMsg"></p>
       </div>
       <div class="casino-game" id="casinoGame-coin">
         <h3>🪙 擲公字</h3>
         <p class="casino-odds">公／字各 50%，估中 ×1.9</p>
         <div class="casino-display" id="coinFace">🪙</div>
+        <p class="casino-msg" id="coinMsg" role="status"></p>
         <div class="casino-choices">
           <button class="casino-choice" type="button" data-coin="heads">公<small>×1.9</small></button>
           <button class="casino-choice" type="button" data-coin="tails">字<small>×1.9</small></button>
         </div>
-        <p class="casino-msg" id="coinMsg"></p>
       </div>
-      <p id="casinoStats"></p>
     </div>
   </div>
   <div class="ty-actions">
@@ -2293,32 +2307,88 @@ document.addEventListener('DOMContentLoaded',function(){
   }
   /* v0.22.15 Casino (handteacher6: own screen, not in shop; more games).
      Four money-sink games, all EV<1, odds shown on screen:
-     roulette EV 0.896 · slots EV 0.897 · dice EV 0.875 · coin EV 0.95. */
+     roulette EV 0.896 · slots EV 0.897 · dice EV 0.875 · coin EV 0.95.
+     v0.22.16 dih retest fixes: every game animates then shows its result
+     immediately in a pill above the button (roulette names the segment it
+     stopped on), stats/coins update in the same tick, and a busy flag +
+     round token make double-tap / tab-switch / reopen settle exactly once.
+     Result text is written before any heavy render, and renders are
+     isolated in try/catch so a render error can never swallow a result. */
   var CASINO_BETS=[100,500,2000,10000,50000];
   var CASINO_TABLE=[[0,57,'💨'],[0.5,22,'🍀'],[1.5,12,'⭐'],[3,6,'💰'],[8,2.2,'🎰'],[25,0.6,'👑'],[50,0.2,'💎']];
   var SLOT_SYMBOLS=[['🍒',35,5],['🍋',25,8],['⭐',18,15],['💎',12,40],['👑',7,100],['🎰',3,250]];
   var SLOT_PAIR_MULT=0.7, DICE_MULT=2.1, COIN_MULT=1.9;
-  var casinoBet=100, casinoGame='roulette';
-  function casinoSettle(bet,mult){
-    if(ty.coins<bet){showToast('金幣唔夠下注 $'+bet);return null;}
+  var casinoBet=100, casinoGame='roulette', casinoBusy=false, casinoRound=0;
+  function casinoSetBusy(b){
+    casinoBusy=b;
+    document.querySelectorAll('.casino-play,.casino-choice,.casino-bet')
+      .forEach(function(el){el.disabled=b;});
+  }
+  function renderCasinoStats(){
+    var coins=document.getElementById('casinoCoins'); if(coins)coins.textContent=ty.coins;
+    var stats=document.getElementById('casinoStats');
+    if(stats){var net=ty.casinoNet||0;
+      stats.textContent='已玩 '+(ty.casinoSpins||0)+' 局 · 累計 '+(net>=0?'贏 $'+net:'蝕 $'+(-net));}
+  }
+  function casinoSettle(bet,mult,round){
+    if(round!==casinoRound)return null; /* stale/double settle: ignore */
+    casinoRound++; /* consume the round: this bet can never settle twice */
     ty.coins-=bet; ty.casinoSpins=(ty.casinoSpins||0)+1;
     var win=Math.round(bet*mult); ty.coins+=win;
     ty.casinoNet=(ty.casinoNet||0)+(win-bet);
-    renderTy(); if(window.saveTy)saveTy(); renderCasino();
+    renderCasinoStats();
+    try{renderTy();}catch(e){}
+    try{saveTy();}catch(e){}
+    try{renderCasino();}catch(e){}
+    renderCasinoStats();
     return win;
   }
   function casinoResultText(bet,win){
-    return win>bet?('贏咗 $'+win+'！🎉'):win===bet?'打和，攞返注碼':win>0?('攞返 $'+win):'乜都冇 💨';
+    return win>bet?('贏咗 $'+win+'（淨賺 $'+(win-bet)+'）🎉')
+      :win===bet?'打和，攞返注碼'
+      :win>0?('攞返 $'+win+'（蝕 $'+(bet-win)+'）')
+      :'乜都冇，蝕注碼 $'+bet+' 💨';
+  }
+  function casinoShowResult(displayId,msgId,displayText,msgText,bet,win){
+    var d=document.getElementById(displayId),m=document.getElementById(msgId);
+    if(d){d.classList.remove('spinning');d.textContent=displayText;
+      d.classList.remove('pop');void d.offsetWidth;d.classList.add('pop');}
+    if(m){m.textContent=msgText;
+      m.className='casino-msg '+(win>bet?'win':win<bet?'lose':'');}
+    renderCasinoStats();
+  }
+  /* Spin/shake animation (~0.72s) cycling frames, then finish() settles once.
+     Busy is set synchronously by the caller before this runs, so a second
+     tap, a tab switch or close/reopen during the animation cannot re-enter. */
+  function casinoAnimate(displayId,msgId,frames,finish){
+    var d=document.getElementById(displayId),m=document.getElementById(msgId),i=0;
+    if(m){m.textContent='轉緊…';m.className='casino-msg';}
+    if(d){d.classList.remove('pop');d.classList.add('spinning');d.textContent=frames[0];}
+    var iv=setInterval(function(){i++;if(d)d.textContent=frames[i%frames.length];},90);
+    setTimeout(function(){clearInterval(iv);finish();},720);
+  }
+  function casinoStart(bet){
+    if(casinoBusy)return 0;
+    if(ty.coins<bet){showToast('金幣唔夠下注 $'+bet);return 0;}
+    casinoSetBusy(true);
+    return ++casinoRound;
+  }
+  function casinoFinish(round,bet,mult,displayId,msgId,displayText,msgFn){
+    var win=casinoSettle(bet,mult,round);
+    if(win===null){casinoSetBusy(false);return;}
+    casinoShowResult(displayId,msgId,displayText,msgFn(win),bet,win);
+    casinoSetBusy(false);
   }
   function casinoSpin(bet){
-    if(ty.coins<bet){showToast('金幣唔夠下注 $'+bet);return null;}
+    var round=casinoStart(bet); if(!round)return null;
     var r=Math.random()*100,acc=0,pick=CASINO_TABLE[0];
     for(var i=0;i<CASINO_TABLE.length;i++){acc+=CASINO_TABLE[i][1];if(r<acc){pick=CASINO_TABLE[i];break;}}
-    var win=casinoSettle(bet,pick[0]);
-    var w=document.getElementById('casinoWheel'),m=document.getElementById('casinoMsg');
-    if(w)w.textContent=pick[2]+' ×'+pick[0];
-    if(m)m.textContent=casinoResultText(bet,win);
-    return {bet:bet,mult:pick[0],win:win};
+    casinoAnimate('casinoWheel','casinoMsg',
+      CASINO_TABLE.map(function(t){return '🎡 '+t[2]+' ×'+t[0];}),
+      function(){casinoFinish(round,bet,pick[0],'casinoWheel','casinoMsg',
+        pick[2]+' ×'+pick[0],
+        function(win){return '🎡 停喺 ×'+pick[0]+' 格 '+pick[2]+'！'+casinoResultText(bet,win);});});
+    return {bet:bet,mult:pick[0],pending:true};
   }
   function slotReel(){
     var r=Math.random()*100,acc=0;
@@ -2326,47 +2396,57 @@ document.addEventListener('DOMContentLoaded',function(){
     return SLOT_SYMBOLS[0];
   }
   function casinoSlots(bet){
-    if(ty.coins<bet){showToast('金幣唔夠下注 $'+bet);return null;}
+    var round=casinoStart(bet); if(!round)return null;
     var reels=[slotReel(),slotReel(),slotReel()],mult=0;
     if(reels[0][0]===reels[1][0]&&reels[1][0]===reels[2][0])mult=reels[0][2];
     else if(reels[0][0]===reels[1][0]||reels[1][0]===reels[2][0]||reels[0][0]===reels[2][0])mult=SLOT_PAIR_MULT;
-    var win=casinoSettle(bet,mult);
-    var d=document.getElementById('slotReels'),m=document.getElementById('slotMsg');
-    if(d)d.textContent=reels.map(function(s){return s[0];}).join(' ');
-    if(m)m.textContent=(mult>1?'三個一樣 ×'+mult+'！':mult>0?'一對 ×'+mult+'，':'')+casinoResultText(bet,win);
-    return {bet:bet,mult:mult,win:win,reels:reels.map(function(s){return s[0];})};
+    var syms=SLOT_SYMBOLS.map(function(x){return x[0];});
+    casinoAnimate('slotReels','slotMsg',
+      [0,1,2,3,4,5].map(function(k){return syms[k%6]+' '+syms[(k+2)%6]+' '+syms[(k+4)%6];}),
+      function(){casinoFinish(round,bet,mult,'slotReels','slotMsg',
+        reels.map(function(x){return x[0];}).join(' '),
+        function(win){return (mult>1?'🎰 三個一樣 ×'+mult+'！'
+          :mult>0?'🎰 一對 ×'+mult+'，':'🎰 冇對，')
+          +casinoResultText(bet,win);});});
+    return {bet:bet,mult:mult,pending:true,reels:reels.map(function(x){return x[0];})};
   }
   var DICE_FACES=['⚀','⚁','⚂','⚃','⚄','⚅'];
   function casinoDice(bet,choice){
-    if(ty.coins<bet){showToast('金幣唔夠下注 $'+bet);return null;}
+    var round=casinoStart(bet); if(!round)return null;
     var d1=1+Math.floor(Math.random()*6),d2=1+Math.floor(Math.random()*6),sum=d1+d2;
     var result=sum===7?'seven':(sum<7?'small':'big');
     var mult=result===choice?DICE_MULT:0;
-    var win=casinoSettle(bet,mult);
-    var d=document.getElementById('diceFace'),m=document.getElementById('diceMsg');
-    if(d)d.textContent=DICE_FACES[d1-1]+' '+DICE_FACES[d2-1]+' = '+sum;
-    if(m)m.textContent=(result==='seven'?'開 7，莊家通殺！':result==='big'?'開大！':'開細！')+casinoResultText(bet,win);
-    return {bet:bet,mult:mult,win:win,sum:sum,result:result};
+    casinoAnimate('diceFace','diceMsg',
+      DICE_FACES.map(function(f,k){return f+' '+DICE_FACES[(k+3)%6];}),
+      function(){casinoFinish(round,bet,mult,'diceFace','diceMsg',
+        DICE_FACES[d1-1]+' '+DICE_FACES[d2-1]+' = '+sum,
+        function(win){return '🎲 '+(result==='seven'?'開 7，莊家通殺！'
+          :result==='big'?'開大（8–12）！':'開細（2–6）！')
+          +'你估'+(choice==='big'?'大':'細')+'，總和 '+sum+'，'
+          +casinoResultText(bet,win);});});
+    return {bet:bet,mult:mult,pending:true,sum:sum,result:result};
   }
   function casinoCoin(bet,choice){
-    if(ty.coins<bet){showToast('金幣唔夠下注 $'+bet);return null;}
+    var round=casinoStart(bet); if(!round)return null;
     var result=Math.random()<0.5?'heads':'tails';
     var mult=result===choice?COIN_MULT:0;
-    var win=casinoSettle(bet,mult);
-    var d=document.getElementById('coinFace'),m=document.getElementById('coinMsg');
-    if(d)d.textContent=result==='heads'?'🪙 公':'🪙 字';
-    if(m)m.textContent='開'+(result==='heads'?'公':'字')+'！'+casinoResultText(bet,win);
-    return {bet:bet,mult:mult,win:win,result:result};
+    casinoAnimate('coinFace','coinMsg',['🪙 公','🪙 字'],
+      function(){casinoFinish(round,bet,mult,'coinFace','coinMsg',
+        result==='heads'?'🪙 公':'🪙 字',
+        function(win){return '🪙 開'+(result==='heads'?'公':'字')
+          +'！你估'+(choice==='heads'?'公':'字')+'，'
+          +casinoResultText(bet,win);});});
+    return {bet:bet,mult:mult,pending:true,result:result};
   }
   function renderCasino(){
-    var coins=document.getElementById('casinoCoins'); if(coins)coins.textContent=ty.coins;
+    renderCasinoStats();
     var box=document.getElementById('casinoBetBtns');
     if(box){box.innerHTML='';
       CASINO_BETS.forEach(function(b){
         var btn=document.createElement('button'); btn.type='button';
         btn.className='casino-bet'+(b===casinoBet?' on':'')+(ty.coins<b?' cant':'');
-        btn.textContent='$'+b;
-        btn.addEventListener('click',function(){casinoBet=b;renderCasino();});
+        btn.textContent='$'+b; btn.disabled=casinoBusy;
+        btn.addEventListener('click',function(){if(casinoBusy)return;casinoBet=b;renderCasino();});
         box.appendChild(btn);
       });
     }
@@ -2375,9 +2455,6 @@ document.addEventListener('DOMContentLoaded',function(){
     ['roulette','slots','dice','coin'].forEach(function(g){
       var panel=document.getElementById('casinoGame-'+g);
       if(panel)panel.classList.toggle('on',g===casinoGame);});
-    var stats=document.getElementById('casinoStats');
-    if(stats){var net=ty.casinoNet||0;
-      stats.textContent='已玩 '+(ty.casinoSpins||0)+' 局 · 累計 '+(net>=0?'贏 $'+net:'蝕 $'+(-net));}
   }
   function openCasino(){
     var s=document.getElementById('casinoScreen'); if(!s)return;
@@ -2933,7 +3010,7 @@ document.addEventListener('DOMContentLoaded',function(){
   document.getElementById('casinoScreen').addEventListener('click',function(e){
     if(e.target===this)closeCasino();});
   document.querySelectorAll('.casino-tab').forEach(function(t){
-    t.addEventListener('click',function(){casinoGame=t.getAttribute('data-casino-game');renderCasino();});});
+    t.addEventListener('click',function(){if(casinoBusy)return;casinoGame=t.getAttribute('data-casino-game');renderCasino();});});
   document.getElementById('casinoPlayRoulette').addEventListener('click',function(){casinoSpin(casinoBet);});
   document.getElementById('casinoPlaySlots').addEventListener('click',function(){casinoSlots(casinoBet);});
   document.querySelectorAll('[data-dice]').forEach(function(b){
