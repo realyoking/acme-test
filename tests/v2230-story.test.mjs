@@ -1,0 +1,93 @@
+// v0.22.30 staging: handteacher6 more 劇情 — 「第一次小測」 first quiz
+// of the new school year after 「新學年開學」, same checkStory system
+// (seen stamped at dialogue end, old saves past the threshold backfill
+// sequentially).
+import fs from 'node:fs'; import assert from 'node:assert'; import vm from 'node:vm';
+const root = new URL('../', import.meta.url);
+const html = fs.readFileSync(new URL('index.html', root), 'utf8');
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.30');
+assert.ok(html.includes("window.ACME_VERSION='0.22.30'"));
+assert.ok(html.includes('v0.22.30 切換'), 'settings version pill');
+const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
+assert.equal(versions[0].version, '0.22.30'); assert.equal(versions[0].path, './');
+assert.ok(versions.some(v => v.version === '0.22.29' && v.path === 'versions/v0.22.29/'), 'v0.22.29 snapshot listed');
+assert.ok(html.includes("{version:'0.22.29',label:'v0.22.29（測試版）',path:'versions/v0.22.29/'}"), 'fallback lists snapshot');
+// wiring: flag, threshold above new year, dispatch, order after new year
+for (const t of ['FIRST_QUIZ','firstQuizVisit:false',
+  "['firstquiz','firstQuizVisit',55000,1250]","firstquiz:[FIRST_QUIZ,'返去經營']"])
+  assert.ok(html.includes(t), 'story wiring: ' + t);
+assert.ok(html.indexOf("'newyear','newYearVisit'") < html.indexOf("'firstquiz','firstQuizVisit'"),
+  'first quiz after new year');
+// content: tangzisen + billy + mrslee speak, choice, clean end, known lines
+const block = html.slice(html.indexOf('var FIRST_QUIZ'), html.indexOf('];', html.indexOf('var FIRST_QUIZ')));
+assert.ok(block.includes('choices:['), 'FIRST_QUIZ has a choice');
+assert.ok(block.includes('end:true'), 'FIRST_QUIZ ends cleanly');
+for (const who of ["who:'tangzisen'","who:'billy'","who:'mrslee'"])
+  assert.ok(block.includes(who), 'first quiz speaker ' + who);
+for (const t of ['第一次小測','0 分新生','如是者','唔使罰抄','由 0 分到 100 分'])
+  assert.ok(block.includes(t), 'story content: ' + t);
+const wn = html.slice(html.indexOf('window.ACME_WHATS_NEW='), html.indexOf('window.acmeWhatsNewKey'));
+for (const needle of ['第一次小測','$55,000','1,250','唔會重播'])
+  assert.ok(wn.includes(needle), 'whats-new: ' + needle);
+
+// --- run the REAL story code: old save past threshold backfills ---
+const segA = html.slice(html.indexOf('  var STORY_BEATS=['), html.indexOf('  function normalizeTy(){'));
+const segB = html.slice(html.indexOf('  function checkStory(){'), html.indexOf('  var CHAPTER1=['));
+function harness(ty) {
+  const fired = []; let now = 1_700_000_000_000;
+  const sb = {
+    ty, _modal: false, _classroom: true,
+    tyEl: { classList: { contains: () => sb._classroom } },
+    modalBusy: () => sb._modal,
+    sessionEarnedStart: null, storyCooldownUntil: 0, storyGateSince: 0,
+    saveTy() {}, stopTycoonTimers() {}, startTycoon() {},
+    startDialogue(script, label, endFn) { fired.push({ script, label, endFn }); },
+    GOAL_SCRIPT: 'goal', BILLY_VISIT: 'billy', MRS_CALL: 'mrs',
+    WINDSON_VISIT: 'windson', ZHOU_VISIT: 'zhou', TANGZISEN_VISIT: 'tangzisen',
+    TEACHERS_GATHER: 'gather', EXAM_EVE: 'exameve', EXAM_DAY: 'examday',
+    RESULTS_DAY: 'resultsday', GRADUATION: 'graduation', NEW_YEAR: 'newyear',
+    FIRST_QUIZ: 'firstquiz',
+    Date: { now: () => now },
+  };
+  vm.createContext(sb); vm.runInContext(segA + segB, sb);
+  return { sb, fired, advance: ms => { now += ms; },
+    check: () => vm.runInContext('checkStory()', sb),
+    migrate: () => vm.runInContext('normalizeStorySave()', sb),
+    enterClassroom: () => vm.runInContext(
+      `if(sessionEarnedStart===null){sessionEarnedStart=ty.earned;storyGateSince=Date.now();}
+       if(nextStoryBeat())storyGateSince=Math.min(storyGateSince||Date.now(),Date.now()-50000);`, sb) };
+}
+const seenAllButFirstQuiz = { goal:1, billy:1, mrs:1, windson:1, zhou:1, tangzisen:1,
+  gather:1, exameve:1, examday:1, resultsday:1, graduation:1, newyear:1 };
+// old save way past threshold, 新學年開學 seen: 第一次小測 backfills on entry
+{
+  const h = harness({ coins: 80532, earned: 80532, served: 6063,
+    storySeenMigrated: 1, storySeen: { ...seenAllButFirstQuiz } });
+  h.migrate(); h.enterClassroom(); h.check();
+  assert.deepEqual(h.fired.map(f => f.script), ['firstquiz'], '第一次小測 fires on entry backfill');
+  assert.equal(h.fired[0].label, '返去經營', 'end button returns to classroom');
+  assert.equal(h.sb.ty.storySeen.firstquiz, undefined, 'not seen until dialogue ends');
+  h.fired[0].endFn();
+  assert.equal(h.sb.ty.storySeen.firstquiz, 1, 'seen after end button');
+  h.advance(600000); h.enterClassroom(); h.check();
+  assert.equal(h.fired.length, 1, 'no replay once seen');
+}
+// 新學年開學 unseen queues before 第一次小測 (sequential, no skipping)
+{
+  const seen = { ...seenAllButFirstQuiz }; delete seen.newyear;
+  const h = harness({ coins: 80532, earned: 80532, served: 6063,
+    storySeenMigrated: 1, storySeen: seen });
+  h.migrate(); h.enterClassroom(); h.check();
+  assert.deepEqual(h.fired.map(f => f.script), ['newyear'], 'new year first');
+  h.fired[0].endFn(); h.advance(91000); h.check();
+  assert.deepEqual(h.fired.map(f => f.script), ['newyear', 'firstquiz'],
+    'first quiz after new year + cooldown');
+}
+// below threshold: quiet
+{
+  const h = harness({ coins: 50000, earned: 50000, served: 1100,
+    storySeenMigrated: 1, storySeen: { ...seenAllButFirstQuiz } });
+  h.migrate(); h.enterClassroom(); h.check();
+  assert.deepEqual(h.fired, [], 'below $55,000/1,250: nothing');
+}
+console.log('v2230 story ok');

@@ -11,7 +11,7 @@
    (Cache-Control: max-age=600) and in-app browsers may ignore hard refresh,
    so dih still saw v0.21.12 after v0.22.0 shipped. Check version.json
    no-store on load; if it differs, reload once with a cache-busting ?v=. */
-window.ACME_VERSION='0.22.29';
+window.ACME_VERSION='0.22.30';
 (function(){try{
   if(sessionStorage.getItem('acmeVerTried')===window.ACME_VERSION)return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'})
@@ -1253,7 +1253,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="settings-row" id="accountRow" style="display:none"><span class="k">校長帳號</span><span class="v" id="accountName"></span></div>
     <button class="settings-row" id="versionSwitchBtn" type="button">
       <span class="k">版本<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">撳一下切換版本（測試版專用）</small></span>
-      <span class="gfx-pill">v0.22.29 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="gfx-pill">v0.22.30 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
     <div id="versionList" style="display:none;flex-direction:column;gap:8px;margin:2px 0 10px"></div>
     <script>
@@ -1267,7 +1267,8 @@ document.addEventListener('DOMContentLoaded',function(){
       if(!btn||!list)return;
       var root=location.pathname.replace(/versions\/v[^/]+\/(index\.html)?$/,'').replace(/index\.html$/,'');
       if(root.slice(-1)!=='/')root+='/';
-      var fallback=[{version:'0.22.29',label:'v0.22.29（最新測試版）',path:'./'},
+      var fallback=[{version:'0.22.30',label:'v0.22.30（最新測試版）',path:'./'},
+        {version:'0.22.29',label:'v0.22.29（測試版）',path:'versions/v0.22.29/'},
         {version:'0.22.28',label:'v0.22.28（測試版）',path:'versions/v0.22.28/'},
         {version:'0.22.27',label:'v0.22.27（測試版）',path:'versions/v0.22.27/'},
         {version:'0.22.26',label:'v0.22.26（測試版）',path:'versions/v0.22.26/'},
@@ -1347,7 +1348,7 @@ document.addEventListener('DOMContentLoaded',function(){
   </div>
 </div>
 <script>
-/* v0.22.29 new story beat 「新學年開學」 after 「畢業禮」 (handteacher6:
+/* v0.22.30 new story beat 「第一次小測」 after 「新學年開學」 (handteacher6:
    more 劇情); v0.22.27 backfill rules kept — seen stamped only at dialogue end,
    old saves past the threshold backfill sequentially in the classroom.
    Popup shows once per build
@@ -1358,14 +1359,14 @@ document.addEventListener('DOMContentLoaded',function(){
 window.ACME_WHATS_NEW={
   version:window.ACME_VERSION,
   changes:[
-    '🎒 新劇情「新學年開學」：接「畢業禮」之後，新學年開學，0 分新生入學，唐子森／WindSon／周老師今次企喺你嗰邊（累積賺夠 $45,000／1,050 學生觸發）',
+    '📝 新劇情「第一次小測」：接「新學年開學」之後，0 分新生第一次小測驚到手震，你用自己由 0 分到 100 分嘅經歷鼓勵佢，唐子森／Billy／Mrs Lee 輪流出場（累積賺夠 $55,000／1,250 學生觸發）',
     '✅ 舊存檔已過門檻會喺課室順序補返呢段；對話中途 refresh 唔會遺失，真正睇完就唔會重播，舊段亦唔會重播',
     '⚔️ 其他嘢冇改：數值、老師 Boss、多人模式照舊'
   ],
   checklist:[
-    '入課室經營：等約幾秒，「新學年開學」有冇彈出？（舊段唔應該重播）',
-    '對話／綠色選項／唐子森、WindSon、周老師人物圖正唔正常？',
-    '睇完成段撳「返去經營」係咪返到課室？再 refresh／出入課室，「新學年開學」係咪唔再重播？'
+    '入課室經營：等約幾秒，「第一次小測」有冇彈出？（舊段唔應該重播）',
+    '對話／綠色選項／唐子森、Billy、Mrs Lee 人物圖正唔正常？',
+    '睇完成段撳「返去經營」係咪返到課室？再 refresh／出入課室，「第一次小測」係咪唔再重播？'
   ]
 };
 window.acmeWhatsNewKey=function(v){return 'acmeWhatsNewSeen:'+v;};
@@ -2059,7 +2060,7 @@ window.acmeBugReportText=function(info){
   /* ---------- tycoon v2: 2.5D 經營課室 ---------- */
   function defaultTy(){return {coins:30,earned:0,desks:2,board:1,flyer:0,served:0,items:{},buildingLv:1,
           chapter1:false,billyVisit:false,mrsCall:false,windsonVisit:false,zhouVisit:false,
-          tangzisenVisit:false,teachersGatherVisit:false,examEveVisit:false,examDayVisit:false,resultsDayVisit:false,graduationVisit:false,newYearVisit:false,goalDone:false,streetUnlocked:false,storySeen:{},storySeenMigrated:0,
+          tangzisenVisit:false,teachersGatherVisit:false,examEveVisit:false,examDayVisit:false,resultsDayVisit:false,graduationVisit:false,newYearVisit:false,firstQuizVisit:false,goalDone:false,streetUnlocked:false,storySeen:{},storySeenMigrated:0,
           studentsCollected:[],repBonus:0};}
   var ty=defaultTy();
   var hadSave=false;
@@ -2145,7 +2146,8 @@ window.acmeBugReportText=function(info){
     ['gather','teachersGatherVisit',11000,260],['exameve','examEveVisit',16000,380],
     ['examday','examDayVisit',22000,520],['resultsday','resultsDayVisit',28000,680],
     ['graduation','graduationVisit',36000,860],
-    ['newyear','newYearVisit',45000,1050]];
+    ['newyear','newYearVisit',45000,1050],
+    ['firstquiz','firstQuizVisit',55000,1250]];
   function normalizeStorySave(){
     /* numeric self-heal: a NaN/missing earned (bad cloud merge) made every
        threshold comparison false forever while coins/served looked fine */
@@ -2921,7 +2923,8 @@ window.acmeBugReportText=function(info){
       zhou:[ZHOU_VISIT,'返去經營'],tangzisen:[TANGZISEN_VISIT,'返去經營'],
       gather:[TEACHERS_GATHER,'返去經營'],exameve:[EXAM_EVE,'返去經營'],
       examday:[EXAM_DAY,'返去經營'],resultsday:[RESULTS_DAY,'返去經營'],
-      graduation:[GRADUATION,'返去經營'],newyear:[NEW_YEAR,'返去經營']};
+      graduation:[GRADUATION,'返去經營'],newyear:[NEW_YEAR,'返去經營'],
+      firstquiz:[FIRST_QUIZ,'返去經營']};
     var sc=scripts[beat];
     try{
       startDialogue(sc[0],sc[1],function(){
@@ -3074,6 +3077,21 @@ window.acmeBugReportText=function(info){
     {who:'windson',enter:'left',img:'assets/char-windson.webp?v=0.16.1',text:'Yo，新學年開學快樂～今年科學班我幫你睇住，Bio、Phy、Chem chill 住教，唔使驚，唔使緊張嘅～'},
     {who:'zhou',enter:'left',img:'assets/char-chow.webp',text:'聽住，新學年唔好鬆懈。你唔在乎你嘅成績，我都在乎我嘅聲譽——今年中文班，我親自坐鎮，邊個偷懶邊個留堂！'},
     {who:'student',img:'assets/char-student-idea.webp',text:'WindSon、周老師、唐子森……以前你哋係我嘅 Boss，今日你哋企喺我嗰邊。新學年，補習社帝國開學喇——0 分新生，入嚟啦！',end:true}
+  ];
+  /* v0.22.30 new story beat (handteacher6: more 劇情) — first quiz of the
+     new school year after 「新學年開學」: the 0-mark new student faces a
+     test for the first time, and the player passes on the 0分→100分 road. */
+  var FIRST_QUIZ=[
+    {who:'narrator',bg:'assets/bg-classroom.webp',bgAnim:'kenburns',fade:true,text:'新學年第一次小測。課室靜到聽到鉛筆聲——得嗰個 0 分新生，攞住份卷，手震到寫唔到名。'},
+    {who:'tangzisen',enter:'left',text:'喂，佢就嚟喊喇。第一次小測咋，驚成咁……你當年第一次測驗，係咪都係咁嘅樣？'},
+    {who:'student',text:'我當年？攞住張 0 分卷，企喺課室門口，連入都唔敢入。等我去同佢講兩句。',choices:[
+      {label:'0 分係我嘅起點',reply:[{who:'tangzisen',text:'就係呢句。當年邊個估到，0 分嗰個會變成今日嘅校長……唔係，老師！'}]},
+      {label:'驚，係因為在乎',reply:[{who:'tangzisen',text:'講得好。唔在乎嘅人先唔驚——佢驚，證明佢想做好。'}]}
+    ]},
+    {who:'student',img:'assets/char-student-idea.webp',text:'細路，聽我講：我第一張卷都係 0 分。分數唔係判決，係地圖——話你知邊度要行多步。先除後乘，一步一步嚟，唔識嘅圈起佢，測完我逐題陪你拆。'},
+    {who:'billy',enter:'left',img:'assets/char-billy-glasses.webp?v=0.16.1',text:'如是者，又到小測。放心，今次唔使罰抄三次——掙扎過嘅人，先知方法有幾重要。寫啦，錯都唔怕。'},
+    {who:'mrslee',enter:'left',img:'assets/char-mrslee-paper.webp',text:'……你教得好。當年我俾你 0 分，今日你俾返個學生勇氣。呢份卷，我親自改——唔係睇佢攞幾多分，係睇佢敢唔敢寫第一題。'},
+    {who:'student',img:'assets/char-student-idea.webp',text:'Mrs Lee……多謝。細路，寫啦——由 0 分到 100 分條路，我行過，今日陪你行第一次小測！',end:true}
   ];
   var GOAL_SCRIPT=[
     {who:'narrator',bg:'assets/bg-starter.webp',bgAnim:'kenburns',fade:true,text:'目標達成：累積賺夠 $500！'},
