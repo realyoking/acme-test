@@ -11,7 +11,7 @@
    (Cache-Control: max-age=600) and in-app browsers may ignore hard refresh,
    so dih still saw v0.21.12 after v0.22.0 shipped. Check version.json
    no-store on load; if it differs, reload once with a cache-busting ?v=. */
-window.ACME_VERSION='0.22.34';
+window.ACME_VERSION='0.22.35';
 (function(){try{
   if(sessionStorage.getItem('acmeVerTried')===window.ACME_VERSION)return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'})
@@ -1253,7 +1253,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="settings-row" id="accountRow" style="display:none"><span class="k">校長帳號</span><span class="v" id="accountName"></span></div>
     <button class="settings-row" id="versionSwitchBtn" type="button">
       <span class="k">版本<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">撳一下切換版本（測試版專用）</small></span>
-      <span class="gfx-pill">v0.22.34 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="gfx-pill">v0.22.35 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
     <div id="versionList" style="display:none;flex-direction:column;gap:8px;margin:2px 0 10px"></div>
     <script>
@@ -1267,7 +1267,8 @@ document.addEventListener('DOMContentLoaded',function(){
       if(!btn||!list)return;
       var root=location.pathname.replace(/versions\/v[^/]+\/(index\.html)?$/,'').replace(/index\.html$/,'');
       if(root.slice(-1)!=='/')root+='/';
-      var fallback=[{version:'0.22.34',label:'v0.22.34（最新測試版）',path:'./'},
+      var fallback=[{version:'0.22.35',label:'v0.22.35（最新測試版）',path:'./'},
+        {version:'0.22.34',label:'v0.22.34（測試版）',path:'versions/v0.22.34/'},
         {version:'0.22.33',label:'v0.22.33（測試版）',path:'versions/v0.22.33/'},
         {version:'0.22.32',label:'v0.22.32（測試版）',path:'versions/v0.22.32/'},
         {version:'0.22.31',label:'v0.22.31（測試版）',path:'versions/v0.22.31/'},
@@ -1352,7 +1353,7 @@ document.addEventListener('DOMContentLoaded',function(){
   </div>
 </div>
 <script>
-/* v0.22.34 new story beat 「歌唱比賽」 after 「學校旅行」 (handteacher6:
+/* v0.22.35 new story beat 「科學展覽」 after 「歌唱比賽」 (handteacher6:
    more 劇情); v0.22.27 backfill rules kept — seen stamped only at dialogue end,
    old saves past the threshold backfill sequentially in the classroom.
    Popup shows once per build
@@ -1363,14 +1364,14 @@ document.addEventListener('DOMContentLoaded',function(){
 window.ACME_WHATS_NEW={
   version:window.ACME_VERSION,
   changes:[
-    '🎤 新劇情「歌唱比賽」：接「學校旅行」之後，學校歌唱比賽，唐子森幫 0 分新生報名、Billy 講如是者要掙扎、周老師嚴到話唱得差要留堂（累積賺夠 $130,000／2,450 學生觸發）',
+    '🔬 新劇情「科學展覽」：接「歌唱比賽」之後，學校科學展覽，唐子森陪 0 分新生做實驗、WindSon chill 住教 Bio／Phy／Chem、Mrs Lee 話數學同科學係一家人（累積賺夠 $160,000／2,950 學生觸發）',
     '✅ 舊存檔已過門檻會喺課室順序補返呢段；對話中途 refresh 唔會遺失，真正睇完就唔會重播，舊段亦唔會重播',
     '⚔️ 其他嘢冇改：數值、老師 Boss、多人模式照舊'
   ],
   checklist:[
-    '入課室經營：等約幾秒，「歌唱比賽」有冇彈出？（舊段唔應該重播）',
-    '對話／綠色選項／唐子森、Billy、周老師人物圖正唔正常？',
-    '睇完成段撳「返去經營」係咪返到課室？再 refresh／出入課室，「歌唱比賽」係咪唔再重播？'
+    '入課室經營：等約幾秒，「科學展覽」有冇彈出？（舊段唔應該重播）',
+    '對話／綠色選項／唐子森、WindSon、Mrs Lee 人物圖正唔正常？',
+    '睇完成段撳「返去經營」係咪返到課室？再 refresh／出入課室，「科學展覽」係咪唔再重播？'
   ]
 };
 window.acmeWhatsNewKey=function(v){return 'acmeWhatsNewSeen:'+v;};
@@ -2064,7 +2065,7 @@ window.acmeBugReportText=function(info){
   /* ---------- tycoon v2: 2.5D 經營課室 ---------- */
   function defaultTy(){return {coins:30,earned:0,desks:2,board:1,flyer:0,served:0,items:{},buildingLv:1,
           chapter1:false,billyVisit:false,mrsCall:false,windsonVisit:false,zhouVisit:false,
-          tangzisenVisit:false,teachersGatherVisit:false,examEveVisit:false,examDayVisit:false,resultsDayVisit:false,graduationVisit:false,newYearVisit:false,firstQuizVisit:false,parentsDayVisit:false,sportsDayVisit:false,schoolTripVisit:false,singingContestVisit:false,goalDone:false,streetUnlocked:false,storySeen:{},storySeenMigrated:0,
+          tangzisenVisit:false,teachersGatherVisit:false,examEveVisit:false,examDayVisit:false,resultsDayVisit:false,graduationVisit:false,newYearVisit:false,firstQuizVisit:false,parentsDayVisit:false,sportsDayVisit:false,schoolTripVisit:false,singingContestVisit:false,scienceFairVisit:false,goalDone:false,streetUnlocked:false,storySeen:{},storySeenMigrated:0,
           studentsCollected:[],repBonus:0};}
   var ty=defaultTy();
   var hadSave=false;
@@ -2155,7 +2156,8 @@ window.acmeBugReportText=function(info){
     ['parentsday','parentsDayVisit',68000,1480],
     ['sportsday','sportsDayVisit',85000,1750],
     ['schooltrip','schoolTripVisit',105000,2050],
-    ['singingcontest','singingContestVisit',130000,2450]];
+    ['singingcontest','singingContestVisit',130000,2450],
+    ['sciencefair','scienceFairVisit',160000,2950]];
   function normalizeStorySave(){
     /* numeric self-heal: a NaN/missing earned (bad cloud merge) made every
        threshold comparison false forever while coins/served looked fine */
@@ -2935,7 +2937,8 @@ window.acmeBugReportText=function(info){
       firstquiz:[FIRST_QUIZ,'返去經營'],parentsday:[PARENTS_DAY,'返去經營'],
       sportsday:[SPORTS_DAY,'返去經營'],
       schooltrip:[SCHOOL_TRIP,'返去經營'],
-      singingcontest:[SINGING_CONTEST,'返去經營']};
+      singingcontest:[SINGING_CONTEST,'返去經營'],
+      sciencefair:[SCIENCE_FAIR,'返去經營']};
     var sc=scripts[beat];
     try{
       startDialogue(sc[0],sc[1],function(){
@@ -3163,6 +3166,23 @@ window.acmeBugReportText=function(info){
     {who:'tangzisen',text:'佢開口喇！第一句有少少震，第二句穩返……成個禮堂靜晒，個個望住佢。喂，佢真係唱緊喎！'},
     {who:'zhou',img:'assets/char-chow.webp',text:'哼，音準仲有進步空間。不過肯企上台唱完成首，算係有膽色——今次唔使留堂，返去繼續練。'},
     {who:'student',img:'assets/char-student-idea.webp',text:'唐子森、Billy、周老師，多謝你哋。細路，唱完啦——由 0 分到 100 分，今日你企上台俾全校聽你唱歌，呢一步，邊個估到？',end:true}
+  ];
+  /* v0.22.35 new story beat (handteacher6: more 劇情) — science fair
+     after 「歌唱比賽」: the 0-mark new student shows a volcano experiment
+     at the school science fair, Tangzisen helps, WindSon stays chill,
+     Mrs Lee finds the maths hiding inside the science. */
+  var SCIENCE_FAIR=[
+    {who:'narrator',bg:'assets/bg-classroom.webp',bgAnim:'kenburns',fade:true,text:'科學展覽。禮堂擺滿攤位，火山模型、太陽能車、種子發芽盒——其中一檔，係嗰個 0 分新生嘅。佢攞住支試管，緊張到好似歌唱比賽嗰陣攞住支咪咁。'},
+    {who:'tangzisen',enter:'left',text:'喂，歌唱比賽先啱啱唱完，今日又嚟科學展覽！佢個火山模型試咗三次，前兩次噴到成枱都係……你估今次評判嚟到，會唔會又噴到周圍都係？'},
+    {who:'student',text:'噴都唔怕。做實驗同做卷一樣，錯咗就知邊度錯。當年我連第一題都唔敢寫，今日佢肯企喺攤位後面同人講解，已經贏咗一半。',choices:[
+      {label:'陪佢一齊講解俾評判聽',reply:[{who:'tangzisen',text:'好，我企佢隔籬，佢講唔出嗰陣我補飛——兩個人一齊，冇咁驚！'}]},
+      {label:'俾佢自己講，錯都唔怕',reply:[{who:'tangzisen',text:'啱，佢自己嘅實驗要自己講。我喺後面撐住佢，講錯咗都係佢嘅經驗嚟㗎。'}]}
+    ]},
+    {who:'windson',enter:'left',img:'assets/char-windson.webp?v=0.16.1',text:'Yo，chill 啲啦～科學展覽唔係鬥邊個噴得高，係鬥邊個講得清。Bio、Phy、Chem 全部都係咁：觀察、假設、再試。噴歪咗都係數據嚟，唔使驚嘅～'},
+    {who:'mrslee',enter:'left',img:'assets/char-mrslee-paper.webp',text:'……我睇過佢份記錄表。量度、比例、誤差，寫得清清楚楚。邊個話數學同科學係兩回事？冇數學，你連火山噴幾高都計唔出。'},
+    {who:'tangzisen',text:'評判嚟喇！佢深呼吸，撳掣——火山噴起，啱啱好，冇噴到人！評判仲點頭，問佢點計個比例，佢答到喎！'},
+    {who:'mrslee',img:'assets/char-mrslee-paper.webp',text:'哼，答得唔錯。當年 0 分嗰個，今日識用數字解釋世界。……繼續努力，唔好驕傲。'},
+    {who:'student',img:'assets/char-student-idea.webp',text:'唐子森、WindSon、Mrs Lee，多謝你哋。細路，收檔啦——由 0 分到 100 分，今日你企喺科學展覽俾全校睇你嘅實驗，呢一步，又邊個估到？',end:true}
   ];
   var GOAL_SCRIPT=[
     {who:'narrator',bg:'assets/bg-starter.webp',bgAnim:'kenburns',fade:true,text:'目標達成：累積賺夠 $500！'},
