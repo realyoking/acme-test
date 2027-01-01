@@ -11,7 +11,7 @@
    (Cache-Control: max-age=600) and in-app browsers may ignore hard refresh,
    so dih still saw v0.21.12 after v0.22.0 shipped. Check version.json
    no-store on load; if it differs, reload once with a cache-busting ?v=. */
-window.ACME_VERSION='0.22.18';
+window.ACME_VERSION='0.22.19';
 (function(){try{
   if(sessionStorage.getItem('acmeVerTried')===window.ACME_VERSION)return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'})
@@ -943,6 +943,34 @@ document.addEventListener('DOMContentLoaded',function(){
   .offline-card button{margin-top:14px;background:linear-gradient(180deg,#ffd34d,#ff9500);border:3px solid #1c2340;
     border-radius:999px;padding:12px 34px;font-size:18px;font-weight:900;color:#3a2400;cursor:pointer;
     box-shadow:0 5px 0 #1c2340;font-family:inherit}
+
+  /* v0.22.19: 「今次改咗咩」校簿 popup — cream paper, ruled lines, red margin,
+     dashed sticker title, same paper language as .ty-goal/.offline-card */
+  #whatsNewPop{position:fixed;inset:0;z-index:42;display:none;place-items:center;
+    padding:18px;background:rgba(4,10,26,.58)}
+  #whatsNewPop.show{display:grid}
+  .whatsnew-card{width:min(94vw,440px);max-height:88dvh;overflow-y:auto;color:#1c2340;
+    background:repeating-linear-gradient(180deg,#fff8e6 0 27px,#f3e5c3 27px 28px);
+    border:3px solid #1c2340;border-radius:18px;padding:20px 20px 16px 30px;position:relative;
+    box-shadow:6px 6px 0 rgba(28,35,64,.85);transform:rotate(-.4deg)}
+  .whatsnew-card::before{content:'';position:absolute;top:0;bottom:0;left:20px;width:2px;
+    background:rgba(214,40,57,.45)}
+  .whatsnew-title{display:inline-block;background:#ffe45e;border:2.5px dashed #1c2340;
+    border-radius:999px;padding:5px 16px;font-size:20px;font-weight:900;transform:rotate(-1.5deg);
+    box-shadow:3px 3px 0 rgba(28,35,64,.85);margin-bottom:6px}
+  .whatsnew-ver{font-weight:900;color:#b57a00;font-size:14px;margin:2px 0 8px}
+  .whatsnew-card h3{font-size:15px;font-weight:900;margin:12px 0 4px;color:#173a85}
+  .whatsnew-card ul{list-style:none;margin:0;padding:0}
+  .whatsnew-card li{font-weight:700;font-size:14.5px;line-height:28px;padding-left:22px;position:relative}
+  .whatsnew-card li::before{content:'✏️';position:absolute;left:0;font-size:12px}
+  .whatsnew-card li.check::before{content:'☐';font-size:15px;font-weight:900;color:#173a85}
+  .whatsnew-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .whatsnew-actions button{flex:1;min-width:140px;border:3px solid #1c2340;border-radius:999px;
+    padding:12px 10px;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit;
+    box-shadow:0 5px 0 #1c2340}
+  .whatsnew-actions button:active{transform:translateY(3px);box-shadow:0 2px 0 #1c2340}
+  #whatsNewClose{background:linear-gradient(180deg,#ffd34d,#ff9500);color:#3a2400}
+  #whatsNewBugBtn,#bugReportBtn .gfx-pill{background:linear-gradient(180deg,#ff8fa3,#f2547d);color:#fff}
   #modeHud{font-size:12px;font-weight:900;color:#1c4a8a;text-align:center;margin-top:3px}
   /* ---------- 補習街 v0.11.0：賺夠 $500 解鎖，唔係 Home 模式選擇 ---------- */
   #tyStreet{margin-left:auto;height:42px;padding:0 16px;border-radius:999px;border:2.5px dashed #1c2340;
@@ -1210,7 +1238,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="settings-row" id="accountRow" style="display:none"><span class="k">校長帳號</span><span class="v" id="accountName"></span></div>
     <button class="settings-row" id="versionSwitchBtn" type="button">
       <span class="k">版本<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">撳一下切換版本（測試版專用）</small></span>
-      <span class="gfx-pill">v0.22.18 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="gfx-pill">v0.22.19 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
     <div id="versionList" style="display:none;flex-direction:column;gap:8px;margin:2px 0 10px"></div>
     <script>
@@ -1224,7 +1252,8 @@ document.addEventListener('DOMContentLoaded',function(){
       if(!btn||!list)return;
       var root=location.pathname.replace(/versions\/v[^/]+\/(index\.html)?$/,'').replace(/index\.html$/,'');
       if(root.slice(-1)!=='/')root+='/';
-      var fallback=[{version:'0.22.18',label:'v0.22.18（最新測試版）',path:'./'},
+      var fallback=[{version:'0.22.19',label:'v0.22.19（最新測試版）',path:'./'},
+        {version:'0.22.18',label:'v0.22.18（測試版）',path:'versions/v0.22.18/'},
         {version:'0.22.17',label:'v0.22.17（測試版）',path:'versions/v0.22.17/'},
         {version:'0.22.16',label:'v0.22.16（測試版）',path:'versions/v0.22.16/'},
         {version:'0.22.15',label:'v0.22.15（測試版）',path:'versions/v0.22.15/'},
@@ -1258,6 +1287,10 @@ document.addEventListener('DOMContentLoaded',function(){
       });
     })();
     </script>
+    <button class="settings-row" id="bugReportBtn" type="button">
+      <span class="k">回報 Bug<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">一撳複製報告（自動加版本＋裝置資料），貼去 Discord 就得</small></span>
+      <span class="gfx-pill">複製報告</span>
+    </button>
     <button class="settings-row" id="gfxToggle" type="button">
       <span class="k">畫質<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">高畫質 / 慳電模式 · 撳一下切換 · 會重新載入</small></span>
       <span class="gfx-pill" id="gfxPill">高畫質</span>
@@ -1272,6 +1305,116 @@ document.addEventListener('DOMContentLoaded',function(){
   </div>
 </div>
 
+
+
+<div id="whatsNewPop" role="dialog" aria-modal="true" aria-label="今次改咗咩">
+  <div class="whatsnew-card">
+    <span class="whatsnew-title">📒 今次改咗咩</span>
+    <p class="whatsnew-ver" id="whatsNewVer"></p>
+    <h3>✨ 新改動</h3>
+    <ul id="whatsNewChanges"></ul>
+    <h3>✅ 幫手 retest</h3>
+    <ul id="whatsNewChecklist"></ul>
+    <div class="whatsnew-actions">
+      <button id="whatsNewBugBtn" type="button">🐛 回報 Bug</button>
+      <button id="whatsNewClose" type="button">知道喇，開波！</button>
+    </div>
+  </div>
+</div>
+<script>
+/* v0.22.19: first-open 「今次改咗咩」 popup + one-tap bug report.
+   Popup shows once per build version (localStorage key per version, so the
+   next build pops again); dismissible via button or backdrop. Bug report
+   copies a ready-to-paste text with build version + device info — no
+   backend, tester pastes it into Discord and fills in the problem line. */
+window.ACME_WHATS_NEW={
+  version:window.ACME_VERSION,
+  changes:[
+    '新版本第一次開，會彈「今次改咗咩」校簿 popup，列明改動＋retest 清單',
+    '設定加咗「回報 Bug」掣：一撳複製報告，自動加版本同裝置資料',
+    'Popup 入面都有回報掣，見到 bug 即刻撳，貼去 Discord 就得'
+  ],
+  checklist:[
+    '第一次開 v0.22.19 有冇彈「今次改咗咩」popup？',
+    '撳「知道喇」閂咗之後，重新整理頁面仲會唔會再彈？（應該唔會）',
+    '設定 →「回報 Bug」：貼出嚟嘅文字有冇 v0.22.19 同裝置資料？',
+    'Popup 入面個「回報 Bug」掣複製到嘢嗎？'
+  ]
+};
+window.acmeWhatsNewKey=function(v){return 'acmeWhatsNewSeen:'+v;};
+window.acmeShouldShowWhatsNew=function(storage,v){
+  try{return !storage||storage.getItem(window.acmeWhatsNewKey(v))!=='1';}
+  catch(e){return true;}
+};
+window.acmeBugReportText=function(info){
+  return '【Acme Empire Bug 回報】\n'+
+    '版本：v'+info.version+'\n'+
+    '裝置：'+info.ua+'\n'+
+    '螢幕：'+info.screen+'\n'+
+    '語言：'+info.lang+'\n'+
+    '時間：'+info.time+'\n'+
+    '頁面：'+info.url+'\n'+
+    '我遇到嘅問題：（喺度填，附截圖更好）';
+};
+(function(){
+  function toast(msg){
+    var t=document.getElementById('toast');if(!t)return;
+    t.classList.add('top');t.textContent=msg;t.classList.add('show');
+    clearTimeout(t._wnTimer);
+    t._wnTimer=setTimeout(function(){t.classList.remove('show');},2600);
+  }
+  window.acmeCopyBugReport=function(){
+    var text=window.acmeBugReportText({
+      version:window.ACME_VERSION,
+      ua:navigator.userAgent||'unknown',
+      screen:(window.innerWidth||'?')+'×'+(window.innerHeight||'?')+
+        ' (dpr '+(window.devicePixelRatio||1)+')',
+      lang:navigator.language||'unknown',
+      time:new Date().toISOString(),
+      url:location.href
+    });
+    function done(){toast('🐛 Bug 報告已複製，貼去 Discord 再填問題就得！');}
+    function fallback(){
+      try{
+        var ta=document.createElement('textarea');ta.value=text;
+        ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);
+        ta.select();ta.setSelectionRange(0,text.length);
+        var ok=document.execCommand('copy');ta.remove();
+        if(ok){done();return;}
+      }catch(e){}
+      if(navigator.share){navigator.share({title:'Acme Empire Bug 回報',text:text}).catch(function(){});return;}
+      toast('複製唔到 😢 請截圖，講明版本 v'+window.ACME_VERSION);
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done,fallback);
+    }else fallback();
+  };
+  var pop=document.getElementById('whatsNewPop');
+  function dismiss(){
+    try{localStorage.setItem(window.acmeWhatsNewKey(window.ACME_VERSION),'1');}catch(e){}
+    pop.classList.remove('show');
+  }
+  document.getElementById('whatsNewClose').addEventListener('click',dismiss);
+  pop.addEventListener('click',function(e){if(e.target===pop)dismiss();});
+  document.getElementById('whatsNewBugBtn').addEventListener('click',window.acmeCopyBugReport);
+  var bugBtn=document.getElementById('bugReportBtn');
+  if(bugBtn)bugBtn.addEventListener('click',window.acmeCopyBugReport);
+  if(window.acmeShouldShowWhatsNew(window.localStorage,window.ACME_VERSION)){
+    document.getElementById('whatsNewVer').textContent=
+      'v'+window.ACME_VERSION+' 測試版 · 正式版未更新，唔使驚';
+    var fill=function(id,items,cls){
+      var ul=document.getElementById(id);
+      items.forEach(function(s){
+        var li=document.createElement('li');if(cls)li.className=cls;
+        li.textContent=s;ul.appendChild(li);
+      });
+    };
+    fill('whatsNewChanges',window.ACME_WHATS_NEW.changes,'');
+    fill('whatsNewChecklist',window.ACME_WHATS_NEW.checklist,'check');
+    pop.classList.add('show');
+  }
+})();
+</script>
 
 <div id="dialogue" role="dialog" aria-modal="true" aria-label="劇情對話" aria-hidden="true">
   <img id="dlgBg" alt="" aria-hidden="true">
