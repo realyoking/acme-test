@@ -11,7 +11,7 @@
    (Cache-Control: max-age=600) and in-app browsers may ignore hard refresh,
    so dih still saw v0.21.12 after v0.22.0 shipped. Check version.json
    no-store on load; if it differs, reload once with a cache-busting ?v=. */
-window.ACME_VERSION='0.22.38';
+window.ACME_VERSION='0.22.39';
 (function(){try{
   if(sessionStorage.getItem('acmeVerTried')===window.ACME_VERSION)return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'})
@@ -1260,7 +1260,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="settings-row" id="accountRow" style="display:none"><span class="k">校長帳號</span><span class="v" id="accountName"></span></div>
     <button class="settings-row" id="versionSwitchBtn" type="button">
       <span class="k">版本<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">撳一下切換版本（測試版專用）</small></span>
-      <span class="gfx-pill">v0.22.38 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="gfx-pill">v0.22.39 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
     <div id="versionList" style="display:none;flex-direction:column;gap:8px;margin:2px 0 10px"></div>
     <script>
@@ -1274,7 +1274,8 @@ document.addEventListener('DOMContentLoaded',function(){
       if(!btn||!list)return;
       var root=location.pathname.replace(/versions\/v[^/]+\/(index\.html)?$/,'').replace(/index\.html$/,'');
       if(root.slice(-1)!=='/')root+='/';
-      var fallback=[{version:'0.22.38',label:'v0.22.38（最新測試版）',path:'./'},
+      var fallback=[{version:'0.22.39',label:'v0.22.39（最新測試版）',path:'./'},
+        {version:'0.22.38',label:'v0.22.38（測試版）',path:'versions/v0.22.38/'},
         {version:'0.22.37',label:'v0.22.37（測試版）',path:'versions/v0.22.37/'},
         {version:'0.22.36',label:'v0.22.36（測試版）',path:'versions/v0.22.36/'},
         {version:'0.22.35',label:'v0.22.35（測試版）',path:'versions/v0.22.35/'},
@@ -1379,14 +1380,14 @@ document.addEventListener('DOMContentLoaded',function(){
 window.ACME_WHATS_NEW={
   version:window.ACME_VERSION,
   changes:[
-    '🛠️ 設定「劇情進度」版面修好：之前左右兩欄迫到左邊逐隻字直排，而家標題喺上、數字喺下，成行闊度睇得清',
-    '🔬 劇情進度 debug 照舊：累積收入（唔等於現金！）、現金、累積學生、已睇劇情段數＋名，下一段要求＋差幾多',
-    '📌 「科學展覽」要累積賺夠 $160,000／2,950 學生，仲要先睇完「歌唱比賽」（$130,000／2,450）'
+    '🏕️ 新劇情「暑假特訓營」：校慶日之後，0 分新生第一次做小老師，唐子森、WindSon、Mrs Lee 一齊登場（累積收入 $250,000／4,200 學生解鎖）',
+    '🔬 劇情順序照舊：歌唱比賽→科學展覽（累積 $160,000／2,950 學生）→校慶日→暑假特訓營，設定「劇情進度」會顯示下一段同差幾多，累積收入唔等於現金',
+    '🛠️ 設定「劇情進度」版面照舊唔再逐隻字直排，舊劇情唔會重播'
   ],
   checklist:[
-    '開設定截「劇情進度」圖貼返嚟：累積收入／現金／學生／已睇段數／下一段差幾多，今次應該唔再逐隻字直排 🙏',
-    '如果下一段顯示「已達標」：入課室等幾秒，嗰段有冇彈出？（舊段唔應該重播）',
-    '如果未達標：賺夠差額之後入課室，劇情有冇順序彈出（歌唱比賽→科學展覽→校慶日）？'
+    '開設定睇「劇情進度」：下一段係咪順序顯示（未夠 $160,000 累積收入就係科學展覽）？截圖貼返嚟 🙏',
+    '如果已達標：入課室等幾秒，嗰段有冇彈出？舊段唔應該重播',
+    '版本切換清單有冇 v0.22.39（最新測試版）同 v0.22.38 快照？'
   ]
 };
 window.acmeWhatsNewKey=function(v){return 'acmeWhatsNewSeen:'+v;};
@@ -2082,7 +2083,7 @@ window.acmeBugReportText=function(info){
   /* ---------- tycoon v2: 2.5D 經營課室 ---------- */
   function defaultTy(){return {coins:30,earned:0,desks:2,board:1,flyer:0,served:0,items:{},buildingLv:1,
           chapter1:false,billyVisit:false,mrsCall:false,windsonVisit:false,zhouVisit:false,
-          tangzisenVisit:false,teachersGatherVisit:false,examEveVisit:false,examDayVisit:false,resultsDayVisit:false,graduationVisit:false,newYearVisit:false,firstQuizVisit:false,parentsDayVisit:false,sportsDayVisit:false,schoolTripVisit:false,singingContestVisit:false,scienceFairVisit:false,schoolAnniversaryVisit:false,goalDone:false,streetUnlocked:false,storySeen:{},storySeenMigrated:0,
+          tangzisenVisit:false,teachersGatherVisit:false,examEveVisit:false,examDayVisit:false,resultsDayVisit:false,graduationVisit:false,newYearVisit:false,firstQuizVisit:false,parentsDayVisit:false,sportsDayVisit:false,schoolTripVisit:false,singingContestVisit:false,scienceFairVisit:false,schoolAnniversaryVisit:false,summerCampVisit:false,goalDone:false,streetUnlocked:false,storySeen:{},storySeenMigrated:0,
           studentsCollected:[],repBonus:0};}
   var ty=defaultTy();
   var hadSave=false;
@@ -2175,7 +2176,8 @@ window.acmeBugReportText=function(info){
     ['schooltrip','schoolTripVisit',105000,2050],
     ['singingcontest','singingContestVisit',130000,2450],
     ['sciencefair','scienceFairVisit',160000,2950],
-    ['schoolanniversary','schoolAnniversaryVisit',200000,3550]];
+    ['schoolanniversary','schoolAnniversaryVisit',200000,3550],
+    ['summercamp','summerCampVisit',250000,4200]];
   function normalizeStorySave(){
     /* numeric self-heal: a NaN/missing earned (bad cloud merge) made every
        threshold comparison false forever while coins/served looked fine */
@@ -2204,7 +2206,7 @@ window.acmeBugReportText=function(info){
     resultsday:'放榜日',graduation:'畢業禮',newyear:'新學年開學',
     firstquiz:'第一次小測',parentsday:'家長日',sportsday:'運動會',
     schooltrip:'學校旅行',singingcontest:'歌唱比賽',sciencefair:'科學展覽',
-    schoolanniversary:'校慶日'};
+    schoolanniversary:'校慶日',summercamp:'暑假特訓營'};
   function fmtNum(n){return Number(n||0).toLocaleString('en-US');}
   function storyDebugInfo(){
     normalizeStorySave();
@@ -3006,7 +3008,8 @@ window.acmeBugReportText=function(info){
       schooltrip:[SCHOOL_TRIP,'返去經營'],
       singingcontest:[SINGING_CONTEST,'返去經營'],
       sciencefair:[SCIENCE_FAIR,'返去經營'],
-      schoolanniversary:[SCHOOL_ANNIVERSARY,'返去經營']};
+      schoolanniversary:[SCHOOL_ANNIVERSARY,'返去經營'],
+      summercamp:[SUMMER_CAMP,'返去經營']};
     var sc=scripts[beat];
     try{
       startDialogue(sc[0],sc[1],function(){
@@ -3268,6 +3271,23 @@ window.acmeBugReportText=function(info){
     {who:'tangzisen',text:'賣晒喇！最後一杯俾周老師買咗——佢飲完仲點頭，話「唔錯，唔使留堂」！喂，呢句喺周老師口中，簡直係最高榮譽嚟㗎！'},
     {who:'zhou',img:'assets/char-chow.webp',text:'哼，特飲味道仲有進步空間。不過肯企出嚟招呼全校，算係有膽色——校慶日，唔使留人堂，收檔啦。'},
     {who:'student',img:'assets/char-student-idea.webp',text:'唐子森、Billy、周老師，多謝你哋。細路，校慶日快樂——由 0 分到 100 分，今日全校都飲到你沖嘅特飲，呢一步，又邊個估到？',end:true}
+  ];
+  /* v0.22.39 new story beat (handteacher6: more 劇情) — summer training
+     camp after 「校慶日」: the 0-mark new student becomes a little teacher
+     at the 暑假特訓營, Tangzisen cheers, WindSon keeps it chill, Mrs Lee
+     quietly approves of the maths plan. */
+  var SUMMER_CAMP=[
+    {who:'narrator',bg:'assets/bg-classroom.webp',bgAnim:'kenburns',fade:true,text:'暑假特訓營。校慶日嘅彩旗拆晒，課室換上暑假時間表——其中一班嘅小老師，竟然係嗰個 0 分新生。佢攞住支粉筆，緊張到好似校慶日嗰陣攞住個錢箱咁。'},
+    {who:'tangzisen',enter:'left',text:'喂，校慶日先啱啱收檔，暑假又嚟特訓營！佢備課備咗成個禮拜，例題寫滿成版……你估今日班細路會唔會聽佢講？'},
+    {who:'student',text:'聽唔聽都好。做小老師唔係要威，係將自己跌過嘅位講俾人聽。當年我連第一題都唔敢寫，今日佢肯企喺黑板前面，已經贏咗一半。',choices:[
+      {label:'陪佢一齊上第一堂',reply:[{who:'tangzisen',text:'好，我坐最後排，佢講唔出嗰陣我舉手補飛——兩個人一齊，冇咁驚！'}]},
+      {label:'俾佢自己教，錯都唔怕',reply:[{who:'tangzisen',text:'啱，佢自己嘅課堂要自己企。我喺門口睇住，講錯咗都係佢嘅經驗嚟㗎。'}]}
+    ]},
+    {who:'windson',enter:'left',img:'assets/char-windson.webp?v=0.16.1',text:'Yo，chill 啲啦～暑假特訓營唔係鬥邊個操得最多，係鬥邊個講得清。Bio、Phy、Chem 全部都係咁：慢慢嚟，唔明就再試，唔使驚嘅～'},
+    {who:'mrslee',enter:'left',img:'assets/char-mrslee-paper.webp',text:'……我睇過佢份教案。先除後乘、例題次序、常見錯誤，寫得清清楚楚。邊個話教人唔使數學？冇步驟，你連一堂都排唔好。'},
+    {who:'tangzisen',text:'上堂喇！佢寫第一條例題，手有少少震，第二條穩返……班細路跟住佢一步一步計，仲有人舉手問問題喎！'},
+    {who:'mrslee',img:'assets/char-mrslee-paper.webp',text:'哼，教得唔錯。當年 0 分嗰個，今日識教人點樣唔好攞 0 分。……繼續努力，唔好驕傲。'},
+    {who:'student',img:'assets/char-student-idea.webp',text:'唐子森、WindSon、Mrs Lee，多謝你哋。細路，特訓營第一堂上完啦——由 0 分到 100 分，今日你企喺黑板前面教人，呢一步，又邊個估到？',end:true}
   ];
   var GOAL_SCRIPT=[
     {who:'narrator',bg:'assets/bg-starter.webp',bgAnim:'kenburns',fade:true,text:'目標達成：累積賺夠 $500！'},
