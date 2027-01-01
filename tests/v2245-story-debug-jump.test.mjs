@@ -1,15 +1,15 @@
-// v0.22.45 staging: story debug preview/jump (dih v0.22.44 retest asked
+// v0.22.46 staging: story debug preview/jump (dih v0.22.44 retest asked
 // for a way to reach later segments; sequential beats + thresholds block
 // retest). Preview must not touch storySeen/visit flags/save; jump is the
 // explicit mark-seen path behind a confirm.
 import fs from 'node:fs'; import assert from 'node:assert'; import vm from 'node:vm';
 const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.45');
-assert.ok(html.includes("window.ACME_VERSION='0.22.45'"));
-assert.ok(html.includes('v0.22.45 切換'), 'settings version pill');
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.46');
+assert.ok(html.includes("window.ACME_VERSION='0.22.46'"));
+assert.ok(html.includes('v0.22.46 切換'), 'settings version pill');
 const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
-assert.equal(versions[0].version, '0.22.45'); assert.equal(versions[0].path, './');
+assert.equal(versions[0].version, '0.22.46'); assert.equal(versions[0].path, './');
 assert.ok(versions.some(v => v.version === '0.22.44' && v.path === 'versions/v0.22.44/'), 'v0.22.44 snapshot listed');
 assert.ok(html.includes("{version:'0.22.44',label:'v0.22.44（測試版）',path:'versions/v0.22.44/'}"), 'fallback lists snapshot');
 for (const t of ['id="storyJumpList"', 'function previewStoryBeat(beat)',
@@ -53,7 +53,7 @@ function harness(ty, confirmAnswer = true) {
     WINDSON_VISIT: 'windson', ZHOU_VISIT: 'zhou', TANGZISEN_VISIT: 'tangzisen',
     TEACHERS_GATHER: 'gather', EXAM_EVE: 'exameve', EXAM_DAY: 'examday',
     RESULTS_DAY: 'resultsday', GRADUATION: 'graduation', NEW_YEAR: 'newyear',
-    FIRST_QUIZ: 'firstquiz', PARENTS_DAY: 'parentsday', SPORTS_DAY: 'sportsday', SCHOOL_TRIP: 'schooltrip', SINGING_CONTEST: 'singingcontest', SCIENCE_FAIR: 'sciencefair', SCHOOL_ANNIVERSARY: 'schoolanniversary', SUMMER_CAMP: 'summercamp', OPENING_CEREMONY: 'openingceremony', MOCK_EXAM_WEEK: 'mockexamweek', MOCK_EXAM_RESULTS: 'mockexamresults', FINAL_SPRINT: 'finalsprint', FORMAL_EXAM_WEEK: 'formalexamweek',
+    FIRST_QUIZ: 'firstquiz', PARENTS_DAY: 'parentsday', SPORTS_DAY: 'sportsday', SCHOOL_TRIP: 'schooltrip', SINGING_CONTEST: 'singingcontest', SCIENCE_FAIR: 'sciencefair', SCHOOL_ANNIVERSARY: 'schoolanniversary', SUMMER_CAMP: 'summercamp', OPENING_CEREMONY: 'openingceremony', MOCK_EXAM_WEEK: 'mockexamweek', MOCK_EXAM_RESULTS: 'mockexamresults', FINAL_SPRINT: 'finalsprint', FORMAL_EXAM_WEEK: 'formalexamweek', FORMAL_RESULTS_DAY: 'formalresultsday',
     Date,
   };
   vm.createContext(sb); vm.runInContext(segA + segB, sb);
@@ -111,7 +111,7 @@ function harness(ty, confirmAnswer = true) {
   const h = harness({ coins: 0, earned: 0, served: 0,
     storySeenMigrated: 1, storySeen: {} });
   h.run('renderStoryJumpList()');
-  assert.equal(h.jumpList.children.length, 25, 'all segments listed');
+  assert.equal(h.jumpList.children.length, 26, 'all segments listed');
   const scienceRow = h.jumpList.children[17];
   const [name, prev, jump] = scienceRow.children;
   assert.ok(name.textContent.includes('科學展覽'), 'row 18 is 科學展覽');
