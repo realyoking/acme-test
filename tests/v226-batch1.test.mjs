@@ -1,12 +1,12 @@
-// v0.22.8 batch1 (handteacher6 list): auto bubble-tea/salary toggle,
+// v0.22.9 batch1 (handteacher6 list): auto bubble-tea/salary toggle,
 // offline rate+cap shown, exam settlement scales with fee, seat labels.
 import fs from 'node:fs';
 import assert from 'node:assert';
 
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const version = JSON.parse(fs.readFileSync(new URL('../version.json', import.meta.url), 'utf8'));
-assert.equal(version.version, '0.22.8');
-assert.ok(html.includes("window.ACME_VERSION='0.22.8'"));
+assert.equal(version.version, '0.22.9');
+assert.ok(html.includes("window.ACME_VERSION='0.22.9'"));
 assert.ok(!html.includes('?v=0.22.6') && !html.includes('?v=0.22.4'), 'cache-busters bumped');
 // dropped items stay dropped
 assert.ok(!/prestige|rebirth/i.test(html), 'no rebirth/prestige');
