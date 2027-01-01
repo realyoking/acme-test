@@ -11,7 +11,7 @@
    (Cache-Control: max-age=600) and in-app browsers may ignore hard refresh,
    so dih still saw v0.21.12 after v0.22.0 shipped. Check version.json
    no-store on load; if it differs, reload once with a cache-busting ?v=. */
-window.ACME_VERSION='0.22.19';
+window.ACME_VERSION='0.22.20';
 (function(){try{
   if(sessionStorage.getItem('acmeVerTried')===window.ACME_VERSION)return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'})
@@ -1238,7 +1238,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="settings-row" id="accountRow" style="display:none"><span class="k">校長帳號</span><span class="v" id="accountName"></span></div>
     <button class="settings-row" id="versionSwitchBtn" type="button">
       <span class="k">版本<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">撳一下切換版本（測試版專用）</small></span>
-      <span class="gfx-pill">v0.22.19 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="gfx-pill">v0.22.20 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
     <div id="versionList" style="display:none;flex-direction:column;gap:8px;margin:2px 0 10px"></div>
     <script>
@@ -1252,7 +1252,8 @@ document.addEventListener('DOMContentLoaded',function(){
       if(!btn||!list)return;
       var root=location.pathname.replace(/versions\/v[^/]+\/(index\.html)?$/,'').replace(/index\.html$/,'');
       if(root.slice(-1)!=='/')root+='/';
-      var fallback=[{version:'0.22.19',label:'v0.22.19（最新測試版）',path:'./'},
+      var fallback=[{version:'0.22.20',label:'v0.22.20（最新測試版）',path:'./'},
+        {version:'0.22.19',label:'v0.22.19（測試版）',path:'versions/v0.22.19/'},
         {version:'0.22.18',label:'v0.22.18（測試版）',path:'versions/v0.22.18/'},
         {version:'0.22.17',label:'v0.22.17（測試版）',path:'versions/v0.22.17/'},
         {version:'0.22.16',label:'v0.22.16（測試版）',path:'versions/v0.22.16/'},
@@ -1322,7 +1323,7 @@ document.addEventListener('DOMContentLoaded',function(){
   </div>
 </div>
 <script>
-/* v0.22.19: first-open 「今次改咗咩」 popup + one-tap bug report.
+/* v0.22.20 weapons; v0.22.19: first-open 「今次改咗咩」 popup + one-tap bug report.
    Popup shows once per build version (localStorage key per version, so the
    next build pops again); dismissible via button or backdrop. Bug report
    copies a ready-to-paste text with build version + device info — no
@@ -1330,15 +1331,15 @@ document.addEventListener('DOMContentLoaded',function(){
 window.ACME_WHATS_NEW={
   version:window.ACME_VERSION,
   changes:[
-    '新版本第一次開，會彈「今次改咗咩」校簿 popup，列明改動＋retest 清單',
-    '設定加咗「回報 Bug」掣：一撳複製報告，自動加版本同裝置資料',
-    'Popup 入面都有回報掣，見到 bug 即刻撳，貼去 Discord 就得'
+    '武器店加咗 5 把新主武器：🎨彩色筆散射 $2,800／🖊️螢光筆衝鋒槍 $7,500／📎釘書機爆裂槍 $12,000／🧮計算機電磁炮 $16,000／👑黃金鋼筆加農炮 $25,000',
+    '武器店而家跟價錢排，由平到貴一目了然（總共 10 把主武器）',
+    '新武器各有打法：散射近身、電磁炮爆頭 120、黃金鋼筆又快又重'
   ],
   checklist:[
-    '第一次開 v0.22.19 有冇彈「今次改咗咩」popup？',
-    '撳「知道喇」閂咗之後，重新整理頁面仲會唔會再彈？（應該唔會）',
-    '設定 →「回報 Bug」：貼出嚟嘅文字有冇 v0.22.19 同裝置資料？',
-    'Popup 入面個「回報 Bug」掣複製到嘢嗎？'
+    '校簿 → 武器：係咪見到 10 把武器，新嗰 5 把價錢啱唔啱？',
+    '買一把新武器（或者睇下買唔起時有冇變灰），裝備後入 Boss 戰射唔射到？',
+    '散射武器（彩色筆／釘書機）一次係咪出多粒？電磁炮爆頭傷害有冇大好多？',
+    '舊武器（鉛筆槍等）仲用唔用到？之前買咗嘅武器有冇唔見？'
   ]
 };
 window.acmeWhatsNewKey=function(v){return 'acmeWhatsNewSeen:'+v;};
@@ -3517,17 +3518,30 @@ window.acmeBugReportText=function(info){
 
 
   /* ---------- loadout: 1 primary + 1 melee ---------- */
+  /* v0.22.20 (handteacher6 "Add more weapons"): 5 new primaries, price-sorted.
+     Sustained DPS rises with price; headshot/pellets/spread keep roles distinct
+     (scatter = close burst, sniper/calculator = precision, marker/goldpen = spray). */
   var PRIMARIES=[
     {id:'pencil',price:0,icon:'✏️',name:'鉛筆槍',rar:'rar-common',desc:'均衡 · 射速中<br>傷害 14',
      stats:{dmg:14,headshot:26,rate:0.16,spread:0.014,pellets:1,mag:12,reloadTime:1100,color:0xffc400}},
     {id:'chalk',price:2000,icon:'🖍️',name:'粉筆機關槍',rar:'rar-rare',desc:'射速超快<br>傷害 7 · 30 發',
      stats:{dmg:7,headshot:12,rate:0.075,spread:0.03,pellets:1,mag:30,reloadTime:1400,color:0xffffff}},
+    {id:'crayon',price:2800,icon:'🎨',name:'彩色筆散射',rar:'rar-rare',desc:'一次 3 粒<br>傷害 5 · 中距離',
+     stats:{dmg:5,headshot:8,rate:0.32,spread:0.045,pellets:3,mag:14,reloadTime:1300,color:0xff6b35}},
     {id:'eraser',price:3500,icon:'🧽',name:'橡皮擦散彈',rar:'rar-epic',desc:'一次 6 粒<br>近距離爆發',
      stats:{dmg:6,headshot:9,rate:0.85,spread:0.075,pellets:6,mag:6,reloadTime:1600,color:0xff8fab}},
+    {id:'ink',price:5000,icon:'🖋️',name:'墨水炮',rar:'rar-epic',desc:'重炮慢射<br>傷害 34',
+     stats:{dmg:34,headshot:50,rate:0.55,spread:0.02,pellets:1,mag:8,reloadTime:1500,color:0x2b5cc4}},
+    {id:'marker',price:7500,icon:'🖊️',name:'螢光筆衝鋒槍',rar:'rar-epic',desc:'快射壓制<br>傷害 10 · 40 發',
+     stats:{dmg:10,headshot:18,rate:0.11,spread:0.022,pellets:1,mag:40,reloadTime:1700,color:0xffe600}},
     {id:'rulerSniper',price:9000,icon:'📏',name:'間尺狙擊',rar:'rar-legend',desc:'一槍入魂<br>傷害 55 · 慢',
      stats:{dmg:55,headshot:95,rate:1.15,spread:0.001,pellets:1,mag:5,reloadTime:1800,color:0x9b5de5}},
-    {id:'ink',price:5000,icon:'🖋️',name:'墨水炮',rar:'rar-epic',desc:'重炮慢射<br>傷害 34',
-     stats:{dmg:34,headshot:50,rate:0.55,spread:0.02,pellets:1,mag:8,reloadTime:1500,color:0x2b5cc4}}
+    {id:'stapler',price:12000,icon:'📎',name:'釘書機爆裂槍',rar:'rar-legend',desc:'一次 4 釘<br>傷害 13 · 近身勁',
+     stats:{dmg:13,headshot:18,rate:0.7,spread:0.05,pellets:4,mag:8,reloadTime:1900,color:0x8d99ae}},
+    {id:'calculator',price:16000,icon:'🧮',name:'計算機電磁炮',rar:'rar-legend',desc:'精準重炮<br>傷害 72 · 爆頭 120',
+     stats:{dmg:72,headshot:120,rate:1.0,spread:0.004,pellets:1,mag:6,reloadTime:2000,color:0x00c2a8}},
+    {id:'goldpen',price:25000,icon:'👑',name:'黃金鋼筆加農炮',rar:'rar-legend',desc:'帝國終極武器<br>傷害 45 · 射速快',
+     stats:{dmg:45,headshot:70,rate:0.4,spread:0.012,pellets:1,mag:10,reloadTime:2200,color:0xffb703}}
   ];
   var MELEES=[
     {id:'ruler',price:0,icon:'📐',name:'三角尺刀',rar:'rar-common',desc:'傷害 34<br>範圍中',

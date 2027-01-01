@@ -5,8 +5,8 @@ import assert from 'node:assert';
 
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const version = JSON.parse(fs.readFileSync(new URL('../version.json', import.meta.url), 'utf8'));
-assert.equal(version.version, '0.22.19');
-assert.ok(html.includes("window.ACME_VERSION='0.22.19'"));
+assert.equal(version.version, '0.22.20');
+assert.ok(html.includes("window.ACME_VERSION='0.22.20'"));
 assert.ok(!html.includes('?v=0.22.6') && !html.includes('?v=0.22.4'), 'cache-busters bumped');
 // dropped items stay dropped
 assert.ok(!/prestige|rebirth/i.test(html), 'no rebirth/prestige');
