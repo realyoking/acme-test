@@ -4,11 +4,11 @@
 import fs from 'node:fs'; import assert from 'node:assert'; import vm from 'node:vm';
 const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.28');
-assert.ok(html.includes("window.ACME_VERSION='0.22.28'"));
-assert.ok(html.includes('v0.22.28 切換'), 'settings version pill');
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.29');
+assert.ok(html.includes("window.ACME_VERSION='0.22.29'"));
+assert.ok(html.includes('v0.22.29 切換'), 'settings version pill');
 const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
-assert.equal(versions[0].version, '0.22.28'); assert.equal(versions[0].path, './');
+assert.equal(versions[0].version, '0.22.29'); assert.equal(versions[0].path, './');
 assert.ok(versions.some(v => v.version === '0.22.27' && v.path === 'versions/v0.22.27/'), 'v0.22.27 snapshot listed');
 assert.ok(html.includes("{version:'0.22.27',label:'v0.22.27（測試版）',path:'versions/v0.22.27/'}"), 'fallback lists snapshot');
 // wiring: flag, threshold above resultsday, dispatch, order after resultsday
@@ -26,7 +26,7 @@ for (const who of ["who:'tangzisen'","who:'billy'","who:'mrslee'"])
 for (const t of ['畢業禮','唐子深紀念書院','如是者','100 分'])
   assert.ok(block.includes(t), 'story content: ' + t);
 const wn = html.slice(html.indexOf('window.ACME_WHATS_NEW='), html.indexOf('window.acmeWhatsNewKey'));
-for (const needle of ['畢業禮','$36,000','860','唔會重播'])
+for (const needle of ['新學年開學','$45,000','1,050','唔會重播'])
   assert.ok(wn.includes(needle), 'whats-new: ' + needle);
 
 // --- run the REAL story code: old save past threshold backfills ---
@@ -44,7 +44,7 @@ function harness(ty) {
     GOAL_SCRIPT: 'goal', BILLY_VISIT: 'billy', MRS_CALL: 'mrs',
     WINDSON_VISIT: 'windson', ZHOU_VISIT: 'zhou', TANGZISEN_VISIT: 'tangzisen',
     TEACHERS_GATHER: 'gather', EXAM_EVE: 'exameve', EXAM_DAY: 'examday',
-    RESULTS_DAY: 'resultsday', GRADUATION: 'graduation',
+    RESULTS_DAY: 'resultsday', GRADUATION: 'graduation', NEW_YEAR: 'newyear',
     Date: { now: () => now },
   };
   vm.createContext(sb); vm.runInContext(segA + segB, sb);
@@ -68,7 +68,9 @@ const seenAllButGrad = { goal:1, billy:1, mrs:1, windson:1, zhou:1, tangzisen:1,
   h.fired[0].endFn();
   assert.equal(h.sb.ty.storySeen.graduation, 1, 'seen after end button');
   h.advance(600000); h.enterClassroom(); h.check();
-  assert.equal(h.fired.length, 1, 'no replay once seen');
+  // v0.22.29: next beat is 新學年開學 (newyear) — graduation itself never replays
+  assert.deepEqual(h.fired.map(f => f.script), ['graduation', 'newyear'],
+    'no graduation replay once seen; new year queues next');
 }
 // 放榜日 unseen queues before 畢業禮 (sequential, no skipping)
 {
