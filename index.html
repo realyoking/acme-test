@@ -11,7 +11,7 @@
    (Cache-Control: max-age=600) and in-app browsers may ignore hard refresh,
    so dih still saw v0.21.12 after v0.22.0 shipped. Check version.json
    no-store on load; if it differs, reload once with a cache-busting ?v=. */
-window.ACME_VERSION='0.22.37';
+window.ACME_VERSION='0.22.38';
 (function(){try{
   if(sessionStorage.getItem('acmeVerTried')===window.ACME_VERSION)return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'})
@@ -213,7 +213,8 @@ document.addEventListener('DOMContentLoaded',function(){
   .settings-card{width:min(92vw,420px);border-radius:26px;border:3px solid #10234d;
     background:linear-gradient(180deg,#1d4396,#102a63);
     box-shadow:0 10px 0 #0b1e47,0 30px 60px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.35);
-    padding:22px 22px 18px;transform:translateY(14px) scale(.97);transition:transform .3s ease}
+    padding:22px 22px 18px;transform:translateY(14px) scale(.97);transition:transform .3s ease;
+    max-height:calc(100dvh - 40px);overflow-y:auto}
   #settings.show .settings-card{transform:none}
   .settings-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
   .settings-head h2{font-size:24px;font-weight:900;letter-spacing:.12em}
@@ -226,6 +227,12 @@ document.addEventListener('DOMContentLoaded',function(){
     padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.1);
     border:2px solid rgba(255,255,255,.18);margin-bottom:10px;font-size:15px}
   .settings-row .k{font-weight:700;color:#bcd2ff}
+  /* v0.22.38: 劇情進度 row stacks — side-by-side flex let the long debug
+     value squeeze the left label column to one CJK char per line (dih
+     v0.22.37 retest). Full-width label on top, value below, left-aligned. */
+  #storyDebugRow{flex-direction:column;align-items:stretch;gap:6px}
+  #storyDebugRow .k{flex:none}
+  #storyDebug{text-align:left;min-width:0;overflow-wrap:anywhere}
   .settings-row .v{font-weight:900;color:#fff;text-align:right}
   .settings-row .v small{display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px}
   a.settings-row{text-decoration:none;color:#fff}
@@ -1253,7 +1260,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="settings-row" id="accountRow" style="display:none"><span class="k">校長帳號</span><span class="v" id="accountName"></span></div>
     <button class="settings-row" id="versionSwitchBtn" type="button">
       <span class="k">版本<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">撳一下切換版本（測試版專用）</small></span>
-      <span class="gfx-pill">v0.22.37 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="gfx-pill">v0.22.38 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
     <div id="versionList" style="display:none;flex-direction:column;gap:8px;margin:2px 0 10px"></div>
     <script>
@@ -1267,7 +1274,8 @@ document.addEventListener('DOMContentLoaded',function(){
       if(!btn||!list)return;
       var root=location.pathname.replace(/versions\/v[^/]+\/(index\.html)?$/,'').replace(/index\.html$/,'');
       if(root.slice(-1)!=='/')root+='/';
-      var fallback=[{version:'0.22.37',label:'v0.22.37（最新測試版）',path:'./'},
+      var fallback=[{version:'0.22.38',label:'v0.22.38（最新測試版）',path:'./'},
+        {version:'0.22.37',label:'v0.22.37（測試版）',path:'versions/v0.22.37/'},
         {version:'0.22.36',label:'v0.22.36（測試版）',path:'versions/v0.22.36/'},
         {version:'0.22.35',label:'v0.22.35（測試版）',path:'versions/v0.22.35/'},
         {version:'0.22.34',label:'v0.22.34（測試版）',path:'versions/v0.22.34/'},
@@ -1320,7 +1328,7 @@ document.addEventListener('DOMContentLoaded',function(){
       });
     })();
     </script>
-    <div class="settings-row" id="storyDebugRow" style="align-items:flex-start">
+    <div class="settings-row" id="storyDebugRow">
       <span class="k">劇情進度<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">測試版 debug：累積收入唔等於現金</small></span>
       <span class="v" id="storyDebug" style="font-size:13px;line-height:1.55">載入緊…</span>
     </div>
@@ -1371,12 +1379,12 @@ document.addEventListener('DOMContentLoaded',function(){
 window.ACME_WHATS_NEW={
   version:window.ACME_VERSION,
   changes:[
-    '🔬 設定加咗「劇情進度」debug：累積收入（唔等於現金！）、現金、累積學生、已睇劇情段數＋名，仲有下一段劇情要求＋差幾多',
-    '📌 「科學展覽」要累積賺夠 $160,000／2,950 學生，仲要先睇完「歌唱比賽」（$130,000／2,450）——現金 $116k 唔代表累積夠數，而家設定一眼睇到',
-    '🐛 任務獎勵之前只加現金冇計累積收入，而家修返；回報 Bug 報告自動加埋劇情進度一行；v0.22.36「校慶日」照舊喺後面排隊'
+    '🛠️ 設定「劇情進度」版面修好：之前左右兩欄迫到左邊逐隻字直排，而家標題喺上、數字喺下，成行闊度睇得清',
+    '🔬 劇情進度 debug 照舊：累積收入（唔等於現金！）、現金、累積學生、已睇劇情段數＋名，下一段要求＋差幾多',
+    '📌 「科學展覽」要累積賺夠 $160,000／2,950 學生，仲要先睇完「歌唱比賽」（$130,000／2,450）'
   ],
   checklist:[
-    '開設定截「劇情進度」圖貼返嚟：累積收入／現金／學生／已睇段數／下一段差幾多 🙏',
+    '開設定截「劇情進度」圖貼返嚟：累積收入／現金／學生／已睇段數／下一段差幾多，今次應該唔再逐隻字直排 🙏',
     '如果下一段顯示「已達標」：入課室等幾秒，嗰段有冇彈出？（舊段唔應該重播）',
     '如果未達標：賺夠差額之後入課室，劇情有冇順序彈出（歌唱比賽→科學展覽→校慶日）？'
   ]
