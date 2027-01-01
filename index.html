@@ -11,7 +11,7 @@
    (Cache-Control: max-age=600) and in-app browsers may ignore hard refresh,
    so dih still saw v0.21.12 after v0.22.0 shipped. Check version.json
    no-store on load; if it differs, reload once with a cache-busting ?v=. */
-window.ACME_VERSION='0.22.17';
+window.ACME_VERSION='0.22.18';
 (function(){try{
   if(sessionStorage.getItem('acmeVerTried')===window.ACME_VERSION)return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'})
@@ -360,7 +360,7 @@ document.addEventListener('DOMContentLoaded',function(){
      above the desk without standing on it */
   .ty-fallback .seat img.desk{position:relative;z-index:1;width:100%;display:block;filter:drop-shadow(0 10px 12px rgba(0,0,0,.35))}
   .ty-fallback .seat img.stu{position:absolute;left:23%;bottom:27%;width:54%;z-index:0}
-  #tyFloorInfo{font-size:12px;font-weight:800;text-align:center;color:#ffe9a8;margin-top:6px}
+  #tyFloorInfo{font-size:12px;font-weight:800;text-align:center;color:#5a4a1f;margin-top:6px}
   #tyLift{position:absolute;z-index:3;right:12px;top:50%;transform:translateY(-50%);
     display:flex;flex-direction:column;align-items:center;gap:6px;
     background:rgba(255,248,231,.94);border:2.5px dashed #1c2340;border-radius:18px;
@@ -541,7 +541,7 @@ document.addEventListener('DOMContentLoaded',function(){
     border:3px solid #ffe45e;border-radius:999px;padding:9px 18px;font-weight:900;font-size:15px;
     display:none;box-shadow:0 12px 28px rgba(0,0,0,.4);white-space:nowrap}
   #actHint.show{display:block;animation:actBounce .5s ease-in-out infinite alternate}
-  #actStat{font-size:11px;font-weight:800;color:#ffe45e;text-align:center;margin-top:3px}
+  #actStat{font-size:11px;font-weight:800;color:#7a4d00;text-align:center;margin-top:3px}
   .ty-actions{position:absolute;z-index:3;left:50%;transform:translateX(-50%);
     bottom:calc(16px + env(safe-area-inset-bottom));width:min(94vw,640px);
     display:flex;gap:10px}
@@ -752,6 +752,9 @@ document.addEventListener('DOMContentLoaded',function(){
   .ty-goal.open p{white-space:normal}
   .ty-goal.open #actStat,.ty-goal.open #modeHud,.ty-goal.open #tyFloorInfo{display:block}
   .ty-goal.open::after{border-top:0;border-bottom:8px solid #8a6a2b}
+  /* v0.22.18: expanded goal panel is tall; park the 連對 badge bottom-left
+     while it is open instead of covering the panel's 2nd line */
+  #tycoon.goal-open #actCombo{top:auto;bottom:calc(158px + env(safe-area-inset-bottom))}
   .ty-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(96vw,620px)}
   .ty-actions .ty-btn{position:relative;border:none;border-radius:0;padding:10px 4px 12px;color:#1c2340;
     background-color:transparent;background-size:100% 100%;background-repeat:no-repeat;
@@ -940,7 +943,7 @@ document.addEventListener('DOMContentLoaded',function(){
   .offline-card button{margin-top:14px;background:linear-gradient(180deg,#ffd34d,#ff9500);border:3px solid #1c2340;
     border-radius:999px;padding:12px 34px;font-size:18px;font-weight:900;color:#3a2400;cursor:pointer;
     box-shadow:0 5px 0 #1c2340;font-family:inherit}
-  #modeHud{font-size:12px;font-weight:900;color:#ffe45e;text-align:center;margin-top:3px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+  #modeHud{font-size:12px;font-weight:900;color:#1c4a8a;text-align:center;margin-top:3px}
   /* ---------- 補習街 v0.11.0：賺夠 $500 解鎖，唔係 Home 模式選擇 ---------- */
   #tyStreet{margin-left:auto;height:42px;padding:0 16px;border-radius:999px;border:2.5px dashed #1c2340;
     background:#7ee787;color:#1c2340;font-weight:900;font-size:15px;cursor:pointer;
@@ -1207,7 +1210,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="settings-row" id="accountRow" style="display:none"><span class="k">校長帳號</span><span class="v" id="accountName"></span></div>
     <button class="settings-row" id="versionSwitchBtn" type="button">
       <span class="k">版本<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">撳一下切換版本（測試版專用）</small></span>
-      <span class="gfx-pill">v0.22.17 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="gfx-pill">v0.22.18 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
     <div id="versionList" style="display:none;flex-direction:column;gap:8px;margin:2px 0 10px"></div>
     <script>
@@ -1221,7 +1224,8 @@ document.addEventListener('DOMContentLoaded',function(){
       if(!btn||!list)return;
       var root=location.pathname.replace(/versions\/v[^/]+\/(index\.html)?$/,'').replace(/index\.html$/,'');
       if(root.slice(-1)!=='/')root+='/';
-      var fallback=[{version:'0.22.17',label:'v0.22.17（最新測試版）',path:'./'},
+      var fallback=[{version:'0.22.18',label:'v0.22.18（最新測試版）',path:'./'},
+        {version:'0.22.17',label:'v0.22.17（測試版）',path:'versions/v0.22.17/'},
         {version:'0.22.16',label:'v0.22.16（測試版）',path:'versions/v0.22.16/'},
         {version:'0.22.15',label:'v0.22.15（測試版）',path:'versions/v0.22.15/'},
         {version:'0.22.14',label:'v0.22.14（測試版）',path:'versions/v0.22.14/'},
@@ -1904,9 +1908,10 @@ document.addEventListener('DOMContentLoaded',function(){
       tyGoalFill=document.getElementById('tyGoalFill'), tyGoalText=document.getElementById('tyGoalText'),
       tyShop=document.getElementById('tyShop'), tyEvent=document.getElementById('tyEvent');
   /* v0.22.0: tap Billy/goal panel to expand/collapse (collapsed by default) */
-  document.querySelector('.ty-goal').addEventListener('click',function(){this.classList.toggle('open');});
+  document.querySelector('.ty-goal').addEventListener('click',function(){this.classList.toggle('open');
+    tyEl.classList.toggle('goal-open',this.classList.contains('open'));});
   var tyTimer=null, eventTimer=null, brokenDesk=-1, homeworkCd=0, quizCd=0, tyCurrentFloor=0,
-      sessionEarnedStart=null, storyCooldownUntil=0;
+      sessionEarnedStart=null, storyCooldownUntil=0, storyGateSince=0, storyTimer=null;
   function boardCost(){return window.AcmeModes.boardCost(ty.board);}
   function flyerShopCost(){return window.AcmeModes.flyerCost(ty.flyer);}
   function itemCount(){return Object.keys(ty.items).filter(function(k){return ty.items[k];}).length;}
@@ -2010,7 +2015,7 @@ document.addEventListener('DOMContentLoaded',function(){
      salary:120,fee:45,study:0.4,trainBase:5000,prefFloor:1,seed:922,
      expr:'focused',hair:'long',accessory:'none',img:'assets/char-chow.webp',
      gate:function(){return ty.buildingLv>=3;},gateText:'大廈升到 Lv3',
-     gateProgress:function(){return '大廈 Lv'+ty.buildingLv+'/3';},
+     gateProgress:function(){return '大廈 Lv'+Math.min(ty.buildingLv,3)+'/3';},
      hp:1400,throwDmg:16,rageDmg:22,moveSpeed:4.4,rageSpeed:6.2,throwMs:1250,rageThrowMs:780,
      reward:7500,rematchReward:2700,boardTitle:'周老師',boardSub:'你唔在乎你嘅成績，我都在乎我嘅聲譽',
      boardFoot:'留人堂 · 自大 · 去馬鞍山轉爆旋陀螺',ultKind:'top',ultName:'去馬鞍山轉爆旋陀螺',ultLine:'自大！去馬鞍山轉爆旋陀螺啦！',
@@ -2019,7 +2024,7 @@ document.addEventListener('DOMContentLoaded',function(){
      salary:200,fee:80,study:0.8,trainBase:8000,prefFloor:0,seed:933,
      expr:'confident',hair:'bob',accessory:'none',img:'assets/char-mrslee.webp',
      gate:function(){return ty.buildingLv>=5;},gateText:'大廈升到 Lv5',
-     gateProgress:function(){return '大廈 Lv'+ty.buildingLv+'/5';},
+     gateProgress:function(){return '大廈 Lv'+Math.min(ty.buildingLv,5)+'/5';},
      hp:1400,throwDmg:14,rageDmg:20,moveSpeed:4.4,rageSpeed:6.0,throwMs:1300,rageThrowMs:850,
      reward:12000,rematchReward:3600,boardTitle:'MRS LEE',boardSub:'數學測驗 · 0 分嘅回憶',
      boardFoot:'先除後乘 · 一步一步嚟',ultKind:'paperRain',ultName:'0 分測驗卷雨',ultLine:'0 分！測驗卷雨嚟喇！',
@@ -2541,7 +2546,7 @@ document.addEventListener('DOMContentLoaded',function(){
     renderFloorHud();
   }
   function renderTy(){
-    tyCoins.textContent=ty.coins; tyStudents.textContent=ty.served;
+    tyCoins.textContent=fmt(ty.coins); tyStudents.textContent=fmt(ty.served);
     var hwLeft=Math.ceil((homeworkCd-Date.now())/1000),hwBtn=document.getElementById('tyHomework'),hwInfo=document.getElementById('tyHomeworkInfo');
     if(hwBtn&&hwInfo){hwBtn.classList.toggle('cant',hwLeft>0);hwInfo.textContent=hwLeft>0?('冷卻中 '+hwLeft+'s'):'全班加速';}
     ['tyMarketCoins','tyStaffCoins','tyMissionCoins','tyModesCoins','tyWeaponCoins','stCoins','casinoCoins']
@@ -2551,7 +2556,7 @@ document.addEventListener('DOMContentLoaded',function(){
     tyGoalFill.style.width=Math.min(100,ty.earned/500*100)+'%';
     tyGoalText.textContent=ty.billyHired?'Billy 已加盟！儲錢請多啲老師，起大啲間補習社！':ty.goalDone?'目標達成！去挑戰 Billy Au 啦！':
       ty.streetUnlocked?'已搬入補習街！目標：挑戰 Billy Au！':
-      '目標：累積賺 $500，解鎖補習街 + 挑戰 Billy Au！（$'+ty.earned+' / $500）';
+      '目標：累積賺 $500，解鎖補習街 + 挑戰 Billy Au！（$'+fmt(Math.min(ty.earned,500))+' / $500）';
     var tyStreetBtn=document.getElementById('tyStreet');
     if(ty.streetUnlocked){tyStreetBtn.disabled=false;tyStreetBtn.classList.remove('locked');
       tyStreetBtn.textContent='🏙️ 補習街';}
@@ -2676,12 +2681,19 @@ document.addEventListener('DOMContentLoaded',function(){
     spawnStudent();
   }
   function checkStory(){
-    // Slow pacing: story beats need real play first — earn $180 this session,
-    // serve enough students, and only one beat per few minutes.
+    /* v0.22.18 (dih retest: new beats never fired on an old save far past
+       every threshold). Three gates stacked against old saves: (1) the
+       $180-this-session gate reset on EVERY classroom re-entry (street /
+       school / boss / dialogue return), (2) checkStory only ran on pay
+       events, so slow/flat-mode income or a modal open at pay time meant
+       no retry, (3) $180 + 4min cooldown per beat made 3 queued beats
+       take 12+ minutes. Now: gate window starts when a beat becomes
+       ready and is NOT reset by re-entering; a ready beat fires after
+       earning $60 OR 50s of classroom play, whichever first; beats stay
+       sequential with a 90s cooldown; a 10s timer retries while the
+       classroom is open so modals/slow income cannot strand a beat. */
     if(modalBusy())return; // story waits until shop/event/question closes
-    if(sessionEarnedStart===null)sessionEarnedStart=ty.earned;
-    if(ty.earned-sessionEarnedStart<180)return;
-    if(Date.now()<storyCooldownUntil)return;
+    if(sessionEarnedStart===null){sessionEarnedStart=ty.earned;storyGateSince=Date.now();}
     var beat=null;
     if(!ty.goalDone&&ty.earned>=500&&ty.served>=12)beat='goal';
     else if(!ty.billyVisit&&ty.earned>=1200&&ty.served>=35)beat='billy';
@@ -2689,9 +2701,11 @@ document.addEventListener('DOMContentLoaded',function(){
     else if(!ty.windsonVisit&&ty.earned>=3600&&ty.served>=90)beat='windson';
     else if(!ty.zhouVisit&&ty.earned>=5200&&ty.served>=130)beat='zhou';
     else if(!ty.tangzisenVisit&&ty.earned>=7500&&ty.served>=180)beat='tangzisen';
-    if(!beat)return;
-    storyCooldownUntil=Date.now()+240000;
-    sessionEarnedStart=ty.earned;
+    if(!beat){sessionEarnedStart=ty.earned;storyGateSince=Date.now();return;}
+    if(Date.now()<storyCooldownUntil)return;
+    if(ty.earned-sessionEarnedStart<60&&Date.now()-storyGateSince<50000)return;
+    storyCooldownUntil=Date.now()+90000;
+    sessionEarnedStart=ty.earned; storyGateSince=Date.now();
     stopTycoonTimers();
     if(beat==='goal'){ty.goalDone=true;saveTy();
       startDialogue(GOAL_SCRIPT,'繼續經營',function(){startTycoon(true);});}
@@ -2780,7 +2794,7 @@ document.addEventListener('DOMContentLoaded',function(){
   var tyStartSeq=0;
   function stopTycoonTimers(){
     tyStartSeq++; // invalidate any pending entry watchdog/wait3d
-    clearInterval(tyTimer); clearInterval(eventTimer); hideEvent(); activeStop();
+    clearInterval(tyTimer); clearInterval(eventTimer); clearInterval(storyTimer); hideEvent(); activeStop();
     tyEl.classList.remove('show'); tyEl.setAttribute('aria-hidden','true');
     if(window.AcmeTycoon)window.AcmeTycoon.stop();
   }
@@ -2837,7 +2851,9 @@ document.addEventListener('DOMContentLoaded',function(){
     }
     tyEl.classList.add('show'); tyEl.setAttribute('aria-hidden','false');
     var seq=++tyStartSeq;
-    sessionEarnedStart=ty.earned;
+    if(sessionEarnedStart===null){sessionEarnedStart=ty.earned;storyGateSince=Date.now();}
+    clearInterval(storyTimer);
+    storyTimer=setInterval(function(){if(tyEl.classList.contains('show'))checkStory();},10000);
     renderTy(); hideTyFallback(); applyBuildingInterior(); // v0.21.12 flat only after grace-period failure, never on entry
     clearTimeout(streetUnlockTimer); streetUnlockTimer=null; maybeScheduleStreetUnlock(2600);
     /* v0.21.9: spawner/events must not depend on 3D start() resolving —

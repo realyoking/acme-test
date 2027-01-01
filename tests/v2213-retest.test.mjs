@@ -5,9 +5,9 @@
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert';
 const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.17');
-assert.ok(html.includes("window.ACME_VERSION='0.22.17'"));
-const pill = html.match(/<span class="gfx-pill">v0\.22\.17 [\s\S]*?<\/span>/);
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.18');
+assert.ok(html.includes("window.ACME_VERSION='0.22.18'"));
+const pill = html.match(/<span class="gfx-pill">v0\.22\.18 [\s\S]*?<\/span>/);
 assert.ok(pill, 'version pill present');
 assert.ok(pill[0].includes('<svg'), 'chevron is SVG');
 assert.ok(!pill[0].includes('\u25be'), 'no tofu glyph in version pill');
