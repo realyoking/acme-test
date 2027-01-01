@@ -11,7 +11,7 @@
    (Cache-Control: max-age=600) and in-app browsers may ignore hard refresh,
    so dih still saw v0.21.12 after v0.22.0 shipped. Check version.json
    no-store on load; if it differs, reload once with a cache-busting ?v=. */
-window.ACME_VERSION='0.22.12';
+window.ACME_VERSION='0.22.13';
 (function(){try{
   if(sessionStorage.getItem('acmeVerTried')===window.ACME_VERSION)return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'})
@@ -1125,7 +1125,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="settings-row" id="accountRow" style="display:none"><span class="k">校長帳號</span><span class="v" id="accountName"></span></div>
     <button class="settings-row" id="versionSwitchBtn" type="button">
       <span class="k">版本<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">撳一下切換版本（測試版專用）</small></span>
-      <span class="gfx-pill">v0.22.12 切換 ▾</span>
+      <span class="gfx-pill">v0.22.13 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
     <div id="versionList" style="display:none;flex-direction:column;gap:8px;margin:2px 0 10px"></div>
     <script>
@@ -1139,7 +1139,9 @@ document.addEventListener('DOMContentLoaded',function(){
       if(!btn||!list)return;
       var root=location.pathname.replace(/versions\/v[^/]+\/(index\.html)?$/,'').replace(/index\.html$/,'');
       if(root.slice(-1)!=='/')root+='/';
-      var fallback=[{version:'0.22.12',label:'v0.22.12（最新測試版）',path:'./'},
+      var fallback=[{version:'0.22.13',label:'v0.22.13（最新測試版）',path:'./'},
+        {version:'0.22.12',label:'v0.22.12（測試版）',path:'versions/v0.22.12/'},
+        {version:'0.22.11',label:'v0.22.11（測試版）',path:'versions/v0.22.11/'},
         {version:'0.22.10',label:'v0.22.10（測試版）',path:'versions/v0.22.10/'},
         {version:'0.22.6',label:'v0.22.6（正式版）',path:'versions/v0.22.6/'}];
       function render(vs){
@@ -4202,7 +4204,12 @@ document.addEventListener('DOMContentLoaded',function(){
      so a reload between answers does not reset it. */
   function actComboRender(pop){
     try{
-      var n=Math.max(0,Math.floor(Number(actStreak)||0));
+      /* v0.22.13 (dih retest): saved combo is authoritative — after a
+         reload / cloud applySave, ty.actStreak may differ from the
+         actStreak captured at script parse; sync before rendering so
+         the pill never shows 連對 0 until the next correct answer. */
+      actStreak=Math.max(0,Math.floor(Number(ty&&ty.actStreak)||0));
+      var n=actStreak;
       var mult=(window.AcmeActive&&window.AcmeActive.comboMult)?
         window.AcmeActive.comboMult(n+1):(n>=9?3:n>=5?2:n>=2?1.5:1);
       var sEl=actEl('actStreak'), mEl=actEl('actMult'), combo=actEl('actCombo');
@@ -4221,6 +4228,7 @@ document.addEventListener('DOMContentLoaded',function(){
     try{saveTy();}catch(e){}
     actComboRender(true);
   }
+  actComboRender(false); /* v0.22.13: initialize pill from saved combo on load */
   function activeRender(){
     actComboRender(false);
     var btn=actEl('actMarkBtn'); if(!btn)return;
@@ -4702,6 +4710,8 @@ document.addEventListener('DOMContentLoaded',function(){
       ty.buildingLv=Math.min(15,Math.max(1,ty.buildingLv||1));
       if(!ty.itemLv){ty.itemLv={};Object.keys(ty.items).forEach(function(k){if(ty.items[k])ty.itemLv[k]=1;});}
       normalizeTy();
+      actStreak=Math.max(0,Math.floor(Number(ty.actStreak)||0));
+      try{actComboRender(false);}catch(e){}
       hadSave=true;
       try{localStorage.setItem('acme-tycoon',JSON.stringify(ty));}catch(e){}
       renderTy(); refreshContinue(); applyBuildingInterior();
@@ -4712,6 +4722,8 @@ document.addEventListener('DOMContentLoaded',function(){
       ty=defaultTy();
       ty.lastSeenMs=Date.now();
       normalizeTy();
+      actStreak=0;
+      try{actComboRender(false);}catch(e){}
       hadSave=false;
       try{localStorage.setItem('acme-tycoon',JSON.stringify(ty));}catch(e){}
       renderTy(); refreshContinue(); applyBuildingInterior();
