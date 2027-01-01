@@ -4,11 +4,11 @@
 import fs from 'node:fs'; import assert from 'node:assert'; import vm from 'node:vm';
 const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.30');
-assert.ok(html.includes("window.ACME_VERSION='0.22.30'"));
-assert.ok(html.includes('v0.22.30 切換'), 'settings version pill');
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.31');
+assert.ok(html.includes("window.ACME_VERSION='0.22.31'"));
+assert.ok(html.includes('v0.22.31 切換'), 'settings version pill');
 const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
-assert.equal(versions[0].version, '0.22.30'); assert.equal(versions[0].path, './');
+assert.equal(versions[0].version, '0.22.31'); assert.equal(versions[0].path, './');
 assert.ok(versions.some(v => v.version === '0.22.29' && v.path === 'versions/v0.22.29/'), 'v0.22.29 snapshot listed');
 assert.ok(html.includes("{version:'0.22.29',label:'v0.22.29（測試版）',path:'versions/v0.22.29/'}"), 'fallback lists snapshot');
 // wiring: flag, threshold above graduation, dispatch, order after graduation
@@ -26,7 +26,7 @@ for (const who of ["who:'tangzisen'","who:'windson'","who:'zhou'"])
 for (const t of ['新學年開學','0 分新生','我都在乎我嘅聲譽','chill'])
   assert.ok(block.includes(t), 'story content: ' + t);
 const wn = html.slice(html.indexOf('window.ACME_WHATS_NEW='), html.indexOf('window.acmeWhatsNewKey'));
-for (const needle of ['第一次小測','$55,000','1,250','唔會重播'])
+for (const needle of ['家長日','$68,000','1,480','唔會重播'])
   assert.ok(wn.includes(needle), 'whats-new: ' + needle);
 
 // --- run the REAL story code: old save past threshold backfills ---
@@ -44,7 +44,7 @@ function harness(ty) {
     GOAL_SCRIPT: 'goal', BILLY_VISIT: 'billy', MRS_CALL: 'mrs',
     WINDSON_VISIT: 'windson', ZHOU_VISIT: 'zhou', TANGZISEN_VISIT: 'tangzisen',
     TEACHERS_GATHER: 'gather', EXAM_EVE: 'exameve', EXAM_DAY: 'examday',
-    RESULTS_DAY: 'resultsday', GRADUATION: 'graduation', NEW_YEAR: 'newyear', FIRST_QUIZ: 'firstquiz',
+    RESULTS_DAY: 'resultsday', GRADUATION: 'graduation', NEW_YEAR: 'newyear', FIRST_QUIZ: 'firstquiz', PARENTS_DAY: 'parentsday',
     Date: { now: () => now },
   };
   vm.createContext(sb); vm.runInContext(segA + segB, sb);
@@ -56,7 +56,7 @@ function harness(ty) {
        if(nextStoryBeat())storyGateSince=Math.min(storyGateSince||Date.now(),Date.now()-50000);`, sb) };
 }
 const seenAllButNewYear = { goal:1, billy:1, mrs:1, windson:1, zhou:1, tangzisen:1,
-  gather:1, exameve:1, examday:1, resultsday:1, graduation:1, firstquiz:1 };
+  gather:1, exameve:1, examday:1, resultsday:1, graduation:1, firstquiz:1, parentsday:1 };
 // old save way past threshold, 畢業禮 seen: 新學年開學 backfills on entry
 {
   const h = harness({ coins: 80532, earned: 80532, served: 6063,
