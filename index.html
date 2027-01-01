@@ -11,7 +11,7 @@
    (Cache-Control: max-age=600) and in-app browsers may ignore hard refresh,
    so dih still saw v0.21.12 after v0.22.0 shipped. Check version.json
    no-store on load; if it differs, reload once with a cache-busting ?v=. */
-window.ACME_VERSION='0.22.35';
+window.ACME_VERSION='0.22.36';
 (function(){try{
   if(sessionStorage.getItem('acmeVerTried')===window.ACME_VERSION)return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'})
@@ -1253,7 +1253,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="settings-row" id="accountRow" style="display:none"><span class="k">校長帳號</span><span class="v" id="accountName"></span></div>
     <button class="settings-row" id="versionSwitchBtn" type="button">
       <span class="k">版本<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">撳一下切換版本（測試版專用）</small></span>
-      <span class="gfx-pill">v0.22.35 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="gfx-pill">v0.22.36 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
     <div id="versionList" style="display:none;flex-direction:column;gap:8px;margin:2px 0 10px"></div>
     <script>
@@ -1267,7 +1267,8 @@ document.addEventListener('DOMContentLoaded',function(){
       if(!btn||!list)return;
       var root=location.pathname.replace(/versions\/v[^/]+\/(index\.html)?$/,'').replace(/index\.html$/,'');
       if(root.slice(-1)!=='/')root+='/';
-      var fallback=[{version:'0.22.35',label:'v0.22.35（最新測試版）',path:'./'},
+      var fallback=[{version:'0.22.36',label:'v0.22.36（最新測試版）',path:'./'},
+        {version:'0.22.35',label:'v0.22.35（測試版）',path:'versions/v0.22.35/'},
         {version:'0.22.34',label:'v0.22.34（測試版）',path:'versions/v0.22.34/'},
         {version:'0.22.33',label:'v0.22.33（測試版）',path:'versions/v0.22.33/'},
         {version:'0.22.32',label:'v0.22.32（測試版）',path:'versions/v0.22.32/'},
@@ -1353,7 +1354,7 @@ document.addEventListener('DOMContentLoaded',function(){
   </div>
 </div>
 <script>
-/* v0.22.35 new story beat 「科學展覽」 after 「歌唱比賽」 (handteacher6:
+/* v0.22.36 new story beat 「校慶日」 after 「科學展覽」 (handteacher6:
    more 劇情); v0.22.27 backfill rules kept — seen stamped only at dialogue end,
    old saves past the threshold backfill sequentially in the classroom.
    Popup shows once per build
@@ -1364,14 +1365,14 @@ document.addEventListener('DOMContentLoaded',function(){
 window.ACME_WHATS_NEW={
   version:window.ACME_VERSION,
   changes:[
-    '🔬 新劇情「科學展覽」：接「歌唱比賽」之後，學校科學展覽，唐子森陪 0 分新生做實驗、WindSon chill 住教 Bio／Phy／Chem、Mrs Lee 話數學同科學係一家人（累積賺夠 $160,000／2,950 學生觸發）',
+    '🎂 新劇情「校慶日」：接「科學展覽」之後，唐子深紀念書院校慶日，唐子森帶 0 分新生行攤位、Billy 話如是者掙扎先有今日、周老師嚴陣以待唔准失禮（累積賺夠 $200,000／3,550 學生觸發）',
     '✅ 舊存檔已過門檻會喺課室順序補返呢段；對話中途 refresh 唔會遺失，真正睇完就唔會重播，舊段亦唔會重播',
     '⚔️ 其他嘢冇改：數值、老師 Boss、多人模式照舊'
   ],
   checklist:[
-    '入課室經營：等約幾秒，「科學展覽」有冇彈出？（舊段唔應該重播）',
-    '對話／綠色選項／唐子森、WindSon、Mrs Lee 人物圖正唔正常？',
-    '睇完成段撳「返去經營」係咪返到課室？再 refresh／出入課室，「科學展覽」係咪唔再重播？'
+    '入課室經營：等約幾秒，「校慶日」有冇彈出？（舊段唔應該重播）',
+    '對話／綠色選項／唐子森、Billy、周老師人物圖正唔正常？',
+    '睇完成段撳「返去經營」係咪返到課室？再 refresh／出入課室，「校慶日」係咪唔再重播？'
   ]
 };
 window.acmeWhatsNewKey=function(v){return 'acmeWhatsNewSeen:'+v;};
@@ -2065,7 +2066,7 @@ window.acmeBugReportText=function(info){
   /* ---------- tycoon v2: 2.5D 經營課室 ---------- */
   function defaultTy(){return {coins:30,earned:0,desks:2,board:1,flyer:0,served:0,items:{},buildingLv:1,
           chapter1:false,billyVisit:false,mrsCall:false,windsonVisit:false,zhouVisit:false,
-          tangzisenVisit:false,teachersGatherVisit:false,examEveVisit:false,examDayVisit:false,resultsDayVisit:false,graduationVisit:false,newYearVisit:false,firstQuizVisit:false,parentsDayVisit:false,sportsDayVisit:false,schoolTripVisit:false,singingContestVisit:false,scienceFairVisit:false,goalDone:false,streetUnlocked:false,storySeen:{},storySeenMigrated:0,
+          tangzisenVisit:false,teachersGatherVisit:false,examEveVisit:false,examDayVisit:false,resultsDayVisit:false,graduationVisit:false,newYearVisit:false,firstQuizVisit:false,parentsDayVisit:false,sportsDayVisit:false,schoolTripVisit:false,singingContestVisit:false,scienceFairVisit:false,schoolAnniversaryVisit:false,goalDone:false,streetUnlocked:false,storySeen:{},storySeenMigrated:0,
           studentsCollected:[],repBonus:0};}
   var ty=defaultTy();
   var hadSave=false;
@@ -2157,7 +2158,8 @@ window.acmeBugReportText=function(info){
     ['sportsday','sportsDayVisit',85000,1750],
     ['schooltrip','schoolTripVisit',105000,2050],
     ['singingcontest','singingContestVisit',130000,2450],
-    ['sciencefair','scienceFairVisit',160000,2950]];
+    ['sciencefair','scienceFairVisit',160000,2950],
+    ['schoolanniversary','schoolAnniversaryVisit',200000,3550]];
   function normalizeStorySave(){
     /* numeric self-heal: a NaN/missing earned (bad cloud merge) made every
        threshold comparison false forever while coins/served looked fine */
@@ -2938,7 +2940,8 @@ window.acmeBugReportText=function(info){
       sportsday:[SPORTS_DAY,'返去經營'],
       schooltrip:[SCHOOL_TRIP,'返去經營'],
       singingcontest:[SINGING_CONTEST,'返去經營'],
-      sciencefair:[SCIENCE_FAIR,'返去經營']};
+      sciencefair:[SCIENCE_FAIR,'返去經營'],
+      schoolanniversary:[SCHOOL_ANNIVERSARY,'返去經營']};
     var sc=scripts[beat];
     try{
       startDialogue(sc[0],sc[1],function(){
@@ -3183,6 +3186,23 @@ window.acmeBugReportText=function(info){
     {who:'tangzisen',text:'評判嚟喇！佢深呼吸，撳掣——火山噴起，啱啱好，冇噴到人！評判仲點頭，問佢點計個比例，佢答到喎！'},
     {who:'mrslee',img:'assets/char-mrslee-paper.webp',text:'哼，答得唔錯。當年 0 分嗰個，今日識用數字解釋世界。……繼續努力，唔好驕傲。'},
     {who:'student',img:'assets/char-student-idea.webp',text:'唐子森、WindSon、Mrs Lee，多謝你哋。細路，收檔啦——由 0 分到 100 分，今日你企喺科學展覽俾全校睇你嘅實驗，呢一步，又邊個估到？',end:true}
+  ];
+  /* v0.22.36 new story beat (handteacher6: more 劇情) — school anniversary
+     day after 「科學展覽」: 唐子深紀念書院校慶日， the 0-mark new student
+     runs a stall, Tangzisen tours with him, Billy and Zhou push in their
+     own ways, and the 0分→100分 road gets celebrated out loud. */
+  var SCHOOL_ANNIVERSARY=[
+    {who:'narrator',bg:'assets/bg-classroom.webp',bgAnim:'kenburns',fade:true,text:'校慶日。唐子深紀念書院掛滿彩旗，攤位由校門排到操場——其中一檔「0 分新生特飲」，係嗰個 0 分新生開嘅。佢攞住個錢箱，緊張到好似科學展覽嗰陣攞住支試管咁。'},
+    {who:'tangzisen',enter:'left',text:'喂，科學展覽先啱啱收檔，今日又嚟校慶日！佢檔特飲試咗成個禮拜，味道由「唔敢飲」變到「幾好飲」……你估今日會唔會賣晒？'},
+    {who:'student',text:'賣唔賣晒唔重要。校慶日係慶祝間學校行咗幾遠——佢由連課室門口都唔敢入，到今日企喺攤位後面招呼全校，呢個先係要慶祝嘅嘢。',choices:[
+      {label:'幫佢一齊嗌賣，熱鬧啲',reply:[{who:'tangzisen',text:'好，我負責嗌，你負責收錢，佢負責沖——三個人一檔，實賣晒！'}]},
+      {label:'俾佢自己招呼客人',reply:[{who:'tangzisen',text:'啱，佢自己嘅攤位要自己企。我喺隔籬睇住，佢開口招呼人嗰下，先係校慶日最好睇嗰幕。'}]}
+    ]},
+    {who:'billy',enter:'left',img:'assets/char-billy-glasses.webp?v=0.16.1',text:'如是者，校慶日喇。放心，今日唔使罰抄三次——不過記住，掙扎唔係醜事。當年你攞 0 分嗰陣掙扎，今日先有呢間帝國同呢檔特飲。'},
+    {who:'zhou',enter:'left',img:'assets/char-chow.webp',text:'聽住，校慶日係學校嘅大日子，全部人俾我醒醒定定，唔准失禮！你唔在乎你嘅成績，我都在乎我嘅聲譽——邊個喺攤位度偷懶，邊個留堂，校慶日都冇情講！'},
+    {who:'tangzisen',text:'賣晒喇！最後一杯俾周老師買咗——佢飲完仲點頭，話「唔錯，唔使留堂」！喂，呢句喺周老師口中，簡直係最高榮譽嚟㗎！'},
+    {who:'zhou',img:'assets/char-chow.webp',text:'哼，特飲味道仲有進步空間。不過肯企出嚟招呼全校，算係有膽色——校慶日，唔使留人堂，收檔啦。'},
+    {who:'student',img:'assets/char-student-idea.webp',text:'唐子森、Billy、周老師，多謝你哋。細路，校慶日快樂——由 0 分到 100 分，今日全校都飲到你沖嘅特飲，呢一步，又邊個估到？',end:true}
   ];
   var GOAL_SCRIPT=[
     {who:'narrator',bg:'assets/bg-starter.webp',bgAnim:'kenburns',fade:true,text:'目標達成：累積賺夠 $500！'},
