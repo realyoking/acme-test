@@ -13,7 +13,7 @@ let renderer, scene, camera, clock, raf = null, ready = false;
 let billy, billySprite, billyPos = new THREE.Vector3(0, 0, -9);
 let billyTarget = new THREE.Vector3(0, 0, -9);
 let player = { pos: new THREE.Vector3(0, 1.65, 8.5), yaw: 0, pitch: 0, hp: 100 };
-let boss = { hp: 900, maxHp: 900, throwTimer: 2.2, strafeTimer: 0, rage: false, phase: 0,
+let boss = { hp: 750, maxHp: 750, throwTimer: 2.2, strafeTimer: 0, rage: false, phase: 0,
   attackCount: 0, dashTimer: 5, dashing: 0, windup: 0, windupTotal: 0, pending: null, campTimer: 0, shockCd: 0, ultStage: 0 };
 let playerVel = new THREE.Vector3(), prevPlayerPos = new THREE.Vector3(0, 1.65, 8.5);
 let telegraphRing = null, shockRing = null;
@@ -25,8 +25,8 @@ let weapon = { id: 'pencil', dmg: 14, headshot: 26, rate: 0.16, spread: 0.014, p
 let melee = { id: 'ruler', dmg: 34, range: 3.4, cooldown: 0.55 };
 let lastMelee = -1e9, vy = 0, grounded = true, meleeAnim = 0, jumps = 0;
 let callbacks = { onWin: () => {}, onLose: () => {}, onHud: () => {} };
-let bossCfg = { hp: 900, throwDmg: 16, rageDmg: 22, moveSpeed: 4.2, rageSpeed: 6.0,
-  throwMs: 1500, rageThrowMs: 950, spriteUrl: 'assets/char-billy.webp?v=0.16.1',
+let bossCfg = { hp: 750, throwDmg: 13, rageDmg: 18, moveSpeed: 3.9, rageSpeed: 5.5,
+  throwMs: 1650, rageThrowMs: 1050, spriteUrl: 'assets/char-billy.webp?v=0.16.1',
   ultKind: 'struggle', ultName: '掙扎！罰抄三次', ultLine: '如是者——掙扎啦！罰抄三次！',
   boardTitle: 'BILLY AU', boardSub: '如是者 · 掙扎 · 罰抄三次',
   boardFoot: 'SSS · SAS · ASA · 先除後乘' };
@@ -331,6 +331,7 @@ function bindControls() {
     fireBtn.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       firing = true; firePointer = e.pointerId;
+      shoot(clock.elapsedTime);
       try { fireBtn.setPointerCapture(e.pointerId); } catch (err) {}
     });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) =>
@@ -351,11 +352,11 @@ function reload() {
   if (ended || reloading || ammo === weapon.mag) return;
   reloading = true;
   const id = fightId;
-  callbacks.onHud({ ammo, reloading: true });
+  callbacks.onHud({ ammo, mag: weapon.mag, reloading: true });
   reloadTimer = setTimeout(() => {
     if (id !== fightId) return; // stale timer from a previous fight
     ammo = weapon.mag; reloading = false; reloadTimer = null;
-    callbacks.onHud({ ammo, reloading: false });
+    callbacks.onHud({ ammo, mag: weapon.mag, reloading: false });
   }, weapon.reloadTime);
 }
 
@@ -400,7 +401,7 @@ function shoot(now) {
   if (ammo <= 0) { reload(); return; }
   lastShot = now;
   ammo--;
-  callbacks.onHud({ ammo, reloading });
+  callbacks.onHud({ ammo, mag: weapon.mag, reloading, shot: true });
   if (ammo === 0) reload();
   gunGroup.position.z = -0.64;
   muzzleFlash.material.opacity = 0.95;
@@ -805,7 +806,7 @@ window.AcmeBoss = {
     if (gunGroup) gunGroup.children[0].material = mat(weapon.color, 0.5);
     resize();
     resetFight();
-    callbacks.onHud({ bossHp: boss.hp, bossMax: boss.maxHp, playerHp: 100, ammo, reloading: false });
+    callbacks.onHud({ bossHp: boss.hp, bossMax: boss.maxHp, playerHp: 100, ammo, mag: weapon.mag, reloading: false });
     clock.start(); // elapsedTime -> 0; lastShot already reset in resetFight()
     if (!raf) loop();
     return ready;
