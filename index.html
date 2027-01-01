@@ -11,7 +11,7 @@
    (Cache-Control: max-age=600) and in-app browsers may ignore hard refresh,
    so dih still saw v0.21.12 after v0.22.0 shipped. Check version.json
    no-store on load; if it differs, reload once with a cache-busting ?v=. */
-window.ACME_VERSION='0.22.22';
+window.ACME_VERSION='0.22.23';
 (function(){try{
   if(sessionStorage.getItem('acmeVerTried')===window.ACME_VERSION)return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'})
@@ -1253,7 +1253,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="settings-row" id="accountRow" style="display:none"><span class="k">校長帳號</span><span class="v" id="accountName"></span></div>
     <button class="settings-row" id="versionSwitchBtn" type="button">
       <span class="k">版本<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">撳一下切換版本（測試版專用）</small></span>
-      <span class="gfx-pill">v0.22.22 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="gfx-pill">v0.22.23 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
     <div id="versionList" style="display:none;flex-direction:column;gap:8px;margin:2px 0 10px"></div>
     <script>
@@ -1267,7 +1267,8 @@ document.addEventListener('DOMContentLoaded',function(){
       if(!btn||!list)return;
       var root=location.pathname.replace(/versions\/v[^/]+\/(index\.html)?$/,'').replace(/index\.html$/,'');
       if(root.slice(-1)!=='/')root+='/';
-      var fallback=[{version:'0.22.22',label:'v0.22.22（最新測試版）',path:'./'},
+      var fallback=[{version:'0.22.23',label:'v0.22.23（最新測試版）',path:'./'},
+        {version:'0.22.22',label:'v0.22.22（測試版）',path:'versions/v0.22.22/'},
         {version:'0.22.21',label:'v0.22.21（測試版）',path:'versions/v0.22.21/'},
         {version:'0.22.20',label:'v0.22.20（測試版）',path:'versions/v0.22.20/'},
         {version:'0.22.19',label:'v0.22.19（測試版）',path:'versions/v0.22.19/'},
@@ -1340,7 +1341,7 @@ document.addEventListener('DOMContentLoaded',function(){
   </div>
 </div>
 <script>
-/* v0.22.22 Billy first-boss pacing; v0.22.21 multi-teacher Boss mode; v0.22.19: first-open 「今次改咗咩」 popup + one-tap bug report.
+/* v0.22.23 Billy fair-first-boss re-tune (dih lost twice); v0.22.22 pacing; v0.22.21 multi-teacher Boss mode; v0.22.19: first-open 「今次改咗咩」 popup + one-tap bug report.
    Popup shows once per build version (localStorage key per version, so the
    next build pops again); dismissible via button or backdrop. Bug report
    copies a ready-to-paste text with build version + device info — no
@@ -1348,14 +1349,17 @@ document.addEventListener('DOMContentLoaded',function(){
 window.ACME_WHATS_NEW={
   version:window.ACME_VERSION,
   changes:[
-    '🎓 第一個 Boss Billy 調慢咗（dih retest：卷太密、血跌太快）：掟卷間隔 2.1 秒→2.7 秒、掙扎模式 1.5 秒→2.1 秒，卷飛慢咗（13.5→11，掙扎 17→13.5），每張卷傷害 8→6（掙扎 12→9），新手用早期武器（例如🎨彩色筆散射）走位打應該贏到，但都要努力',
-    '⚔️ 多人模式照舊：一次打 1／2／3／4 位老師，人數越多每位老師血同傷害越低、出手越慢；WindSon／周老師／Mrs Lee 數值冇改'
+    '🎓 Billy 再大調（dih v0.22.22 用🎨彩色筆散射打兩次都輸，Billy 只跌 6–8% 血，卷太密避唔開）：Billy 血量 420→180、移動慢咗（3.2→2.6，掙扎 4.4→3.4）易瞄啲',
+    '🎨 彩色筆散射加強：每粒傷害 5→9、爆頭 8→14、散射收窄（0.045→0.032），中距離三粒齊中一輪 27 傷，唔再係刮痧',
+    '📄 Billy 啲卷疏咗又慢咗：掟卷 2.7 秒→3.4 秒（掙扎 2.1→2.6 秒），卷速 11→8.5（掙扎 13.5→10.5），每張傷 6→5（掙扎 9→7）；預判同命中判定放寬，走位真係避得到',
+    '🌪️ 密度大減：三張卷齊掟改做每 6 次先出、只出 2 張分開兩邊（中間有空位）；唔再偷偷補第二張；大招「罰抄三次」由 3 波 9 張減到 2 波 6 張，角度拉闊',
+    '⚔️ 其他老師（WindSon／周老師／Mrs Lee）同多人模式縮放冇改；企定唔走位照樣會輸，要邊走邊打'
   ],
   checklist:[
-    '1v1 Billy（用🎨彩色筆散射或者鉛筆槍）：卷係咪疏咗、飛慢咗、易避咗？',
-    '你血量跌得係咪慢咗？打到尾（掙扎模式＋大招）仲頂唔頂得住、贏唔贏到？',
-    '會唔會變到太易（企定都贏）？定係啱啱好要走位先贏？',
-    '多人模式（2 位以上）同其他老師有冇變到唔正常？'
+    '1v1 Billy 用🎨彩色筆散射：今次贏唔贏到？打完你剩幾多血、要打幾耐？',
+    '卷係咪真係疏咗、慢咗？橫移／二段跳避唔避得開？仲有冇邊下覺得避唔開？',
+    '彩色筆傷害夠唔夠？Billy 血條跌得明唔明顯？',
+    '會唔會變到太易（企定都贏）？定係啱啱好要走位先贏？其他老師／多人模式有冇唔正常？'
   ]
 };
 window.acmeWhatsNewKey=function(v){return 'acmeWhatsNewSeen:'+v;};
@@ -1805,7 +1809,7 @@ window.acmeBugReportText=function(info){
 <script type="module" src="students.js?v=0.16.0"></script>
 <script type="module" src="school3d.js?v=0.22.12"></script>
 <script type="module" src="tycoon3d.js?v=0.22.12"></script>
-<script type="module" src="boss3d.js?v=0.22.22"></script>
+<script type="module" src="boss3d.js?v=0.22.23"></script>
 <script type="module" src="street.js?v=0.22.12"></script>
 <script type="module" src="auth.js?v=0.22.12"></script>
 <script>
@@ -2161,7 +2165,7 @@ window.acmeBugReportText=function(info){
      expr:'focused',hair:'fringe',accessory:'glasses',img:'assets/char-billy.webp?v=0.16.1',
      gate:function(){return ty.earned>=500;},gateText:'累積賺夠 $500',
      gateProgress:function(){return '$'+Math.min(ty.earned,500)+'/$500';},
-     playerHp:150,hp:420,throwDmg:6,rageDmg:9,moveSpeed:3.2,rageSpeed:4.4,throwMs:2700,rageThrowMs:2100,paperSpeed:11,ragePaperSpeed:13.5,
+     playerHp:150,hp:180,throwDmg:5,rageDmg:7,moveSpeed:2.6,rageSpeed:3.4,throwMs:3400,rageThrowMs:2600,paperSpeed:8.5,ragePaperSpeed:10.5,fanEvery:6,fanAngles:[-0.24,0.24],doubleChance:0,aimLeadMul:0.45,aimError:1.9,hitRadius:0.56,ultWaves:2,ultAngles:[-0.26,0,0.26],
      reward:2400,rematchReward:900,boardTitle:'BILLY AU',boardSub:'如是者 · 掙扎 · 罰抄三次',
      boardFoot:'SSS · SAS · ASA · 先除後乘',ultKind:'struggle',ultName:'掙扎！罰抄三次',ultLine:'如是者——掙扎啦！罰抄三次！',
      lines:['如是者！','掙扎啦！','罰抄三次！','先除後乘！','證明俾我睇！']},
@@ -3464,7 +3468,7 @@ window.acmeBugReportText=function(info){
       moveSpeed:x.moveSpeed*scale.speed,rageSpeed:x.rageSpeed*scale.speed,
       throwMs:Math.round(x.throwMs*scale.throwMs),
       rageThrowMs:Math.round(x.rageThrowMs*scale.throwMs),
-      paperSpeed:x.paperSpeed,ragePaperSpeed:x.ragePaperSpeed,
+      paperSpeed:x.paperSpeed,ragePaperSpeed:x.ragePaperSpeed,fanEvery:x.fanEvery,fanAngles:x.fanAngles,doubleChance:x.doubleChance,aimLeadMul:x.aimLeadMul,aimError:x.aimError,hitRadius:x.hitRadius,ultWaves:x.ultWaves,ultAngles:x.ultAngles,
       playerHp:playerHp,spriteUrl:bossAvatar(x),
       ultKind:x.ultKind,ultName:x.ultName,ultLine:x.ultLine,
       boardTitle:x.boardTitle,boardSub:x.boardSub,boardFoot:x.boardFoot};
@@ -3614,8 +3618,8 @@ window.acmeBugReportText=function(info){
      stats:{dmg:14,headshot:26,rate:0.16,spread:0.014,pellets:1,mag:12,reloadTime:1100,color:0xffc400}},
     {id:'chalk',price:2000,icon:'🖍️',name:'粉筆機關槍',rar:'rar-rare',desc:'射速超快 · 30 發<br>傷害 7 · 爆頭 12',
      stats:{dmg:7,headshot:12,rate:0.075,spread:0.03,pellets:1,mag:30,reloadTime:1400,color:0xffffff}},
-    {id:'crayon',price:2800,icon:'🎨',name:'彩色筆散射',rar:'rar-rare',desc:'一次 3 粒 · 中距離<br>每粒傷害 5 · 爆頭 8',
-     stats:{dmg:5,headshot:8,rate:0.32,spread:0.045,pellets:3,mag:14,reloadTime:1300,color:0xff6b35}},
+    {id:'crayon',price:2800,icon:'🎨',name:'彩色筆散射',rar:'rar-rare',desc:'一次 3 粒 · 中距離<br>每粒傷害 9 · 爆頭 14',
+     stats:{dmg:9,headshot:14,rate:0.32,spread:0.032,pellets:3,mag:14,reloadTime:1300,color:0xff6b35}},
     {id:'eraser',price:3500,icon:'🧽',name:'橡皮擦散彈',rar:'rar-epic',desc:'一次 6 粒 · 近距離<br>每粒傷害 6 · 爆頭 9',
      stats:{dmg:6,headshot:9,rate:0.85,spread:0.075,pellets:6,mag:6,reloadTime:1600,color:0xff8fab}},
     {id:'ink',price:5000,icon:'🖋️',name:'墨水炮',rar:'rar-epic',desc:'重炮慢射<br>傷害 34 · 爆頭 50',

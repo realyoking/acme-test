@@ -6,7 +6,7 @@ const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const boss = fs.readFileSync(new URL('../boss3d.js', import.meta.url), 'utf8');
 
 assert.ok(html.includes('v0.22.21'), 'version bumped');
-for (const hp of [420, 1350, 1400, 1400])
+for (const hp of [180, 1350, 1400, 1400])
   assert.ok(html.includes('hp:' + hp + ',throwDmg:'), 'boss HP ' + hp);
 for (const [kind, name] of [
   ['struggle', '掙扎！罰抄三次'],

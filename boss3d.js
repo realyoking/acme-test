@@ -1,4 +1,4 @@
-// 《補習社帝國》老師 Boss 戰 v0.22.22 — Billy 首 Boss 節奏調慢（dih retest）；v0.22.21 多人模式：一次打 1/2/3/4 位老師
+// 《補習社帝國》老師 Boss 戰 v0.22.23 — Billy 公平首 Boss 再調（dih 輸兩次）；v0.22.22 節奏調慢；v0.22.21 多人模式：一次打 1/2/3/4 位老師
 // （每位獨立 HP/走位/攻擊/大招，大招有全域冷卻唔會齊齊爆；人數平衡喺 index 縮放）。
 // v0.21.1 — Boss HP 減到 3/4 + 每位老師招牌大招
 // （50%/20% HP 觸發，1.1s 前搖）：Billy 罰抄三次 / WindSon 實驗旋風 /
@@ -18,7 +18,7 @@ let billyTarget = new THREE.Vector3(0, 0, -9);
    aliases of bosses[0] so single-teacher behaviour is unchanged. */
 let bosses = [], bossCfgs = null, extraBosses = [], lastUltAt = -99;
 let player = { pos: new THREE.Vector3(0, 1.65, 8.5), yaw: 0, pitch: 0, hp: 100 };
-let boss = { hp: 420, maxHp: 420, throwTimer: 2.2, strafeTimer: 0, rage: false, phase: 0,
+let boss = { hp: 180, maxHp: 180, throwTimer: 2.2, strafeTimer: 0, rage: false, phase: 0,
   attackCount: 0, dashTimer: 5, dashing: 0, windup: 0, windupTotal: 0, pending: null, campTimer: 0, shockCd: 0, ultStage: 0 };
 let playerVel = new THREE.Vector3(), prevPlayerPos = new THREE.Vector3(0, 1.65, 8.5);
 let telegraphRing = null, shockRing = null;
@@ -30,8 +30,8 @@ let weapon = { id: 'pencil', dmg: 14, headshot: 26, rate: 0.16, spread: 0.014, p
 let melee = { id: 'ruler', dmg: 34, range: 3.4, cooldown: 0.55 };
 let lastMelee = -1e9, vy = 0, grounded = true, meleeAnim = 0, jumps = 0;
 let callbacks = { onWin: () => {}, onLose: () => {}, onHud: () => {} };
-let bossCfg = { hp: 420, throwDmg: 6, rageDmg: 9, moveSpeed: 3.2, rageSpeed: 4.4,
-  throwMs: 2700, rageThrowMs: 2100, paperSpeed: 11, ragePaperSpeed: 13.5, playerHp: 150, spriteUrl: 'assets/char-billy.webp?v=0.16.1',
+let bossCfg = { hp: 180, throwDmg: 5, rageDmg: 7, moveSpeed: 2.6, rageSpeed: 3.4,
+  throwMs: 3400, rageThrowMs: 2600, paperSpeed: 8.5, ragePaperSpeed: 10.5, fanEvery: 6, fanAngles: [-0.24, 0.24], doubleChance: 0, aimLeadMul: 0.45, aimError: 1.9, hitRadius: 0.56, ultWaves: 2, ultAngles: [-0.26, 0, 0.26], playerHp: 150, spriteUrl: 'assets/char-billy.webp?v=0.16.1',
   ultKind: 'struggle', ultName: '掙扎！罰抄三次', ultLine: '如是者——掙扎啦！罰抄三次！',
   boardTitle: 'BILLY AU', boardSub: '如是者 · 掙扎 · 罰抄三次',
   boardFoot: 'SSS · SAS · ASA · 先除後乘' };
@@ -549,29 +549,30 @@ function throwPaper(b, angleOff = 0, speedMul = 1, opts = {}) {
   const dist = paper.position.distanceTo(player.pos);
   const speed = (b.rage ? (b.cfg.ragePaperSpeed || 17)
     : (b.cfg.paperSpeed || 14.5 + (b.cfg.moveSpeed - 4.2))) * speedMul;
-  const lead = Math.min(0.85, dist / speed) * (0.45 + b.phase * 0.13);
+  const lead = Math.min(0.85, dist / speed) * (0.45 + b.phase * 0.13) * (b.cfg.aimLeadMul ?? 1);
   const target = player.pos.clone().addScaledVector(playerVel, lead);
-  target.x += (Math.random() - 0.5) * (1.1 - b.phase * 0.18);
+  target.x += (Math.random() - 0.5) * (b.cfg.aimError ?? (1.1 - b.phase * 0.18));
   target.y = 1.35 + (Math.random() - 0.5) * 0.4;
   const vel = target.sub(paper.position).normalize().multiplyScalar(speed);
   if (angleOff) vel.applyAxisAngle(new THREE.Vector3(0, 1, 0), angleOff);
   scene.add(paper);
   projectiles.push({ mesh: paper, vel, spin: (Math.random() - 0.5) * 14,
+    hitRadius: b.cfg.hitRadius ?? 0.78,
     dmg: Math.round((b.rage ? b.cfg.rageDmg : b.cfg.throwDmg) * (opts.dmgMul || 1)) });
 }
 /* attack patterns: aimed single / 3-paper fan (dodgeable gaps) / rage nova */
 function bossAttack(b) {
   b.attackCount++;
   const ph = b.phase;
-  const every = ph >= 2 ? 3 : 4;
+  const every = b.cfg.fanEvery ?? (ph >= 2 ? 3 : 4);
   if (b.attackCount % every === 0) {
     b.pending = { kind: ph >= 3 ? 'nova' : 'fan', at: 0.5 };
     b.windup = 0.5; b.windupTotal = 0.5;
     callbacks.onHud({ telegraph: ph >= 3 ? '⚠️ ' + b.cfg.short + ' 卷雨嚟喇，走位！'
-      : '⚠️ ' + b.cfg.short + ' 三張卷一齊嚟！' });
+      : '⚠️ ' + b.cfg.short + ' 幾張卷一齊嚟，中間有空位！' });
   } else {
     throwPaper(b);
-    if (ph >= 1 && Math.random() < 0.35 + ph * 0.15) {
+    if (ph >= 1 && Math.random() < (b.cfg.doubleChance ?? (0.35 + ph * 0.15))) {
       const id = fightId;
       setTimeout(() => { if (id === fightId && !ended) throwPaper(b, (Math.random() - 0.5) * 0.12); }, 200);
     }
@@ -609,9 +610,10 @@ function fireUlt(b) {
       .forEach((a) => throwPaper(b, a, 0.94, { tint: 0xffe3e3 }));
     wave(); later(650, wave);
   } else {
-    const wave = () => [-0.17, 0, 0.17]
+    const wave = () => (b.cfg.ultAngles || [-0.17, 0, 0.17])
       .forEach((a) => throwPaper(b, a, 1.0, { tint: 0xfff3cd }));
-    wave(); later(480, wave); later(960, wave);
+    const waves = b.cfg.ultWaves ?? 3;
+    for (let i = 0; i < waves; i++) later(i * 650, wave);
   }
   callbacks.onHud({ bossThrow: true, bossShort: b.cfg.short, bossLine: bossLine(b) });
 }
@@ -620,7 +622,7 @@ function firePending(b) {
   b.pending = null; b.windup = 0; b.windupTotal = 0;
   if (!b.alive) return;
   if (kind === 'fan') {
-    [-0.16, 0, 0.16].forEach((a) => throwPaper(b, a, 0.96));
+    (b.cfg.fanAngles || [-0.16, 0, 0.16]).forEach((a) => throwPaper(b, a, 0.96));
   } else if (kind === 'nova') {
     [-0.30, -0.15, 0, 0.15, 0.30].forEach((a) => throwPaper(b, a, 0.92));
   } else if (kind === 'ult') {
@@ -823,7 +825,7 @@ function loop() {
     p.mesh.rotation.z += p.spin * dt;
     p.mesh.rotation.y += p.spin * 0.6 * dt;
     const d = p.mesh.position.distanceTo(new THREE.Vector3(player.pos.x, 1.4, player.pos.z));
-    if (d < 0.78 && !ended) {
+    if (d < (p.hitRadius ?? 0.78) && !ended) {
       scene.remove(p.mesh);
       hurtPlayer(p.dmg || bossCfg.throwDmg);
       return false;
