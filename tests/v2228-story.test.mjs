@@ -1,0 +1,91 @@
+// v0.22.28 staging: handteacher6 more 劇情 — 「畢業禮」 graduation beat
+// after 「放榜日」, same checkStory system (seen stamped at dialogue end,
+// old saves past the threshold backfill sequentially in the classroom).
+import fs from 'node:fs'; import assert from 'node:assert'; import vm from 'node:vm';
+const root = new URL('../', import.meta.url);
+const html = fs.readFileSync(new URL('index.html', root), 'utf8');
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.28');
+assert.ok(html.includes("window.ACME_VERSION='0.22.28'"));
+assert.ok(html.includes('v0.22.28 切換'), 'settings version pill');
+const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
+assert.equal(versions[0].version, '0.22.28'); assert.equal(versions[0].path, './');
+assert.ok(versions.some(v => v.version === '0.22.27' && v.path === 'versions/v0.22.27/'), 'v0.22.27 snapshot listed');
+assert.ok(html.includes("{version:'0.22.27',label:'v0.22.27（測試版）',path:'versions/v0.22.27/'}"), 'fallback lists snapshot');
+// wiring: flag, threshold above resultsday, dispatch, order after resultsday
+for (const t of ['GRADUATION','graduationVisit:false',
+  "['graduation','graduationVisit',36000,860]","graduation:[GRADUATION,'返去經營']"])
+  assert.ok(html.includes(t), 'story wiring: ' + t);
+assert.ok(html.indexOf("'resultsday','resultsDayVisit'") < html.indexOf("'graduation','graduationVisit'"),
+  'graduation after results day');
+// content: tangzisen + billy + mrslee speak, choice, clean end, known lines
+const block = html.slice(html.indexOf('var GRADUATION'), html.indexOf('];', html.indexOf('var GRADUATION')));
+assert.ok(block.includes('choices:['), 'GRADUATION has a choice');
+assert.ok(block.includes('end:true'), 'GRADUATION ends cleanly');
+for (const who of ["who:'tangzisen'","who:'billy'","who:'mrslee'"])
+  assert.ok(block.includes(who), 'graduation speaker ' + who);
+for (const t of ['畢業禮','唐子深紀念書院','如是者','100 分'])
+  assert.ok(block.includes(t), 'story content: ' + t);
+const wn = html.slice(html.indexOf('window.ACME_WHATS_NEW='), html.indexOf('window.acmeWhatsNewKey'));
+for (const needle of ['畢業禮','$36,000','860','唔會重播'])
+  assert.ok(wn.includes(needle), 'whats-new: ' + needle);
+
+// --- run the REAL story code: old save past threshold backfills ---
+const segA = html.slice(html.indexOf('  var STORY_BEATS=['), html.indexOf('  function normalizeTy(){'));
+const segB = html.slice(html.indexOf('  function checkStory(){'), html.indexOf('  var CHAPTER1=['));
+function harness(ty) {
+  const fired = []; let now = 1_700_000_000_000;
+  const sb = {
+    ty, _modal: false, _classroom: true,
+    tyEl: { classList: { contains: () => sb._classroom } },
+    modalBusy: () => sb._modal,
+    sessionEarnedStart: null, storyCooldownUntil: 0, storyGateSince: 0,
+    saveTy() {}, stopTycoonTimers() {}, startTycoon() {},
+    startDialogue(script, label, endFn) { fired.push({ script, label, endFn }); },
+    GOAL_SCRIPT: 'goal', BILLY_VISIT: 'billy', MRS_CALL: 'mrs',
+    WINDSON_VISIT: 'windson', ZHOU_VISIT: 'zhou', TANGZISEN_VISIT: 'tangzisen',
+    TEACHERS_GATHER: 'gather', EXAM_EVE: 'exameve', EXAM_DAY: 'examday',
+    RESULTS_DAY: 'resultsday', GRADUATION: 'graduation',
+    Date: { now: () => now },
+  };
+  vm.createContext(sb); vm.runInContext(segA + segB, sb);
+  return { sb, fired, advance: ms => { now += ms; },
+    check: () => vm.runInContext('checkStory()', sb),
+    migrate: () => vm.runInContext('normalizeStorySave()', sb),
+    enterClassroom: () => vm.runInContext(
+      `if(sessionEarnedStart===null){sessionEarnedStart=ty.earned;storyGateSince=Date.now();}
+       if(nextStoryBeat())storyGateSince=Math.min(storyGateSince||Date.now(),Date.now()-50000);`, sb) };
+}
+const seenAllButGrad = { goal:1, billy:1, mrs:1, windson:1, zhou:1, tangzisen:1,
+  gather:1, exameve:1, examday:1, resultsday:1 };
+// old save way past threshold, 放榜日 seen: 畢業禮 backfills on entry
+{
+  const h = harness({ coins: 80532, earned: 80532, served: 6063,
+    storySeenMigrated: 1, storySeen: { ...seenAllButGrad } });
+  h.migrate(); h.enterClassroom(); h.check();
+  assert.deepEqual(h.fired.map(f => f.script), ['graduation'], '畢業禮 fires on entry backfill');
+  assert.equal(h.fired[0].label, '返去經營', 'end button returns to classroom');
+  assert.equal(h.sb.ty.storySeen.graduation, undefined, 'not seen until dialogue ends');
+  h.fired[0].endFn();
+  assert.equal(h.sb.ty.storySeen.graduation, 1, 'seen after end button');
+  h.advance(600000); h.enterClassroom(); h.check();
+  assert.equal(h.fired.length, 1, 'no replay once seen');
+}
+// 放榜日 unseen queues before 畢業禮 (sequential, no skipping)
+{
+  const seen = { ...seenAllButGrad }; delete seen.resultsday;
+  const h = harness({ coins: 80532, earned: 80532, served: 6063,
+    storySeenMigrated: 1, storySeen: seen });
+  h.migrate(); h.enterClassroom(); h.check();
+  assert.deepEqual(h.fired.map(f => f.script), ['resultsday'], 'results day first');
+  h.fired[0].endFn(); h.advance(91000); h.check();
+  assert.deepEqual(h.fired.map(f => f.script), ['resultsday', 'graduation'],
+    'graduation after results day + cooldown');
+}
+// below threshold: quiet
+{
+  const h = harness({ coins: 30000, earned: 30000, served: 700,
+    storySeenMigrated: 1, storySeen: { ...seenAllButGrad } });
+  h.migrate(); h.enterClassroom(); h.check();
+  assert.deepEqual(h.fired, [], 'below $36,000/860: nothing');
+}
+console.log('v2228 story ok');

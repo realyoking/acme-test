@@ -11,7 +11,7 @@
    (Cache-Control: max-age=600) and in-app browsers may ignore hard refresh,
    so dih still saw v0.21.12 after v0.22.0 shipped. Check version.json
    no-store on load; if it differs, reload once with a cache-busting ?v=. */
-window.ACME_VERSION='0.22.27';
+window.ACME_VERSION='0.22.28';
 (function(){try{
   if(sessionStorage.getItem('acmeVerTried')===window.ACME_VERSION)return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'})
@@ -1253,7 +1253,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="settings-row" id="accountRow" style="display:none"><span class="k">校長帳號</span><span class="v" id="accountName"></span></div>
     <button class="settings-row" id="versionSwitchBtn" type="button">
       <span class="k">版本<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">撳一下切換版本（測試版專用）</small></span>
-      <span class="gfx-pill">v0.22.27 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="gfx-pill">v0.22.28 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
     <div id="versionList" style="display:none;flex-direction:column;gap:8px;margin:2px 0 10px"></div>
     <script>
@@ -1267,7 +1267,8 @@ document.addEventListener('DOMContentLoaded',function(){
       if(!btn||!list)return;
       var root=location.pathname.replace(/versions\/v[^/]+\/(index\.html)?$/,'').replace(/index\.html$/,'');
       if(root.slice(-1)!=='/')root+='/';
-      var fallback=[{version:'0.22.27',label:'v0.22.27（最新測試版）',path:'./'},
+      var fallback=[{version:'0.22.28',label:'v0.22.28（最新測試版）',path:'./'},
+        {version:'0.22.27',label:'v0.22.27（測試版）',path:'versions/v0.22.27/'},
         {version:'0.22.26',label:'v0.22.26（測試版）',path:'versions/v0.22.26/'},
         {version:'0.22.25',label:'v0.22.25（測試版）',path:'versions/v0.22.25/'},
         {version:'0.22.24',label:'v0.22.24（測試版）',path:'versions/v0.22.24/'},
@@ -1345,8 +1346,10 @@ document.addEventListener('DOMContentLoaded',function(){
   </div>
 </div>
 <script>
-/* v0.22.27 story backfill fix (dih v0.22.26 retest: 「放榜日」 never fired
-   on an old save at $80,532 / 6,063 students). Popup shows once per build
+/* v0.22.28 new story beat 「畢業禮」 after 「放榜日」 (handteacher6: more
+   劇情); v0.22.27 backfill rules kept — seen stamped only at dialogue end,
+   old saves past the threshold backfill sequentially in the classroom.
+   Popup shows once per build
    version (localStorage key per
    version, so the next build pops again); dismissible via button or
    backdrop. Bug report copies a ready-to-paste text with build version +
@@ -1354,14 +1357,14 @@ document.addEventListener('DOMContentLoaded',function(){
 window.ACME_WHATS_NEW={
   version:window.ACME_VERSION,
   changes:[
-    '📖 修復「放榜日」唔觸發：舊存檔已過 $28,000／680 學生門檻，入課室經營約幾秒就會補返呢段劇情（接「考試當日」之後，唐子森／Billy／Mrs Lee）',
-    '✅ 劇情改做「睇完先算數」：對話中途 refresh／俾其他畫面遮住都唔會遺失，下次入課室會再出；真正睇完就唔會重播',
+    '🎓 新劇情「畢業禮」：接「放榜日」之後，唐子森／Mrs Lee／Billy 一齊見證你由 0 分行到畢業（累積賺夠 $36,000／860 學生觸發）',
+    '✅ 舊存檔已過門檻會喺課室順序補返呢段；對話中途 refresh 唔會遺失，真正睇完就唔會重播，舊段亦唔會重播',
     '⚔️ 其他嘢冇改：數值、老師 Boss、多人模式照舊'
   ],
   checklist:[
-    '舊存檔入課室經營：等約 3 秒，「放榜日」有冇彈出？（唔使再等幾分鐘）',
-    '睇完成段撳「返去經營」，再出入課室／refresh：「放榜日」係咪唔再重播？',
-    '對話／綠色選項／唐子森、Billy、Mrs Lee 人物圖正唔正常？有冇同商店／事件／舉手問題撞埋一齊彈？'
+    '入課室經營：等約幾秒，「畢業禮」有冇彈出？（舊段唔應該重播）',
+    '對話／綠色選項／唐子森、Mrs Lee、Billy 人物圖正唔正常？',
+    '睇完成段撳「返去經營」係咪返到課室？再 refresh／出入課室，「畢業禮」係咪唔再重播？'
   ]
 };
 window.acmeWhatsNewKey=function(v){return 'acmeWhatsNewSeen:'+v;};
@@ -2055,7 +2058,7 @@ window.acmeBugReportText=function(info){
   /* ---------- tycoon v2: 2.5D 經營課室 ---------- */
   function defaultTy(){return {coins:30,earned:0,desks:2,board:1,flyer:0,served:0,items:{},buildingLv:1,
           chapter1:false,billyVisit:false,mrsCall:false,windsonVisit:false,zhouVisit:false,
-          tangzisenVisit:false,teachersGatherVisit:false,examEveVisit:false,examDayVisit:false,resultsDayVisit:false,goalDone:false,streetUnlocked:false,storySeen:{},storySeenMigrated:0,
+          tangzisenVisit:false,teachersGatherVisit:false,examEveVisit:false,examDayVisit:false,resultsDayVisit:false,graduationVisit:false,goalDone:false,streetUnlocked:false,storySeen:{},storySeenMigrated:0,
           studentsCollected:[],repBonus:0};}
   var ty=defaultTy();
   var hadSave=false;
@@ -2139,7 +2142,8 @@ window.acmeBugReportText=function(info){
     ['mrs','mrsCall',2200,60],['windson','windsonVisit',3600,90],
     ['zhou','zhouVisit',5200,130],['tangzisen','tangzisenVisit',7500,180],
     ['gather','teachersGatherVisit',11000,260],['exameve','examEveVisit',16000,380],
-    ['examday','examDayVisit',22000,520],['resultsday','resultsDayVisit',28000,680]];
+    ['examday','examDayVisit',22000,520],['resultsday','resultsDayVisit',28000,680],
+    ['graduation','graduationVisit',36000,860]];
   function normalizeStorySave(){
     /* numeric self-heal: a NaN/missing earned (bad cloud merge) made every
        threshold comparison false forever while coins/served looked fine */
@@ -2914,7 +2918,8 @@ window.acmeBugReportText=function(info){
       mrs:[MRS_CALL,'返去經營'],windson:[WINDSON_VISIT,'返去經營'],
       zhou:[ZHOU_VISIT,'返去經營'],tangzisen:[TANGZISEN_VISIT,'返去經營'],
       gather:[TEACHERS_GATHER,'返去經營'],exameve:[EXAM_EVE,'返去經營'],
-      examday:[EXAM_DAY,'返去經營'],resultsday:[RESULTS_DAY,'返去經營']};
+      examday:[EXAM_DAY,'返去經營'],resultsday:[RESULTS_DAY,'返去經營'],
+      graduation:[GRADUATION,'返去經營']};
     var sc=scripts[beat];
     try{
       startDialogue(sc[0],sc[1],function(){
@@ -3040,6 +3045,19 @@ window.acmeBugReportText=function(info){
     {who:'billy',enter:'left',img:'assets/char-billy-glasses.webp?v=0.16.1',text:'如是者，先除後乘，一步一步嚟——你證明咗畀全校睇。罰抄嗰三遍，冇白抄。'},
     {who:'mrslee',enter:'left',img:'assets/char-mrslee-paper.webp',text:'由 0 分，到 100 分。……做得好。返去你間補習社，繼續教落去啦，老師。'},
     {who:'student',img:'assets/char-student-idea.webp',text:'Mrs Lee、Billy、唐子森……多謝你哋。補習社帝國，下一站：100 分之後嘅世界！',end:true}
+  ];
+  /* v0.22.28 new story beat (handteacher6: more 劇情) — graduation at
+     唐子深紀念書院, continuing after 「放榜日」. */
+  var GRADUATION=[
+    {who:'narrator',bg:'assets/bg-street.webp',bgAnim:'pan',fade:true,text:'畢業禮。唐子深紀念書院禮堂掛滿彩帶，你著住畢業袍企喺台邊，手心出汗——今次係開心嗰種。'},
+    {who:'tangzisen',enter:'left',text:'喂，畢業生。由 0 分到 100 分，再到今日著畢業袍，你真係行晒成條路喎。'},
+    {who:'student',text:'唐子森……冇你陪我，我可能仲喺度驚緊張佈告板。',choices:[
+      {label:'多謝你陪我行',reply:[{who:'tangzisen',text:'講呢啲。記住呀，畢業之後，你間帝國仲有我份宣傳㗎。'}]},
+      {label:'下一站：帝國新章',reply:[{who:'tangzisen',text:'哈哈，畢業袍都未除就諗擴張。好，我等住睇你起新分校！'}]}
+    ]},
+    {who:'billy',enter:'left',img:'assets/char-billy-glasses.webp?v=0.16.1',text:'如是者，畢業喇。先除後乘係方法，掙扎係過程——由今日起，你唔使再罰抄喇。'},
+    {who:'mrslee',enter:'left',img:'assets/char-mrslee-paper.webp',text:'由 0 分嗰張卷，到今日張畢業證書。……我以你為榮，老師。返去你間補習社，教更多人行你行過嘅路啦。'},
+    {who:'student',img:'assets/char-student-idea.webp',text:'Mrs Lee、Billy、唐子森，多謝你哋。畢業唔係終點——補習社帝國，正式開新章！',end:true}
   ];
   var GOAL_SCRIPT=[
     {who:'narrator',bg:'assets/bg-starter.webp',bgAnim:'kenburns',fade:true,text:'目標達成：累積賺夠 $500！'},
