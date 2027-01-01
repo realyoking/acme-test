@@ -1,0 +1,93 @@
+// v0.22.41 staging: handteacher6 more 劇情 — 「開學典禮」 opening ceremony
+// after 「暑假特訓營」, same checkStory system (seen stamped at dialogue
+// end, old saves past the threshold backfill sequentially).
+import fs from 'node:fs'; import assert from 'node:assert'; import vm from 'node:vm';
+const root = new URL('../', import.meta.url);
+const html = fs.readFileSync(new URL('index.html', root), 'utf8');
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.41');
+assert.ok(html.includes("window.ACME_VERSION='0.22.41'"));
+assert.ok(html.includes('v0.22.41 切換'), 'settings version pill');
+const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
+assert.equal(versions[0].version, '0.22.41'); assert.equal(versions[0].path, './');
+assert.ok(versions.some(v => v.version === '0.22.39' && v.path === 'versions/v0.22.39/'), 'v0.22.39 snapshot listed');
+assert.ok(html.includes("{version:'0.22.39',label:'v0.22.39（測試版）',path:'versions/v0.22.39/'}"), 'fallback lists snapshot');
+// wiring: flag, threshold above summer camp, dispatch, order
+for (const t of ['OPENING_CEREMONY','openingCeremonyVisit:false',
+  "['openingceremony','openingCeremonyVisit',300000,5000]","openingceremony:[OPENING_CEREMONY,'返去經營']",
+  "openingceremony:'開學典禮'"])
+  assert.ok(html.includes(t), 'story wiring: ' + t);
+assert.ok(html.indexOf("'summercamp','summerCampVisit'") < html.indexOf("'openingceremony','openingCeremonyVisit'"),
+  'opening ceremony after summer camp');
+// content: tangzisen + zhou + mrslee speak, choice, clean end, known lines
+const block = html.slice(html.indexOf('var OPENING_CEREMONY'), html.indexOf('];', html.indexOf('var OPENING_CEREMONY')));
+assert.ok(block.includes('choices:['), 'OPENING_CEREMONY has a choice');
+assert.ok(block.includes('end:true'), 'OPENING_CEREMONY ends cleanly');
+for (const who of ["who:'tangzisen'","who:'zhou'","who:'mrslee'"])
+  assert.ok(block.includes(who), 'opening ceremony speaker ' + who);
+for (const t of ['開學典禮','0 分新生','暑假特訓營','唔使留人堂','先除後乘','由 0 分到 100 分'])
+  assert.ok(block.includes(t), 'story content: ' + t);
+const wn = html.slice(html.indexOf('window.ACME_WHATS_NEW='), html.indexOf('window.acmeWhatsNewKey'));
+for (const needle of ['模擬試週','$350,000','劇情進度','科學展覽','$160,000','累積收入'])
+  assert.ok(wn.includes(needle), 'whats-new: ' + needle);
+
+// --- run the REAL story code: old save past threshold backfills ---
+const segA = html.slice(html.indexOf('  var STORY_BEATS=['), html.indexOf('  function normalizeTy(){'));
+const segB = html.slice(html.indexOf('  function checkStory(){'), html.indexOf('  var CHAPTER1=['));
+function harness(ty) {
+  const fired = []; let now = 1_700_000_000_000;
+  const sb = {
+    ty, _modal: false, _classroom: true,
+    tyEl: { classList: { contains: () => sb._classroom } },
+    modalBusy: () => sb._modal,
+    sessionEarnedStart: null, storyCooldownUntil: 0, storyGateSince: 0,
+    saveTy() {}, stopTycoonTimers() {}, startTycoon() {},
+    startDialogue(script, label, endFn) { fired.push({ script, label, endFn }); },
+    GOAL_SCRIPT: 'goal', BILLY_VISIT: 'billy', MRS_CALL: 'mrs',
+    WINDSON_VISIT: 'windson', ZHOU_VISIT: 'zhou', TANGZISEN_VISIT: 'tangzisen',
+    TEACHERS_GATHER: 'gather', EXAM_EVE: 'exameve', EXAM_DAY: 'examday',
+    RESULTS_DAY: 'resultsday', GRADUATION: 'graduation', NEW_YEAR: 'newyear',
+    FIRST_QUIZ: 'firstquiz', PARENTS_DAY: 'parentsday', SPORTS_DAY: 'sportsday', SCHOOL_TRIP: 'schooltrip', SINGING_CONTEST: 'singingcontest', SCIENCE_FAIR: 'sciencefair', SCHOOL_ANNIVERSARY: 'schoolanniversary', SUMMER_CAMP: 'summercamp', OPENING_CEREMONY: 'openingceremony', MOCK_EXAM_WEEK: 'mockexamweek',
+    Date: { now: () => now },
+  };
+  vm.createContext(sb); vm.runInContext(segA + segB, sb);
+  return { sb, fired, advance: ms => { now += ms; },
+    check: () => vm.runInContext('checkStory()', sb),
+    migrate: () => vm.runInContext('normalizeStorySave()', sb),
+    enterClassroom: () => vm.runInContext(
+      `if(sessionEarnedStart===null){sessionEarnedStart=ty.earned;storyGateSince=Date.now();}
+       if(nextStoryBeat())storyGateSince=Math.min(storyGateSince||Date.now(),Date.now()-50000);`, sb) };
+}
+const seenAllButCeremony = { goal:1, billy:1, mrs:1, windson:1, zhou:1, tangzisen:1,
+  gather:1, exameve:1, examday:1, resultsday:1, graduation:1, newyear:1, firstquiz:1, parentsday:1, sportsday:1, schooltrip:1, singingcontest:1, sciencefair:1, schoolanniversary:1, summercamp:1 };
+// old save way past threshold, 暑假特訓營 seen: 開學典禮 backfills on entry
+{
+  const h = harness({ coins: 340000, earned: 340000, served: 6063,
+    storySeenMigrated: 1, storySeen: { ...seenAllButCeremony } });
+  h.migrate(); h.enterClassroom(); h.check();
+  assert.deepEqual(h.fired.map(f => f.script), ['openingceremony'], '開學典禮 fires on entry backfill');
+  assert.equal(h.fired[0].label, '返去經營', 'end button returns to classroom');
+  assert.equal(h.sb.ty.storySeen.openingceremony, undefined, 'not seen until dialogue ends');
+  h.fired[0].endFn();
+  assert.equal(h.sb.ty.storySeen.openingceremony, 1, 'seen after end button');
+  h.advance(600000); h.enterClassroom(); h.check();
+  assert.equal(h.fired.length, 1, 'no replay once seen');
+}
+// 暑假特訓營 unseen queues before 開學典禮 (sequential, no skipping)
+{
+  const seen = { ...seenAllButCeremony }; delete seen.summercamp;
+  const h = harness({ coins: 340000, earned: 340000, served: 6063,
+    storySeenMigrated: 1, storySeen: seen });
+  h.migrate(); h.enterClassroom(); h.check();
+  assert.deepEqual(h.fired.map(f => f.script), ['summercamp'], 'summer camp first');
+  h.fired[0].endFn(); h.advance(91000); h.check();
+  assert.deepEqual(h.fired.map(f => f.script), ['summercamp', 'openingceremony'],
+    'opening ceremony after summer camp + cooldown');
+}
+// below threshold: quiet
+{
+  const h = harness({ coins: 290000, earned: 290000, served: 4800,
+    storySeenMigrated: 1, storySeen: { ...seenAllButCeremony } });
+  h.migrate(); h.enterClassroom(); h.check();
+  assert.deepEqual(h.fired, [], 'below $300,000/5,000: nothing');
+}
+console.log('v2240 story ok');
