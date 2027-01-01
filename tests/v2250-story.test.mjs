@@ -1,14 +1,14 @@
-// v0.22.50 staging: handteacher6 more 劇情 — 「分校校長」 branch principal
+// v0.22.51 staging: handteacher6 more 劇情 — 「分校校長」 branch principal
 // after 「新分校開幕」, same checkStory system (seen stamped at dialogue
 // end, old saves past the threshold backfill sequentially).
 import fs from 'node:fs'; import assert from 'node:assert'; import vm from 'node:vm';
 const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.50');
-assert.ok(html.includes("window.ACME_VERSION='0.22.50'"));
-assert.ok(html.includes('v0.22.50 切換'), 'settings version pill');
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.51');
+assert.ok(html.includes("window.ACME_VERSION='0.22.51'"));
+assert.ok(html.includes('v0.22.51 切換'), 'settings version pill');
 const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
-assert.equal(versions[0].version, '0.22.50'); assert.equal(versions[0].path, './');
+assert.equal(versions[0].version, '0.22.51'); assert.equal(versions[0].path, './');
 assert.ok(versions.some(v => v.version === '0.22.49' && v.path === 'versions/v0.22.49/'), 'v0.22.49 snapshot listed');
 assert.ok(html.includes("{version:'0.22.49',label:'v0.22.49（測試版）',path:'versions/v0.22.49/'}"), 'fallback lists snapshot');
 // wiring: flag, threshold above new branch, dispatch, order
@@ -27,7 +27,7 @@ for (const who of ["who:'tangzisen'","who:'zhou'","who:'windson'"])
 for (const t of ['分校校長','0 分新生','新分校開幕','自大','聲譽','留人堂','全港分校','由 0 分到 100 分'])
   assert.ok(block.includes(t), 'story content: ' + t);
 const wn = html.slice(html.indexOf('window.ACME_WHATS_NEW='), html.indexOf('window.acmeWhatsNewKey'));
-for (const needle of ['分校校長','$1,200,000','29 段','劇情進度','科學展覽','$160,000','新分校開幕','$1,000,000','累積收入'])
+for (const needle of ['分校校長','$1,200,000','30 段','劇情進度','科學展覽','$160,000','新分校開幕','$1,000,000','累積收入'])
   assert.ok(wn.includes(needle), 'whats-new: ' + needle);
 
 // --- run the REAL story code: old save past threshold backfills ---
@@ -46,7 +46,7 @@ function harness(ty) {
     WINDSON_VISIT: 'windson', ZHOU_VISIT: 'zhou', TANGZISEN_VISIT: 'tangzisen',
     TEACHERS_GATHER: 'gather', EXAM_EVE: 'exameve', EXAM_DAY: 'examday',
     RESULTS_DAY: 'resultsday', GRADUATION: 'graduation', NEW_YEAR: 'newyear',
-    FIRST_QUIZ: 'firstquiz', PARENTS_DAY: 'parentsday', SPORTS_DAY: 'sportsday', SCHOOL_TRIP: 'schooltrip', SINGING_CONTEST: 'singingcontest', SCIENCE_FAIR: 'sciencefair', SCHOOL_ANNIVERSARY: 'schoolanniversary', SUMMER_CAMP: 'summercamp', OPENING_CEREMONY: 'openingceremony', MOCK_EXAM_WEEK: 'mockexamweek', MOCK_EXAM_RESULTS: 'mockexamresults', FINAL_SPRINT: 'finalsprint', FORMAL_EXAM_WEEK: 'formalexamweek', FORMAL_RESULTS_DAY: 'formalresultsday', FURTHER_STUDIES: 'furtherstudies', NEW_BRANCH: 'newbranch', BRANCH_PRINCIPAL: 'branchprincipal',
+    FIRST_QUIZ: 'firstquiz', PARENTS_DAY: 'parentsday', SPORTS_DAY: 'sportsday', SCHOOL_TRIP: 'schooltrip', SINGING_CONTEST: 'singingcontest', SCIENCE_FAIR: 'sciencefair', SCHOOL_ANNIVERSARY: 'schoolanniversary', SUMMER_CAMP: 'summercamp', OPENING_CEREMONY: 'openingceremony', MOCK_EXAM_WEEK: 'mockexamweek', MOCK_EXAM_RESULTS: 'mockexamresults', FINAL_SPRINT: 'finalsprint', FORMAL_EXAM_WEEK: 'formalexamweek', FORMAL_RESULTS_DAY: 'formalresultsday', FURTHER_STUDIES: 'furtherstudies', NEW_BRANCH: 'newbranch', BRANCH_PRINCIPAL: 'branchprincipal', FIRST_GRADUATES: 'firstgraduates',
     Date: { now: () => now },
   };
   vm.createContext(sb); vm.runInContext(segA + segB, sb);
