@@ -11,7 +11,7 @@
    (Cache-Control: max-age=600) and in-app browsers may ignore hard refresh,
    so dih still saw v0.21.12 after v0.22.0 shipped. Check version.json
    no-store on load; if it differs, reload once with a cache-busting ?v=. */
-window.ACME_VERSION='0.22.26';
+window.ACME_VERSION='0.22.27';
 (function(){try{
   if(sessionStorage.getItem('acmeVerTried')===window.ACME_VERSION)return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'})
@@ -1253,7 +1253,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="settings-row" id="accountRow" style="display:none"><span class="k">校長帳號</span><span class="v" id="accountName"></span></div>
     <button class="settings-row" id="versionSwitchBtn" type="button">
       <span class="k">版本<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">撳一下切換版本（測試版專用）</small></span>
-      <span class="gfx-pill">v0.22.26 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="gfx-pill">v0.22.27 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
     <div id="versionList" style="display:none;flex-direction:column;gap:8px;margin:2px 0 10px"></div>
     <script>
@@ -1267,7 +1267,8 @@ document.addEventListener('DOMContentLoaded',function(){
       if(!btn||!list)return;
       var root=location.pathname.replace(/versions\/v[^/]+\/(index\.html)?$/,'').replace(/index\.html$/,'');
       if(root.slice(-1)!=='/')root+='/';
-      var fallback=[{version:'0.22.26',label:'v0.22.26（最新測試版）',path:'./'},
+      var fallback=[{version:'0.22.27',label:'v0.22.27（最新測試版）',path:'./'},
+        {version:'0.22.26',label:'v0.22.26（測試版）',path:'versions/v0.22.26/'},
         {version:'0.22.25',label:'v0.22.25（測試版）',path:'versions/v0.22.25/'},
         {version:'0.22.24',label:'v0.22.24（測試版）',path:'versions/v0.22.24/'},
         {version:'0.22.23',label:'v0.22.23（測試版）',path:'versions/v0.22.23/'},
@@ -1344,22 +1345,23 @@ document.addEventListener('DOMContentLoaded',function(){
   </div>
 </div>
 <script>
-/* v0.22.26 new story beat (handteacher6: more 劇情) — results day, after
-   「考試當日」. Popup shows once per build version (localStorage key per
+/* v0.22.27 story backfill fix (dih v0.22.26 retest: 「放榜日」 never fired
+   on an old save at $80,532 / 6,063 students). Popup shows once per build
+   version (localStorage key per
    version, so the next build pops again); dismissible via button or
    backdrop. Bug report copies a ready-to-paste text with build version +
    device info — no backend, tester pastes it into Discord. */
 window.ACME_WHATS_NEW={
   version:window.ACME_VERSION,
   changes:[
-    '📖 新劇情一段（接「考試當日」之後）：「放榜日」——返唐子深紀念書院睇成績，唐子森第一個衝去睇，Billy 同 Mrs Lee 都有說話講，今次唔再係 0 分',
-    '⏰ 觸發方式跟返之前劇情：累積賺 $28,000／教 680 個學生就會出；舊存檔已過門檻會喺課室經營時逐段補返（每段隔約 90 秒，唔會一次過彈晒）',
+    '📖 修復「放榜日」唔觸發：舊存檔已過 $28,000／680 學生門檻，入課室經營約幾秒就會補返呢段劇情（接「考試當日」之後，唐子森／Billy／Mrs Lee）',
+    '✅ 劇情改做「睇完先算數」：對話中途 refresh／俾其他畫面遮住都唔會遺失，下次入課室會再出；真正睇完就唔會重播',
     '⚔️ 其他嘢冇改：數值、老師 Boss、多人模式照舊'
   ],
   checklist:[
-    '舊存檔入課室經營一陣：「放榜日」有冇喺「考試當日」之後逐段彈出？對話／綠色選項／人物圖正唔正常？',
-    '唐子森／Billy／Mrs Lee 出場正唔正常？有冇遮住對話框？',
-    '睇完撳「返去經營」返唔返到課室？劇情會唔會同商店／事件／舉手問題撞埋一齊彈？'
+    '舊存檔入課室經營：等約 3 秒，「放榜日」有冇彈出？（唔使再等幾分鐘）',
+    '睇完成段撳「返去經營」，再出入課室／refresh：「放榜日」係咪唔再重播？',
+    '對話／綠色選項／唐子森、Billy、Mrs Lee 人物圖正唔正常？有冇同商店／事件／舉手問題撞埋一齊彈？'
   ]
 };
 window.acmeWhatsNewKey=function(v){return 'acmeWhatsNewSeen:'+v;};
@@ -2053,7 +2055,7 @@ window.acmeBugReportText=function(info){
   /* ---------- tycoon v2: 2.5D 經營課室 ---------- */
   function defaultTy(){return {coins:30,earned:0,desks:2,board:1,flyer:0,served:0,items:{},buildingLv:1,
           chapter1:false,billyVisit:false,mrsCall:false,windsonVisit:false,zhouVisit:false,
-          tangzisenVisit:false,teachersGatherVisit:false,examEveVisit:false,examDayVisit:false,resultsDayVisit:false,goalDone:false,streetUnlocked:false,
+          tangzisenVisit:false,teachersGatherVisit:false,examEveVisit:false,examDayVisit:false,resultsDayVisit:false,goalDone:false,streetUnlocked:false,storySeen:{},storySeenMigrated:0,
           studentsCollected:[],repBonus:0};}
   var ty=defaultTy();
   var hadSave=false;
@@ -2120,6 +2122,45 @@ window.acmeBugReportText=function(info){
   function placedCount(){var n=0;Object.keys(ty.layout||{}).forEach(function(f){n+=(ty.layout[f]||[]).length;});return n;}
   function warehouseCount(){return (ty.warehouseChairLvs||[]).length;}
   function seatCost(){return 120+(ty.seatsOwned||0)*40;}
+  /* v0.22.27 story backfill (dih v0.22.26 retest): 「放榜日」 never fired
+     on an old save ($80,532 / 6,063 students, 3 classroom entries, refresh,
+     school return). Root causes stacked: (1) the visit flag was set+saved
+     BEFORE the dialogue opened, so a dialogue hidden behind another screen
+     (casino/settings/school/whats-new/offline were missing from
+     modalBusy) or interrupted by refresh was lost forever; (2) a ready
+     beat still waited for the $60/50s gate with only a 10s retry.
+     Fix: ty.storySeen[beat] is stamped only when the dialogue END button
+     is tapped; eligibility is "not seen", not "flag unset". One-time
+     migration stamps every pre-v0.22.26 flagged beat as seen (no replay
+     of the whole story) but deliberately NOT resultsday, whose flag may
+     have been set without the dialogue ever being seen. */
+  var STORY_BEATS=[
+    ['goal','goalDone',500,12],['billy','billyVisit',1200,35],
+    ['mrs','mrsCall',2200,60],['windson','windsonVisit',3600,90],
+    ['zhou','zhouVisit',5200,130],['tangzisen','tangzisenVisit',7500,180],
+    ['gather','teachersGatherVisit',11000,260],['exameve','examEveVisit',16000,380],
+    ['examday','examDayVisit',22000,520],['resultsday','resultsDayVisit',28000,680]];
+  function normalizeStorySave(){
+    /* numeric self-heal: a NaN/missing earned (bad cloud merge) made every
+       threshold comparison false forever while coins/served looked fine */
+    var earnedBad=!(typeof ty.earned==='number'&&isFinite(ty.earned));
+    ['coins','earned','served'].forEach(function(k){
+      var n=Number(ty[k]); ty[k]=isFinite(n)?n:0;});
+    if(earnedBad&&ty.coins>0)ty.earned=ty.coins;
+    if(!ty.storySeen||typeof ty.storySeen!=='object'||Array.isArray(ty.storySeen))
+      ty.storySeen={};
+    if(!ty.storySeenMigrated){
+      ty.storySeenMigrated=1;
+      STORY_BEATS.forEach(function(b){
+        if(b[0]!=='resultsday'&&ty[b[1]])ty.storySeen[b[0]]=1;});
+    }
+  }
+  function storySeen(beat){return !!(ty.storySeen&&ty.storySeen[beat]);}
+  function nextStoryBeat(){
+    for(var i=0;i<STORY_BEATS.length;i++){var b=STORY_BEATS[i];
+      if(!storySeen(b[0])&&ty.earned>=b[2]&&ty.served>=b[3])return b;}
+    return null;
+  }
   function normalizeTy(){
     ty.buildingLv=Math.min(15,Math.max(1,ty.buildingLv||1));
     ty.board=window.AcmeModes.clampBoard(ty.board); ty.flyer=window.AcmeModes.clampFlyer(ty.flyer);
@@ -2153,6 +2194,7 @@ window.acmeBugReportText=function(info){
     ty.pendingStudents=Math.max(0,Math.min(ty.seatsOwned||0,Math.floor(ty.pendingStudents||0)));
     if(typeof STAFF_TYPES!=='undefined'&&STAFF_TYPES)normalizeStaff();
     if(window.AcmeSchool)window.AcmeSchool.normalize(ty);
+    normalizeStorySave();
   }
   normalizeTy();
   /* ---------- v0.14.0 員工系統：逐個老師實例（樓層/心情/人工/等級） ----------
@@ -2784,7 +2826,8 @@ window.acmeBugReportText=function(info){
      retries later instead of covering what's already open. */
   function modalBusy(except){
     return ['dialogue','tyBookTab','tyEvent','actCard','actMark',
-      'studentEvent','streetUnlock'].some(function(id){
+      'studentEvent','streetUnlock','casinoScreen','settings','whatsNewPop',
+      'offlinePop','school','street','boss','loadout'].some(function(id){
       if(id===except)return false;
       var e=document.getElementById(id);
       return !!(e&&e.classList.contains('show'));
@@ -2848,56 +2891,39 @@ window.acmeBugReportText=function(info){
     spawnStudent();
   }
   function checkStory(){
-    /* v0.22.18 (dih retest: new beats never fired on an old save far past
-       every threshold). Three gates stacked against old saves: (1) the
-       $180-this-session gate reset on EVERY classroom re-entry (street /
-       school / boss / dialogue return), (2) checkStory only ran on pay
-       events, so slow/flat-mode income or a modal open at pay time meant
-       no retry, (3) $180 + 4min cooldown per beat made 3 queued beats
-       take 12+ minutes. Now: gate window starts when a beat becomes
-       ready and is NOT reset by re-entering; a ready beat fires after
-       earning $60 OR 50s of classroom play, whichever first; beats stay
-       sequential with a 90s cooldown; a 10s timer retries while the
-       classroom is open so modals/slow income cannot strand a beat. */
+    /* v0.22.18 gate (kept): ready beat fires after $60 earned OR 50s of
+       classroom play, sequential, 90s cooldown, 10s retry timer.
+       v0.22.27 (dih retest): eligibility is storySeen (stamped at dialogue
+       end), so a flagged-but-unseen beat — e.g. 「放榜日」 in v0.22.26 —
+       backfills instead of being lost; beats already ready at classroom
+       entry skip the gate wait (see startTycoon); never fire while the
+       classroom is closed or another screen covers it. */
+    if(!tyEl.classList.contains('show'))return;
     if(modalBusy())return; // story waits until shop/event/question closes
     if(sessionEarnedStart===null){sessionEarnedStart=ty.earned;storyGateSince=Date.now();}
-    var beat=null;
-    if(!ty.goalDone&&ty.earned>=500&&ty.served>=12)beat='goal';
-    else if(!ty.billyVisit&&ty.earned>=1200&&ty.served>=35)beat='billy';
-    else if(!ty.mrsCall&&ty.earned>=2200&&ty.served>=60)beat='mrs';
-    else if(!ty.windsonVisit&&ty.earned>=3600&&ty.served>=90)beat='windson';
-    else if(!ty.zhouVisit&&ty.earned>=5200&&ty.served>=130)beat='zhou';
-    else if(!ty.tangzisenVisit&&ty.earned>=7500&&ty.served>=180)beat='tangzisen';
-    else if(!ty.teachersGatherVisit&&ty.earned>=11000&&ty.served>=260)beat='gather';
-    else if(!ty.examEveVisit&&ty.earned>=16000&&ty.served>=380)beat='exameve';
-    else if(!ty.examDayVisit&&ty.earned>=22000&&ty.served>=520)beat='examday';
-    else if(!ty.resultsDayVisit&&ty.earned>=28000&&ty.served>=680)beat='resultsday';
-    if(!beat){sessionEarnedStart=ty.earned;storyGateSince=Date.now();return;}
+    var row=nextStoryBeat();
+    if(!row){sessionEarnedStart=ty.earned;storyGateSince=Date.now();return;}
     if(Date.now()<storyCooldownUntil)return;
     if(ty.earned-sessionEarnedStart<60&&Date.now()-storyGateSince<50000)return;
     storyCooldownUntil=Date.now()+90000;
     sessionEarnedStart=ty.earned; storyGateSince=Date.now();
+    var beat=row[0];
+    ty[row[1]]=true; saveTy(); /* flag = fired; storySeen = actually seen */
     stopTycoonTimers();
-    if(beat==='goal'){ty.goalDone=true;saveTy();
-      startDialogue(GOAL_SCRIPT,'繼續經營',function(){startTycoon(true);});}
-    else if(beat==='billy'){ty.billyVisit=true;saveTy();
-      startDialogue(BILLY_VISIT,'返去經營',function(){startTycoon(true);});}
-    else if(beat==='mrs'){ty.mrsCall=true;saveTy();
-      startDialogue(MRS_CALL,'返去經營',function(){startTycoon(true);});}
-    else if(beat==='windson'){ty.windsonVisit=true;saveTy();
-      startDialogue(WINDSON_VISIT,'返去經營',function(){startTycoon(true);});}
-    else if(beat==='zhou'){ty.zhouVisit=true;saveTy();
-      startDialogue(ZHOU_VISIT,'返去經營',function(){startTycoon(true);});}
-    else if(beat==='tangzisen'){ty.tangzisenVisit=true;saveTy();
-      startDialogue(TANGZISEN_VISIT,'返去經營',function(){startTycoon(true);});}
-    else if(beat==='gather'){ty.teachersGatherVisit=true;saveTy();
-      startDialogue(TEACHERS_GATHER,'返去經營',function(){startTycoon(true);});}
-    else if(beat==='exameve'){ty.examEveVisit=true;saveTy();
-      startDialogue(EXAM_EVE,'返去經營',function(){startTycoon(true);});}
-    else if(beat==='examday'){ty.examDayVisit=true;saveTy();
-      startDialogue(EXAM_DAY,'返去經營',function(){startTycoon(true);});}
-    else{ty.resultsDayVisit=true;saveTy();
-      startDialogue(RESULTS_DAY,'返去經營',function(){startTycoon(true);});}
+    var scripts={goal:[GOAL_SCRIPT,'繼續經營'],billy:[BILLY_VISIT,'返去經營'],
+      mrs:[MRS_CALL,'返去經營'],windson:[WINDSON_VISIT,'返去經營'],
+      zhou:[ZHOU_VISIT,'返去經營'],tangzisen:[TANGZISEN_VISIT,'返去經營'],
+      gather:[TEACHERS_GATHER,'返去經營'],exameve:[EXAM_EVE,'返去經營'],
+      examday:[EXAM_DAY,'返去經營'],resultsday:[RESULTS_DAY,'返去經營']};
+    var sc=scripts[beat];
+    try{
+      startDialogue(sc[0],sc[1],function(){
+        if(!ty.storySeen||typeof ty.storySeen!=='object')ty.storySeen={};
+        ty.storySeen[beat]=1; saveTy(); startTycoon(true);});
+    }catch(e){
+      /* dialogue failed to open: stay unseen, retry after a short cooldown */
+      storyCooldownUntil=Date.now()+10000; startTycoon(true);
+    }
   }
   var CHAPTER1=[
     {who:'narrator',bg:'assets/bg-starter.webp',bgAnim:'kenburns',fade:true,text:'第一章：自己開課室。冇招牌，冇學生，得一間細房同兩張枱。'},
@@ -3084,8 +3110,14 @@ window.acmeBugReportText=function(info){
     tyEl.classList.add('show'); tyEl.setAttribute('aria-hidden','false');
     var seq=++tyStartSeq;
     if(sessionEarnedStart===null){sessionEarnedStart=ty.earned;storyGateSince=Date.now();}
+    /* v0.22.27 backfill: a beat already ready when entering (old save past
+       threshold, or flagged-but-unseen) must not wait out the $60/50s gate
+       again on every entry — backdate the gate and check shortly after
+       entry; modalBusy/cooldown still space it out, 10s timer retries. */
+    if(nextStoryBeat())storyGateSince=Math.min(storyGateSince||Date.now(),Date.now()-50000);
     clearInterval(storyTimer);
     storyTimer=setInterval(function(){if(tyEl.classList.contains('show'))checkStory();},10000);
+    setTimeout(function(){if(tyEl.classList.contains('show'))checkStory();},2500);
     renderTy(); hideTyFallback(); applyBuildingInterior(); // v0.21.12 flat only after grace-period failure, never on entry
     clearTimeout(streetUnlockTimer); streetUnlockTimer=null; maybeScheduleStreetUnlock(2600);
     /* v0.21.9: spawner/events must not depend on 3D start() resolving —
