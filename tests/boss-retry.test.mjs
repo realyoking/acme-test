@@ -149,6 +149,6 @@ if (won !== 1 || s3.ammo !== 11) { console.log('FAIL win->restart shoot'); fail+
 if (a1 !== 11) { console.log('FAIL fight1 shoot'); fail++; }
 if (lost !== 1) { console.log('FAIL onLose'); fail++; }
 if (s2.ammo !== 11) { console.log('FAIL fight2 shoot dead (ammo ' + s2.ammo + ')'); fail++; }
-if (s2.playerHp !== 100 || s2.ended) { console.log('FAIL fight2 reset'); fail++; }
+if (s2.playerHp !== 150 || s2.ended) // v0.22.12 Billy playerHp { console.log('FAIL fight2 reset'); fail++; }
 console.log(fail ? 'REGRESSION FAIL' : 'REGRESSION PASS');
 process.exit(fail ? 1 : 0);

@@ -60,9 +60,9 @@ assert.strictEqual((html.match(/getElementById\('tyBack'\)/g) || []).length, 1, 
 const bosses = [...html.matchAll(/hp:(\d+),throwDmg:(\d+),rageDmg:(\d+),moveSpeed:([\d.]+),rageSpeed:([\d.]+),throwMs:(\d+),rageThrowMs:(\d+),\s+reward:(\d+),rematchReward:(\d+)/g)]
   .map((m) => m.slice(1).map(Number));
 assert.strictEqual(bosses.length, 4, 'four bosses tuned');
-assert.deepStrictEqual(bosses.map((b) => b[0]), [750, 1350, 1400, 1400], 'HP curve');
-assert.deepStrictEqual(bosses.map((b) => b[1]), [13, 18, 16, 14], 'paper dmg');
-assert.deepStrictEqual(bosses.map((b) => b[2]), [18, 25, 22, 20], 'rage dmg');
+assert.deepStrictEqual(bosses.map((b) => b[0]), [420, 1350, 1400, 1400], 'HP curve');
+assert.deepStrictEqual(bosses.map((b) => b[1]), [8, 18, 16, 14], 'paper dmg (v0.22.12 Billy 8)');
+assert.deepStrictEqual(bosses.map((b) => b[2]), [12, 25, 22, 20], 'rage dmg (v0.22.12 Billy 12)');
 assert.deepStrictEqual(bosses.map((b) => b[7]), [2400, 4500, 7500, 12000], 'rewards ~3x');
 function ttk(hp, hitRate) {
   const avgDmg = 0.75 * 14 + 0.25 * 26; // per hit

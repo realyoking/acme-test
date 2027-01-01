@@ -8,9 +8,9 @@ import fs from 'node:fs';
 import assert from 'node:assert';
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const tycoon = fs.readFileSync(new URL('../tycoon3d.js', import.meta.url), 'utf8');
-assert.ok(html.includes('v0.22.11'), 'version bumped');
+assert.ok(html.includes('v0.22.12'), 'version bumped');
 for (const f of ['school.js','tycoon3d.js','auth.js'])
-  assert.ok(html.includes(f + '?v=0.22.11'), f + ' cache-busted');
+  assert.ok(html.includes(f + '?v=0.22.12'), f + ' cache-busted');
 // impossible threshold gone; aspect-correct, diversity-based proof
 assert.ok(!/paintedOk = opaque > 1000/.test(tycoon), 'old 77% opaque threshold removed');
 assert.ok(tycoon.includes('64 * src.height / src.width'), 'sample keeps real aspect (portrait-safe)');

@@ -5,14 +5,14 @@ import assert from 'node:assert';
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const boss = fs.readFileSync(new URL('../boss3d.js', import.meta.url), 'utf8');
 
-assert.ok(html.includes("window.ACME_VERSION='0.22.11'"), 'version bumped');
+assert.ok(html.includes("window.ACME_VERSION='0.22.12'"), 'version bumped');
 // 周老師 1875/21/29 -> 1400/16/22 ; Mrs Lee 2550/24/34 -> 1900/18/25
 assert.ok(html.includes('hp:1400,throwDmg:16,rageDmg:22'), 'zhou nerfed');
-assert.ok(html.includes('hp:1400,throwDmg:14,rageDmg:20'), 'mrslee nerfed (v0.22.11 further)');
+assert.ok(html.includes('hp:1400,throwDmg:14,rageDmg:20'), 'mrslee nerfed (v0.22.12 further)');
 assert.ok(!html.includes('hp:1875'), 'old zhou HP gone');
 assert.ok(!html.includes('hp:2550'), 'old mrslee HP gone');
 // Billy / WindSon untouched
-assert.ok(html.includes('hp:750,throwDmg:13,rageDmg:18'), 'billy softened v0.22.11');
+assert.ok(html.includes('hp:420,throwDmg:8,rageDmg:12'), 'billy softened v0.22.12');
 assert.ok(html.includes('hp:1350,throwDmg:18,rageDmg:25'), 'windson unchanged');
 // signature 大招 kept
 assert.ok(html.includes("ultKind:'top'") && html.includes('去馬鞍山轉爆旋陀螺'), 'zhou ult kept');
