@@ -525,7 +525,7 @@
       '<div class="sc-hud">' +
       '<span class="sc-title"><img src="assets/school-logo-shield.webp?v=0.22.12" alt="" data-fb="🏫">' + SCHOOL_NAME + '</span>' +
       '<span class="sc-pill" id="scCoinsPill"><img src="assets/coins.webp?v=0.22.12" alt="" data-fb="🪙">$<span id="scCoins">0</span></span>' +
-      '<button class="sc-back" id="scBack">返補習社 ⌂</button>' +
+      '<button class="sc-back" id="scBack">返補習社</button>' +
       '</div>' +
       '<div class="sc-bonus" id="scBonus"></div>' +
       '<div class="sc-viewtabs"><button class="sc-tab" id="scTabBuilding">🏫 七層大樓</button>' +
