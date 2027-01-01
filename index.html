@@ -11,7 +11,7 @@
    (Cache-Control: max-age=600) and in-app browsers may ignore hard refresh,
    so dih still saw v0.21.12 after v0.22.0 shipped. Check version.json
    no-store on load; if it differs, reload once with a cache-busting ?v=. */
-window.ACME_VERSION='0.22.23';
+window.ACME_VERSION='0.22.24';
 (function(){try{
   if(sessionStorage.getItem('acmeVerTried')===window.ACME_VERSION)return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'})
@@ -1253,7 +1253,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="settings-row" id="accountRow" style="display:none"><span class="k">校長帳號</span><span class="v" id="accountName"></span></div>
     <button class="settings-row" id="versionSwitchBtn" type="button">
       <span class="k">版本<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">撳一下切換版本（測試版專用）</small></span>
-      <span class="gfx-pill">v0.22.23 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="gfx-pill">v0.22.24 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
     <div id="versionList" style="display:none;flex-direction:column;gap:8px;margin:2px 0 10px"></div>
     <script>
@@ -1267,7 +1267,8 @@ document.addEventListener('DOMContentLoaded',function(){
       if(!btn||!list)return;
       var root=location.pathname.replace(/versions\/v[^/]+\/(index\.html)?$/,'').replace(/index\.html$/,'');
       if(root.slice(-1)!=='/')root+='/';
-      var fallback=[{version:'0.22.23',label:'v0.22.23（最新測試版）',path:'./'},
+      var fallback=[{version:'0.22.24',label:'v0.22.24（最新測試版）',path:'./'},
+        {version:'0.22.23',label:'v0.22.23（測試版）',path:'versions/v0.22.23/'},
         {version:'0.22.22',label:'v0.22.22（測試版）',path:'versions/v0.22.22/'},
         {version:'0.22.21',label:'v0.22.21（測試版）',path:'versions/v0.22.21/'},
         {version:'0.22.20',label:'v0.22.20（測試版）',path:'versions/v0.22.20/'},
@@ -1341,7 +1342,7 @@ document.addEventListener('DOMContentLoaded',function(){
   </div>
 </div>
 <script>
-/* v0.22.23 Billy fair-first-boss re-tune (dih lost twice); v0.22.22 pacing; v0.22.21 multi-teacher Boss mode; v0.22.19: first-open 「今次改咗咩」 popup + one-tap bug report.
+/* v0.22.24 new story beats (handteacher6: where update) + v0.22.23 Billy fair-first-boss re-tune kept.
    Popup shows once per build version (localStorage key per version, so the
    next build pops again); dismissible via button or backdrop. Bug report
    copies a ready-to-paste text with build version + device info — no
@@ -1349,17 +1350,16 @@ document.addEventListener('DOMContentLoaded',function(){
 window.ACME_WHATS_NEW={
   version:window.ACME_VERSION,
   changes:[
-    '🎓 Billy 再大調（dih v0.22.22 用🎨彩色筆散射打兩次都輸，Billy 只跌 6–8% 血，卷太密避唔開）：Billy 血量 420→180、移動慢咗（3.2→2.6，掙扎 4.4→3.4）易瞄啲',
-    '🎨 彩色筆散射加強：每粒傷害 5→9、爆頭 8→14、散射收窄（0.045→0.032），中距離三粒齊中一輪 27 傷，唔再係刮痧',
-    '📄 Billy 啲卷疏咗又慢咗：掟卷 2.7 秒→3.4 秒（掙扎 2.1→2.6 秒），卷速 11→8.5（掙扎 13.5→10.5），每張傷 6→5（掙扎 9→7）；預判同命中判定放寬，走位真係避得到',
-    '🌪️ 密度大減：三張卷齊掟改做每 6 次先出、只出 2 張分開兩邊（中間有空位）；唔再偷偷補第二張；大招「罰抄三次」由 3 波 9 張減到 2 波 6 張，角度拉闊',
-    '⚔️ 其他老師（WindSon／周老師／Mrs Lee）同多人模式縮放冇改；企定唔走位照樣會輸，要邊走邊打'
+    '📖 新劇情兩段（接唐子森學校線之後）：「四位老師齊到訪」——Mrs Lee／Billy／WindSon／周老師一齊上門，唔係踢館，係嚟睇你教成點，仲叫你返去考試',
+    '🌙 新劇情「考試前夕」：唐子森陪你喺唐子深紀念書院門口傾聽日場考試，Mrs Lee 最後講咗句「加油」',
+    '⏰ 觸發方式跟返之前劇情：累積賺 $11,000／教 260 個學生出第一段，$16,000／380 出第二段；舊存檔已過門檻會喺課室經營時逐段補返（每段隔約 90 秒，唔會一次過彈晒）',
+    '⚔️ 其他嘢冇改：Billy v0.22.23 公平首 Boss 數值、其他老師、多人模式照舊'
   ],
   checklist:[
-    '1v1 Billy 用🎨彩色筆散射：今次贏唔贏到？打完你剩幾多血、要打幾耐？',
-    '卷係咪真係疏咗、慢咗？橫移／二段跳避唔避得開？仲有冇邊下覺得避唔開？',
-    '彩色筆傷害夠唔夠？Billy 血條跌得明唔明顯？',
-    '會唔會變到太易（企定都贏）？定係啱啱好要走位先贏？其他老師／多人模式有冇唔正常？'
+    '舊存檔入課室經營一陣：新劇情有冇逐段彈出？對話／綠色選項／人物圖正唔正常？',
+    '四位老師嗰段：Mrs Lee／Billy／WindSon／周老師係咪個個都有講嘢、冇遮住對話框？',
+    '考試前夕嗰段：唐子森同 Mrs Lee 出場正唔正常？睇完撳「返去經營」返唔返到課室？',
+    '劇情會唔會同商店／事件／舉手問題撞埋一齊彈？'
   ]
 };
 window.acmeWhatsNewKey=function(v){return 'acmeWhatsNewSeen:'+v;};
@@ -2053,7 +2053,7 @@ window.acmeBugReportText=function(info){
   /* ---------- tycoon v2: 2.5D 經營課室 ---------- */
   function defaultTy(){return {coins:30,earned:0,desks:2,board:1,flyer:0,served:0,items:{},buildingLv:1,
           chapter1:false,billyVisit:false,mrsCall:false,windsonVisit:false,zhouVisit:false,
-          tangzisenVisit:false,goalDone:false,streetUnlocked:false,
+          tangzisenVisit:false,teachersGatherVisit:false,examEveVisit:false,goalDone:false,streetUnlocked:false,
           studentsCollected:[],repBonus:0};}
   var ty=defaultTy();
   var hadSave=false;
@@ -2868,6 +2868,8 @@ window.acmeBugReportText=function(info){
     else if(!ty.windsonVisit&&ty.earned>=3600&&ty.served>=90)beat='windson';
     else if(!ty.zhouVisit&&ty.earned>=5200&&ty.served>=130)beat='zhou';
     else if(!ty.tangzisenVisit&&ty.earned>=7500&&ty.served>=180)beat='tangzisen';
+    else if(!ty.teachersGatherVisit&&ty.earned>=11000&&ty.served>=260)beat='gather';
+    else if(!ty.examEveVisit&&ty.earned>=16000&&ty.served>=380)beat='exameve';
     if(!beat){sessionEarnedStart=ty.earned;storyGateSince=Date.now();return;}
     if(Date.now()<storyCooldownUntil)return;
     if(ty.earned-sessionEarnedStart<60&&Date.now()-storyGateSince<50000)return;
@@ -2884,8 +2886,12 @@ window.acmeBugReportText=function(info){
       startDialogue(WINDSON_VISIT,'返去經營',function(){startTycoon(true);});}
     else if(beat==='zhou'){ty.zhouVisit=true;saveTy();
       startDialogue(ZHOU_VISIT,'返去經營',function(){startTycoon(true);});}
-    else{ty.tangzisenVisit=true;saveTy();
+    else if(beat==='tangzisen'){ty.tangzisenVisit=true;saveTy();
       startDialogue(TANGZISEN_VISIT,'返去經營',function(){startTycoon(true);});}
+    else if(beat==='gather'){ty.teachersGatherVisit=true;saveTy();
+      startDialogue(TEACHERS_GATHER,'返去經營',function(){startTycoon(true);});}
+    else{ty.examEveVisit=true;saveTy();
+      startDialogue(EXAM_EVE,'返去經營',function(){startTycoon(true);});}
   }
   var CHAPTER1=[
     {who:'narrator',bg:'assets/bg-starter.webp',bgAnim:'kenburns',fade:true,text:'第一章：自己開課室。冇招牌，冇學生，得一間細房同兩張枱。'},
@@ -2949,6 +2955,31 @@ window.acmeBugReportText=function(info){
     ]},
     {who:'tangzisen',text:'記住呀，帝國做到幾大都好，考試嗰日先係真章。到時全校都望住你。'},
     {who:'student',text:'放心。由 0 分到今日，我冇諗過停。唐子深紀念書院，等我返嚟！',end:true}
+  ];
+  /* v0.22.24 new story beats (handteacher6 asked where update) — teachers
+     gather + exam eve, after 唐子森's school line. */
+  var TEACHERS_GATHER=[
+    {who:'narrator',bg:'assets/bg-starter.webp',bgAnim:'kenburns',fade:true,text:'星期五放學後，課室門口忽然企滿人。Mrs Lee、Billy、WindSon、周老師——四位老師，一齊嚟到。'},
+    {who:'student',img:'assets/char-student-shocked.webp',text:'你哋……係約埋一齊嚟踢館㗎？',choices:[
+      {label:'一齊上啦，我唔怕！',reply:[{who:'billy',img:'assets/char-billy-glasses.webp?v=0.16.1',text:'如是者，幾有膽。唔好掙扎住，今日唔係嚟打交。'}]},
+      {label:'入嚟坐，斟杯茶先',reply:[{who:'windson',text:'Chill 喎，咁識做人。好，坐陣先。'}]}
+    ]},
+    {who:'zhou',enter:'left',text:'我嚟睇下你教成點。唔好俾我見到有人打機，唔係嘅話，成班去馬鞍山轉爆旋陀螺。'},
+    {who:'windson',enter:'left',text:'我啲學生話，你教科學都幾有一手。Bio、Phy、Chem 俾你教到唔悶，勁喎。'},
+    {who:'mrslee',enter:'left',img:'assets/char-mrslee-paper.webp',text:'由 0 分，到今日成間課室坐滿學生。你證明咗，分數唔係一切——但考試，始終要考。'},
+    {who:'billy',img:'assets/char-billy-write.webp?v=0.16.1',text:'如是者，下一步好簡單：返嚟考試。先除後乘，一步一步嚟，唔使掙扎。'},
+    {who:'student',img:'assets/char-student-idea.webp',text:'好！帝國我會繼續經營，考試我都會返去考。今次，我要攞返屬於我嘅分數！',end:true}
+  ];
+  var EXAM_EVE=[
+    {who:'narrator',bg:'assets/bg-street.webp',bgAnim:'pan',fade:true,text:'考試前一晚。唐子深紀念書院嘅燈，仲有一盞未熄。'},
+    {who:'tangzisen',enter:'left',text:'喂，聽日就考試喇。全校都知你返嚟考，個個等住睇你由 0 分變幾多分。'},
+    {who:'student',text:'唐子森，你驚唔驚我又 0 分？',choices:[
+      {label:'我今次有備而嚟',reply:[{who:'tangzisen',text:'咁就好。聽日我坐你隔籬，一齊搏盡佢。'}]},
+      {label:'講真，有少少驚',reply:[{who:'tangzisen',text:'驚就啱喇，證明你今次真係在乎。放心，你唔係一個人。'}]}
+    ]},
+    {who:'narrator',text:'走廊盡頭，有人企咗好耐。'},
+    {who:'mrslee',enter:'left',text:'早啲瞓。聽日份卷，唔會自己做自己。……加油。'},
+    {who:'student',img:'assets/char-student-idea.webp',text:'Mrs Lee……多謝。聽日見。由 0 分開始嘅故事，係時候寫個新結局！',end:true}
   ];
   var GOAL_SCRIPT=[
     {who:'narrator',bg:'assets/bg-starter.webp',bgAnim:'kenburns',fade:true,text:'目標達成：累積賺夠 $500！'},

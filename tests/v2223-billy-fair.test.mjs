@@ -5,14 +5,14 @@ import fs from 'node:fs'; import assert from 'node:assert';
 const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
 const boss = fs.readFileSync(new URL('../boss3d.js', import.meta.url), 'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.23');
-assert.ok(html.includes("window.ACME_VERSION='0.22.23'"));
-assert.ok(html.includes('v0.22.23 切換'), 'settings version pill');
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.24');
+assert.ok(html.includes("window.ACME_VERSION='0.22.24'"));
+assert.ok(html.includes('v0.22.24 切換'), 'settings version pill');
 const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
-assert.equal(versions[0].version, '0.22.23'); assert.equal(versions[0].path, './');
-assert.ok(versions.some(v => v.version === '0.22.22' && v.path === 'versions/v0.22.22/'),
-  'v0.22.22 snapshot listed');
-assert.ok(html.includes("{version:'0.22.22',label:'v0.22.22（測試版）',path:'versions/v0.22.22/'}"),
+assert.equal(versions[0].version, '0.22.24'); assert.equal(versions[0].path, './');
+assert.ok(versions.some(v => v.version === '0.22.23' && v.path === 'versions/v0.22.23/'),
+  'v0.22.23 snapshot listed');
+assert.ok(html.includes("{version:'0.22.23',label:'v0.22.23（測試版）',path:'versions/v0.22.23/'}"),
   'fallback lists snapshot');
 assert.ok(html.includes('boss3d.js?v=0.22.23'), 'boss engine cache-busted');
 
@@ -86,7 +86,7 @@ assert.deepEqual(eval('(' + sm[1] + ')'), {
   4: { hp: 0.48, dmg: 0.56, throwMs: 1.85, speed: 0.88, playerHp: 55, bonus: 1.45 }});
 // whats-new explains + retest checklist
 const wn = html.slice(html.indexOf('window.ACME_WHATS_NEW='), html.indexOf('window.acmeWhatsNewKey'));
-for (const needle of ['420→180', '每粒傷害 5→9', '3.4 秒', '彩色筆散射', '1v1 Billy', '中間有空位'])
+for (const needle of ['四位老師齊到訪', '考試前夕', 'v0.22.23 公平首 Boss'])
   assert.ok(wn.includes(needle), 'whats-new: ' + needle);
 console.log('v2223 billy fair ok: hp', hp, 'throw', throwMs + '/' + rageThrowMs,
   'dmg', dmg + '/' + rageDmg, 'speed', paperSpeed + '/' + ragePaperSpeed,
