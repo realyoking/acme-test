@@ -11,7 +11,7 @@
    (Cache-Control: max-age=600) and in-app browsers may ignore hard refresh,
    so dih still saw v0.21.12 after v0.22.0 shipped. Check version.json
    no-store on load; if it differs, reload once with a cache-busting ?v=. */
-window.ACME_VERSION='0.22.43';
+window.ACME_VERSION='0.22.44';
 (function(){try{
   if(sessionStorage.getItem('acmeVerTried')===window.ACME_VERSION)return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'})
@@ -1260,7 +1260,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="settings-row" id="accountRow" style="display:none"><span class="k">校長帳號</span><span class="v" id="accountName"></span></div>
     <button class="settings-row" id="versionSwitchBtn" type="button">
       <span class="k">版本<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">撳一下切換版本（測試版專用）</small></span>
-      <span class="gfx-pill">v0.22.43 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="gfx-pill">v0.22.44 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
     <div id="versionList" style="display:none;flex-direction:column;gap:8px;margin:2px 0 10px"></div>
     <script>
@@ -1274,7 +1274,8 @@ document.addEventListener('DOMContentLoaded',function(){
       if(!btn||!list)return;
       var root=location.pathname.replace(/versions\/v[^/]+\/(index\.html)?$/,'').replace(/index\.html$/,'');
       if(root.slice(-1)!=='/')root+='/';
-      var fallback=[{version:'0.22.43',label:'v0.22.43（最新測試版）',path:'./'},
+      var fallback=[{version:'0.22.44',label:'v0.22.44（最新測試版）',path:'./'},
+        {version:'0.22.43',label:'v0.22.43（測試版）',path:'versions/v0.22.43/'},
         {version:'0.22.42',label:'v0.22.42（測試版）',path:'versions/v0.22.42/'},
         {version:'0.22.41',label:'v0.22.41（測試版）',path:'versions/v0.22.41/'},
         {version:'0.22.40',label:'v0.22.40（測試版）',path:'versions/v0.22.40/'},
@@ -1384,14 +1385,14 @@ document.addEventListener('DOMContentLoaded',function(){
 window.ACME_WHATS_NEW={
   version:window.ACME_VERSION,
   changes:[
-    '📋 新劇情「衝刺溫習週」：模擬試放榜之後，0 分新生逐科檢討錯題衝刺，唐子森、Billy、Mrs Lee 一齊登場（累積收入 $500,000／8,600 學生解鎖）',
-    '🔬 劇情順序照舊：歌唱比賽→科學展覽（累積 $160,000／2,950 學生）→校慶日→暑假特訓營→開學典禮→模擬試週→模擬試放榜→衝刺溫習週，設定「劇情進度」會顯示下一段同差幾多，累積收入唔等於現金',
+    '📋 新劇情「正式考試週」：衝刺溫習週之後，0 分新生正式入考場，唐子森、周老師、WindSon 一齊登場（累積收入 $600,000／10,000 學生解鎖）',
+    '🔬 劇情順序照舊：歌唱比賽→科學展覽（累積 $160,000／2,950 學生）→校慶日→暑假特訓營→開學典禮→模擬試週→模擬試放榜→衝刺溫習週→正式考試週，設定「劇情進度」會顯示下一段同差幾多，累積收入唔等於現金',
     '🛠️ 設定「劇情進度」版面照舊唔再逐隻字直排，舊劇情唔會重播'
   ],
   checklist:[
     '開設定睇「劇情進度」：下一段係咪順序顯示（未夠 $160,000 累積收入就係科學展覽）？截圖貼返嚟 🙏',
     '如果已達標：入課室等幾秒，嗰段有冇彈出？舊段唔應該重播',
-    '版本切換清單有冇 v0.22.43（最新測試版）同 v0.22.42 快照？'
+    '版本切換清單有冇 v0.22.44（最新測試版）同 v0.22.43 快照？'
   ]
 };
 window.acmeWhatsNewKey=function(v){return 'acmeWhatsNewSeen:'+v;};
@@ -2087,7 +2088,7 @@ window.acmeBugReportText=function(info){
   /* ---------- tycoon v2: 2.5D 經營課室 ---------- */
   function defaultTy(){return {coins:30,earned:0,desks:2,board:1,flyer:0,served:0,items:{},buildingLv:1,
           chapter1:false,billyVisit:false,mrsCall:false,windsonVisit:false,zhouVisit:false,
-          tangzisenVisit:false,teachersGatherVisit:false,examEveVisit:false,examDayVisit:false,resultsDayVisit:false,graduationVisit:false,newYearVisit:false,firstQuizVisit:false,parentsDayVisit:false,sportsDayVisit:false,schoolTripVisit:false,singingContestVisit:false,scienceFairVisit:false,schoolAnniversaryVisit:false,summerCampVisit:false,openingCeremonyVisit:false,mockExamWeekVisit:false,mockExamResultsVisit:false,finalSprintVisit:false,goalDone:false,streetUnlocked:false,storySeen:{},storySeenMigrated:0,
+          tangzisenVisit:false,teachersGatherVisit:false,examEveVisit:false,examDayVisit:false,resultsDayVisit:false,graduationVisit:false,newYearVisit:false,firstQuizVisit:false,parentsDayVisit:false,sportsDayVisit:false,schoolTripVisit:false,singingContestVisit:false,scienceFairVisit:false,schoolAnniversaryVisit:false,summerCampVisit:false,openingCeremonyVisit:false,mockExamWeekVisit:false,mockExamResultsVisit:false,finalSprintVisit:false,formalExamWeekVisit:false,goalDone:false,streetUnlocked:false,storySeen:{},storySeenMigrated:0,
           studentsCollected:[],repBonus:0};}
   var ty=defaultTy();
   var hadSave=false;
@@ -2185,7 +2186,8 @@ window.acmeBugReportText=function(info){
     ['openingceremony','openingCeremonyVisit',300000,5000],
     ['mockexamweek','mockExamWeekVisit',350000,6000],
     ['mockexamresults','mockExamResultsVisit',420000,7200],
-    ['finalsprint','finalSprintVisit',500000,8600]];
+    ['finalsprint','finalSprintVisit',500000,8600],
+    ['formalexamweek','formalExamWeekVisit',600000,10000]];
   function normalizeStorySave(){
     /* numeric self-heal: a NaN/missing earned (bad cloud merge) made every
        threshold comparison false forever while coins/served looked fine */
@@ -2216,7 +2218,8 @@ window.acmeBugReportText=function(info){
     schooltrip:'學校旅行',singingcontest:'歌唱比賽',sciencefair:'科學展覽',
     schoolanniversary:'校慶日',summercamp:'暑假特訓營',
     openingceremony:'開學典禮',mockexamweek:'模擬試週',
-    mockexamresults:'模擬試放榜',finalsprint:'衝刺溫習週'};
+    mockexamresults:'模擬試放榜',finalsprint:'衝刺溫習週',
+    formalexamweek:'正式考試週'};
   function fmtNum(n){return Number(n||0).toLocaleString('en-US');}
   function storyDebugInfo(){
     normalizeStorySave();
@@ -3023,7 +3026,8 @@ window.acmeBugReportText=function(info){
       openingceremony:[OPENING_CEREMONY,'返去經營'],
       mockexamweek:[MOCK_EXAM_WEEK,'返去經營'],
       mockexamresults:[MOCK_EXAM_RESULTS,'返去經營'],
-      finalsprint:[FINAL_SPRINT,'返去經營']};
+      finalsprint:[FINAL_SPRINT,'返去經營'],
+      formalexamweek:[FORMAL_EXAM_WEEK,'返去經營']};
     var sc=scripts[beat];
     try{
       startDialogue(sc[0],sc[1],function(){
@@ -3369,6 +3373,22 @@ window.acmeBugReportText=function(info){
     {who:'tangzisen',text:'改完喇！佢話最難嗰題原來係睇漏咗個單位，改返就明晒……喂，呢個已經唔係當年嗰個 0 分新生喇！'},
     {who:'mrslee',img:'assets/char-mrslee-paper.webp',text:'哼，仲有進步空間。不過肯坐定定改完整本錯題簿，算係有膽色——衝刺溫習週，唔使留堂，返去照計劃溫。'},
     {who:'student',img:'assets/char-student-idea.webp',text:'唐子森、Billy、Mrs Lee，多謝你哋。細路，衝刺溫習週開始啦——由 0 分到 100 分，今日你攤開錯題簿逐題改，呢一步，又邊個估到？',end:true}
+  ];
+  /* v0.22.44 new story beat (handteacher6: more 劇情) — formal exam
+     week after 「衝刺溫習週」: the 0-mark new student sits the real exam,
+     Tangzisen cheers, Zhou stays strict, WindSon keeps it chill. */
+  var FORMAL_EXAM_WEEK=[
+    {who:'narrator',bg:'assets/bg-classroom.webp',bgAnim:'kenburns',fade:true,text:'正式考試週。衝刺溫習週嘅錯題簿收好晒，課室門口貼上正式考試時間表——第一行中文，考生名單上面有嗰個 0 分新生。佢攞住准考證，緊張到好似衝刺溫習週攞住錯題簿咁。'},
+    {who:'tangzisen',enter:'left',text:'喂，衝刺溫習週先啱啱改完錯題，今日就正式考試週喇！佢企喺考場門口，深呼吸咗三次都未敢入……你估佢今次會唔會又係 0 分？'},
+    {who:'student',text:'係 0 分都唔怕。正式考試唔係審判，係俾你知溫習嘅嘢記唔記得。當年我連考場門口都唔敢企，今日佢肯攞住准考證入去，已經係最好嘅答案。',choices:[
+      {label:'陪佢入場前定一定神',reply:[{who:'tangzisen',text:'好，我陪佢企門口深呼吸三次——入到去，逐題嚟，唔使急！'}]},
+      {label:'俾佢自己入場，唔使扶',reply:[{who:'tangzisen',text:'啱，佢自己嘅卷要自己寫。我喺走廊等佢，寫唔晒都係佢嘅經驗嚟㗎。'}]}
+    ]},
+    {who:'zhou',enter:'left',img:'assets/char-chow.webp',text:'聽住，正式考試週全部人俾我醒醒定定，唔准遲到、唔准偷睇！你唔在乎你嘅成績，我都在乎我嘅聲譽——邊個寫唔晒就亂交卷，邊個留堂，逐題同我檢討，冇情講！去馬鞍山轉爆旋陀螺都唔好喺考場轉！'},
+    {who:'windson',enter:'left',img:'assets/char-windson.webp?v=0.16.1',text:'Yo，chill 啲啦～正式考試啫，Bio、Phy、Chem 我都教晒㗎喇。入到去先睇晒全卷，識嘅做先，唔識嘅圈起佢，唔好驚～分數只係數字，肯寫步驟先係真本事。'},
+    {who:'tangzisen',text:'交卷喇！佢話中文作文寫晒，科學仲有時間檢查單位……喂，呢個已經唔係當年嗰個 0 分新生喇！'},
+    {who:'zhou',img:'assets/char-chow.webp',text:'哼，仲有進步空間。不過肯坐定定寫完成份正式考試卷，算係有膽色——正式考試週，唔使留人堂，返去等放榜。'},
+    {who:'student',img:'assets/char-student-idea.webp',text:'唐子森、周老師、WindSon，多謝你哋。細路，正式考試週完啦——由 0 分到 100 分，今日你企喺考場門口笑住交卷，呢一步，又邊個估到？',end:true}
   ];
   var GOAL_SCRIPT=[
     {who:'narrator',bg:'assets/bg-starter.webp',bgAnim:'kenburns',fade:true,text:'目標達成：累積賺夠 $500！'},

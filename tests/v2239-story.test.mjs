@@ -4,11 +4,11 @@
 import fs from 'node:fs'; import assert from 'node:assert'; import vm from 'node:vm';
 const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.42');
-assert.ok(html.includes("window.ACME_VERSION='0.22.42'"));
-assert.ok(html.includes('v0.22.42 切換'), 'settings version pill');
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.44');
+assert.ok(html.includes("window.ACME_VERSION='0.22.44'"));
+assert.ok(html.includes('v0.22.44 切換'), 'settings version pill');
 const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
-assert.equal(versions[0].version, '0.22.42'); assert.equal(versions[0].path, './');
+assert.equal(versions[0].version, '0.22.44'); assert.equal(versions[0].path, './');
 assert.ok(versions.some(v => v.version === '0.22.38' && v.path === 'versions/v0.22.38/'), 'v0.22.38 snapshot listed');
 assert.ok(html.includes("{version:'0.22.38',label:'v0.22.38（測試版）',path:'versions/v0.22.38/'}"), 'fallback lists snapshot');
 // wiring: flag, threshold above school anniversary, dispatch, order
@@ -27,7 +27,7 @@ for (const who of ["who:'tangzisen'","who:'windson'","who:'mrslee'"])
 for (const t of ['暑假特訓營','0 分新生','校慶日','chill','先除後乘','由 0 分到 100 分'])
   assert.ok(block.includes(t), 'story content: ' + t);
 const wn = html.slice(html.indexOf('window.ACME_WHATS_NEW='), html.indexOf('window.acmeWhatsNewKey'));
-for (const needle of ['模擬試放榜','$420,000','劇情進度','科學展覽','$160,000','累積收入'])
+for (const needle of ['正式考試週','$600,000','劇情進度','科學展覽','$160,000','累積收入'])
   assert.ok(wn.includes(needle), 'whats-new: ' + needle);
 
 // --- run the REAL story code: old save past threshold backfills ---
@@ -46,7 +46,7 @@ function harness(ty) {
     WINDSON_VISIT: 'windson', ZHOU_VISIT: 'zhou', TANGZISEN_VISIT: 'tangzisen',
     TEACHERS_GATHER: 'gather', EXAM_EVE: 'exameve', EXAM_DAY: 'examday',
     RESULTS_DAY: 'resultsday', GRADUATION: 'graduation', NEW_YEAR: 'newyear',
-    FIRST_QUIZ: 'firstquiz', PARENTS_DAY: 'parentsday', SPORTS_DAY: 'sportsday', SCHOOL_TRIP: 'schooltrip', SINGING_CONTEST: 'singingcontest', SCIENCE_FAIR: 'sciencefair', SCHOOL_ANNIVERSARY: 'schoolanniversary', SUMMER_CAMP: 'summercamp', OPENING_CEREMONY: 'openingceremony', MOCK_EXAM_WEEK: 'mockexamweek', MOCK_EXAM_RESULTS: 'mockexamresults',
+    FIRST_QUIZ: 'firstquiz', PARENTS_DAY: 'parentsday', SPORTS_DAY: 'sportsday', SCHOOL_TRIP: 'schooltrip', SINGING_CONTEST: 'singingcontest', SCIENCE_FAIR: 'sciencefair', SCHOOL_ANNIVERSARY: 'schoolanniversary', SUMMER_CAMP: 'summercamp', OPENING_CEREMONY: 'openingceremony', MOCK_EXAM_WEEK: 'mockexamweek', MOCK_EXAM_RESULTS: 'mockexamresults', FINAL_SPRINT: 'finalsprint', FORMAL_EXAM_WEEK: 'formalexamweek',
     Date: { now: () => now },
   };
   vm.createContext(sb); vm.runInContext(segA + segB, sb);
