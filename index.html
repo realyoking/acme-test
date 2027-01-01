@@ -11,7 +11,7 @@
    (Cache-Control: max-age=600) and in-app browsers may ignore hard refresh,
    so dih still saw v0.21.12 after v0.22.0 shipped. Check version.json
    no-store on load; if it differs, reload once with a cache-busting ?v=. */
-window.ACME_VERSION='0.22.25';
+window.ACME_VERSION='0.22.26';
 (function(){try{
   if(sessionStorage.getItem('acmeVerTried')===window.ACME_VERSION)return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'})
@@ -1253,7 +1253,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="settings-row" id="accountRow" style="display:none"><span class="k">校長帳號</span><span class="v" id="accountName"></span></div>
     <button class="settings-row" id="versionSwitchBtn" type="button">
       <span class="k">版本<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">撳一下切換版本（測試版專用）</small></span>
-      <span class="gfx-pill">v0.22.25 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="gfx-pill">v0.22.26 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
     <div id="versionList" style="display:none;flex-direction:column;gap:8px;margin:2px 0 10px"></div>
     <script>
@@ -1267,7 +1267,8 @@ document.addEventListener('DOMContentLoaded',function(){
       if(!btn||!list)return;
       var root=location.pathname.replace(/versions\/v[^/]+\/(index\.html)?$/,'').replace(/index\.html$/,'');
       if(root.slice(-1)!=='/')root+='/';
-      var fallback=[{version:'0.22.25',label:'v0.22.25（最新測試版）',path:'./'},
+      var fallback=[{version:'0.22.26',label:'v0.22.26（最新測試版）',path:'./'},
+        {version:'0.22.25',label:'v0.22.25（測試版）',path:'versions/v0.22.25/'},
         {version:'0.22.24',label:'v0.22.24（測試版）',path:'versions/v0.22.24/'},
         {version:'0.22.23',label:'v0.22.23（測試版）',path:'versions/v0.22.23/'},
         {version:'0.22.22',label:'v0.22.22（測試版）',path:'versions/v0.22.22/'},
@@ -1343,20 +1344,20 @@ document.addEventListener('DOMContentLoaded',function(){
   </div>
 </div>
 <script>
-/* v0.22.25 new story beat (handteacher6: more 劇情) — exam day, after
-   「考試前夕」. Popup shows once per build version (localStorage key per
+/* v0.22.26 new story beat (handteacher6: more 劇情) — results day, after
+   「考試當日」. Popup shows once per build version (localStorage key per
    version, so the next build pops again); dismissible via button or
    backdrop. Bug report copies a ready-to-paste text with build version +
    device info — no backend, tester pastes it into Discord. */
 window.ACME_WHATS_NEW={
   version:window.ACME_VERSION,
   changes:[
-    '📖 新劇情一段（接「考試前夕」之後）：「考試當日」——返唐子深紀念書院應考，唐子森坐隔籬，Billy 監考，Mrs Lee 收卷嗰陣講咗句說話',
-    '⏰ 觸發方式跟返之前劇情：累積賺 $22,000／教 520 個學生就會出；舊存檔已過門檻會喺課室經營時逐段補返（每段隔約 90 秒，唔會一次過彈晒）',
+    '📖 新劇情一段（接「考試當日」之後）：「放榜日」——返唐子深紀念書院睇成績，唐子森第一個衝去睇，Billy 同 Mrs Lee 都有說話講，今次唔再係 0 分',
+    '⏰ 觸發方式跟返之前劇情：累積賺 $28,000／教 680 個學生就會出；舊存檔已過門檻會喺課室經營時逐段補返（每段隔約 90 秒，唔會一次過彈晒）',
     '⚔️ 其他嘢冇改：數值、老師 Boss、多人模式照舊'
   ],
   checklist:[
-    '舊存檔入課室經營一陣：「考試當日」有冇喺「考試前夕」之後逐段彈出？對話／綠色選項／人物圖正唔正常？',
+    '舊存檔入課室經營一陣：「放榜日」有冇喺「考試當日」之後逐段彈出？對話／綠色選項／人物圖正唔正常？',
     '唐子森／Billy／Mrs Lee 出場正唔正常？有冇遮住對話框？',
     '睇完撳「返去經營」返唔返到課室？劇情會唔會同商店／事件／舉手問題撞埋一齊彈？'
   ]
@@ -2052,7 +2053,7 @@ window.acmeBugReportText=function(info){
   /* ---------- tycoon v2: 2.5D 經營課室 ---------- */
   function defaultTy(){return {coins:30,earned:0,desks:2,board:1,flyer:0,served:0,items:{},buildingLv:1,
           chapter1:false,billyVisit:false,mrsCall:false,windsonVisit:false,zhouVisit:false,
-          tangzisenVisit:false,teachersGatherVisit:false,examEveVisit:false,examDayVisit:false,goalDone:false,streetUnlocked:false,
+          tangzisenVisit:false,teachersGatherVisit:false,examEveVisit:false,examDayVisit:false,resultsDayVisit:false,goalDone:false,streetUnlocked:false,
           studentsCollected:[],repBonus:0};}
   var ty=defaultTy();
   var hadSave=false;
@@ -2870,6 +2871,7 @@ window.acmeBugReportText=function(info){
     else if(!ty.teachersGatherVisit&&ty.earned>=11000&&ty.served>=260)beat='gather';
     else if(!ty.examEveVisit&&ty.earned>=16000&&ty.served>=380)beat='exameve';
     else if(!ty.examDayVisit&&ty.earned>=22000&&ty.served>=520)beat='examday';
+    else if(!ty.resultsDayVisit&&ty.earned>=28000&&ty.served>=680)beat='resultsday';
     if(!beat){sessionEarnedStart=ty.earned;storyGateSince=Date.now();return;}
     if(Date.now()<storyCooldownUntil)return;
     if(ty.earned-sessionEarnedStart<60&&Date.now()-storyGateSince<50000)return;
@@ -2892,8 +2894,10 @@ window.acmeBugReportText=function(info){
       startDialogue(TEACHERS_GATHER,'返去經營',function(){startTycoon(true);});}
     else if(beat==='exameve'){ty.examEveVisit=true;saveTy();
       startDialogue(EXAM_EVE,'返去經營',function(){startTycoon(true);});}
-    else{ty.examDayVisit=true;saveTy();
+    else if(beat==='examday'){ty.examDayVisit=true;saveTy();
       startDialogue(EXAM_DAY,'返去經營',function(){startTycoon(true);});}
+    else{ty.resultsDayVisit=true;saveTy();
+      startDialogue(RESULTS_DAY,'返去經營',function(){startTycoon(true);});}
   }
   var CHAPTER1=[
     {who:'narrator',bg:'assets/bg-starter.webp',bgAnim:'kenburns',fade:true,text:'第一章：自己開課室。冇招牌，冇學生，得一間細房同兩張枱。'},
@@ -2996,6 +3000,20 @@ window.acmeBugReportText=function(info){
     {who:'narrator',text:'筆尖喺紙上面行。嗰啲教過學生嘅題目，今日一條一條返嚟搵你。'},
     {who:'mrslee',enter:'left',img:'assets/char-mrslee-paper.webp',text:'時間到，收卷。……你今次，寫到最後一題。'},
     {who:'student',img:'assets/char-student-idea.webp',text:'Mrs Lee，無論幾多分，今次我冇交白卷。由 0 分開始，我行到嚟呢度喇！',end:true}
+  ];
+  /* v0.22.26 new story beat (handteacher6: more 劇情) — results day at
+     唐子深紀念書院, continuing after 「考試當日」. */
+  var RESULTS_DAY=[
+    {who:'narrator',bg:'assets/bg-street.webp',bgAnim:'pan',fade:true,text:'放榜日。唐子深紀念書院佈告板前面擠滿人，你企喺最後，唔敢行埋去。'},
+    {who:'tangzisen',enter:'left',text:'喂，我幫你睇咗喇。你自己行埋去睇啦——今次真係要親眼睇。'},
+    {who:'student',text:'唐子森，你個樣……係好消息定壞消息？',choices:[
+      {label:'深呼吸，行埋去',reply:[{who:'tangzisen',text:'就係咁。由 0 分行到嚟呢度，冇理由最後一步唔敢行。'}]},
+      {label:'你講啦，我頂得順',reply:[{who:'tangzisen',text:'唔講。呢一刻，係你自己嘅。快啲啦！'}]}
+    ]},
+    {who:'narrator',text:'佈告板上面，你個名隔籬寫住一個數字：100。唔係 0，係 100 分。'},
+    {who:'billy',enter:'left',img:'assets/char-billy-glasses.webp?v=0.16.1',text:'如是者，先除後乘，一步一步嚟——你證明咗畀全校睇。罰抄嗰三遍，冇白抄。'},
+    {who:'mrslee',enter:'left',img:'assets/char-mrslee-paper.webp',text:'由 0 分，到 100 分。……做得好。返去你間補習社，繼續教落去啦，老師。'},
+    {who:'student',img:'assets/char-student-idea.webp',text:'Mrs Lee、Billy、唐子森……多謝你哋。補習社帝國，下一站：100 分之後嘅世界！',end:true}
   ];
   var GOAL_SCRIPT=[
     {who:'narrator',bg:'assets/bg-starter.webp',bgAnim:'kenburns',fade:true,text:'目標達成：累積賺夠 $500！'},
