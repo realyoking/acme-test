@@ -1,9 +1,9 @@
-// v0.22.10 staging: dih retest 2027-01-01 fixes
+// v0.22.11 staging: dih retest 2027-01-01 fixes
 import fs from 'node:fs'; import assert from 'node:assert';
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const boss=fs.readFileSync(new URL('../boss3d.js',import.meta.url),'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('../version.json',import.meta.url),'utf8')).version,'0.22.10');
-assert.ok(html.includes("window.ACME_VERSION='0.22.10'"));
+assert.equal(JSON.parse(fs.readFileSync(new URL('../version.json',import.meta.url),'utf8')).version,'0.22.11');
+assert.ok(html.includes("window.ACME_VERSION='0.22.11'"));
 // Billy softened for Lv1, Mrs Lee v0.22.9 nerf kept
 assert.ok(html.includes('hp:750,throwDmg:13,rageDmg:18,moveSpeed:3.9,rageSpeed:5.5,throwMs:1650,rageThrowMs:1050'),'billy softened');
 assert.ok(html.includes('hp:1400,throwDmg:14,rageDmg:20'),'mrslee nerf kept');

@@ -1,0 +1,19 @@
+{
+  "versions": [
+    {
+      "version": "0.22.11",
+      "label": "v0.22.11（最新測試版）",
+      "path": "./"
+    },
+    {
+      "version": "0.22.10",
+      "label": "v0.22.10（測試版）",
+      "path": "versions/v0.22.10/"
+    },
+    {
+      "version": "0.22.6",
+      "label": "v0.22.6（正式版）",
+      "path": "versions/v0.22.6/"
+    }
+  ]
+}

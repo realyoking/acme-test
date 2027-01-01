@@ -58,9 +58,9 @@ assert.ok(S.buildOn(ty, 0, 'library').ok);
 assert.equal(S.CLASSMATES[0].name, '唐子森');
 
 // 3D module wired in, lift + chips + campus toggle, fallback to campus
-assert.ok(html.includes('school3d.js?v=0.22.10'), 'school3d loaded cache-busted');
-assert.ok(html.includes('school.js?v=0.22.10'));
-assert.ok(html.includes('<span class="v">v0.22.10</span>'), 'version bumped');
+assert.ok(html.includes('school3d.js?v=0.22.11'), 'school3d loaded cache-busted');
+assert.ok(html.includes('school.js?v=0.22.11'));
+assert.ok(html.includes('v0.22.11 切換'), 'version bumped');
 assert.ok(school.includes('scTabBuilding') && school.includes('scTabCampus'), 'building/campus tabs');
 assert.ok(school.includes('sc-lift') && school.includes('升降機'), 'lift floor selector');
 assert.ok(school.includes('AcmeSchool3D.mount'), 'mounts 3D');
@@ -94,7 +94,8 @@ const crestRule = school.indexOf("'.sc-title img{height:26px;width:26px;max-heig
 assert.ok(titleRule >= 0 && titleClose > titleRule, 'sc-title rule closes');
 assert.ok(crestRule > titleClose, 'crest img rule AFTER .sc-title closes (not nested inside it)');
 assert.ok(school.includes("'.sc-viewtabs{position:absolute;z-index:6;top:calc(58px"), 'tabs row under header');
-assert.ok(school.includes("top:calc(60px + env(safe-area-inset-top));right:10px"), 'floor name shares tabs row');
+// v0.22.11: floorname moved below lift row (was top:60 right:10, covering wrapped 返補習社)
+assert.ok(school.includes("top:calc(158px + env(safe-area-inset-top));right:10px;pointer-events:none"), 'floor name below lift, click-through');
 assert.ok(school.includes("'.sc-lift{position:absolute;z-index:6;left:10px;top:calc(104px"), 'lift is compact horizontal row, not right column');
 assert.ok(school.includes("'width:39px;padding:6px 0"), 'lift buttons compact');
 assert.ok(!school.includes('right:8px;top:54%'), 'no huge right-hand lift column');
@@ -116,9 +117,9 @@ assert.ok(school.includes("schoolToast(room.icon + ' ' + r.line"), 'reward toast
 assert.ok(school.includes('3400, true'), 'reward toast stays 3.4s, gold style');
 assert.ok(school.includes("rewardPop(gotStudent ? '🎓 +1 同學' : '💰 +$40')"), '唐子森 tap pops reward');
 assert.ok(school.includes('#school .sc-hud img{max-height:26px}'), 'hud crest can never blow up again');
-assert.ok(html.includes("window.ACME_VERSION='0.22.10'"), 'version constant');
+assert.ok(html.includes("window.ACME_VERSION='0.22.11'"), 'version constant');
 assert.ok(html.includes("fetch('version.json?t='+Date.now(),{cache:'no-store'})"), 'auto-update check bypasses Pages 10-min cache');
 assert.ok(html.includes("u.searchParams.set('v',j.version)"), 'reload cache-busted');
 const vj = JSON.parse(fs.readFileSync(new URL('../version.json', import.meta.url), 'utf8'));
-assert.equal(vj.version, '0.22.10', 'version.json matches');
+assert.equal(vj.version, '0.22.11', 'version.json matches');
 console.log('school-v222 ok');
