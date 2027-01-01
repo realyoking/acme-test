@@ -1,4 +1,4 @@
-// v0.22.49 staging: preview dialogue auto-close (dih v0.22.46 retest:
+// v0.22.50 staging: preview dialogue auto-close (dih v0.22.46 retest:
 // last line did NOT auto-close, still had to tap 「返去設定」).
 // Root cause: line.end set waitingChoice=true, swallowing dlg taps.
 // Fix: preview/jump pass {autoEnd:true} — no end button, one final tap
@@ -7,11 +7,11 @@
 import fs from 'node:fs'; import assert from 'node:assert'; import vm from 'node:vm';
 const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.49');
-assert.ok(html.includes("window.ACME_VERSION='0.22.49'"));
-assert.ok(html.includes('v0.22.49 切換'), 'settings version pill');
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.50');
+assert.ok(html.includes("window.ACME_VERSION='0.22.50'"));
+assert.ok(html.includes('v0.22.50 切換'), 'settings version pill');
 const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
-assert.equal(versions[0].version, '0.22.49'); assert.equal(versions[0].path, './');
+assert.equal(versions[0].version, '0.22.50'); assert.equal(versions[0].path, './');
 assert.ok(versions.some(v => v.version === '0.22.47' && v.path === 'versions/v0.22.47/'), 'v0.22.47 snapshot listed');
 assert.ok(html.includes("{version:'0.22.47',label:'v0.22.47（測試版）',path:'versions/v0.22.47/'}"), 'fallback lists snapshot');
 for (const t of ['{autoEnd:true}', 'dlgAutoEnd&&dlgAtEnd', 'function finishDialogue()',

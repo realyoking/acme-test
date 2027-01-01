@@ -1,14 +1,14 @@
-// v0.22.49 staging: handteacher6 more 劇情 — 「升學抉擇」 further-studies
+// v0.22.50 staging: handteacher6 more 劇情 — 「升學抉擇」 further-studies
 // choice after 「正式放榜日」, same checkStory system (seen stamped at
 // dialogue end, old saves past the threshold backfill sequentially).
 import fs from 'node:fs'; import assert from 'node:assert'; import vm from 'node:vm';
 const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.49');
-assert.ok(html.includes("window.ACME_VERSION='0.22.49'"));
-assert.ok(html.includes('v0.22.49 切換'), 'settings version pill');
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.50');
+assert.ok(html.includes("window.ACME_VERSION='0.22.50'"));
+assert.ok(html.includes('v0.22.50 切換'), 'settings version pill');
 const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
-assert.equal(versions[0].version, '0.22.49'); assert.equal(versions[0].path, './');
+assert.equal(versions[0].version, '0.22.50'); assert.equal(versions[0].path, './');
 assert.ok(versions.some(v => v.version === '0.22.46' && v.path === 'versions/v0.22.46/'), 'v0.22.46 snapshot listed');
 assert.ok(html.includes("{version:'0.22.46',label:'v0.22.46（測試版）',path:'versions/v0.22.46/'}"), 'fallback lists snapshot');
 // wiring: flag, threshold above formal results day, dispatch, order
@@ -27,7 +27,7 @@ for (const who of ["who:'tangzisen'","who:'windson'","who:'zhou'"])
 for (const t of ['升學抉擇','0 分新生','正式放榜日','升學','經營 Acme','由 0 分到 100 分'])
   assert.ok(block.includes(t), 'story content: ' + t);
 const wn = html.slice(html.indexOf('window.ACME_WHATS_NEW='), html.indexOf('window.acmeWhatsNewKey'));
-for (const needle of ['升學抉擇','$850,000','28 段','劇情進度','科學展覽','$160,000','正式放榜日','$720,000','累積收入'])
+for (const needle of ['升學抉擇','$850,000','29 段','劇情進度','科學展覽','$160,000','正式放榜日','$720,000','累積收入'])
   assert.ok(wn.includes(needle), 'whats-new: ' + needle);
 
 // --- run the REAL story code: old save past threshold backfills ---
