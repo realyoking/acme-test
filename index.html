@@ -11,7 +11,7 @@
    (Cache-Control: max-age=600) and in-app browsers may ignore hard refresh,
    so dih still saw v0.21.12 after v0.22.0 shipped. Check version.json
    no-store on load; if it differs, reload once with a cache-busting ?v=. */
-window.ACME_VERSION='0.22.21';
+window.ACME_VERSION='0.22.22';
 (function(){try{
   if(sessionStorage.getItem('acmeVerTried')===window.ACME_VERSION)return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'})
@@ -1253,7 +1253,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="settings-row" id="accountRow" style="display:none"><span class="k">校長帳號</span><span class="v" id="accountName"></span></div>
     <button class="settings-row" id="versionSwitchBtn" type="button">
       <span class="k">版本<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">撳一下切換版本（測試版專用）</small></span>
-      <span class="gfx-pill">v0.22.21 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="gfx-pill">v0.22.22 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
     <div id="versionList" style="display:none;flex-direction:column;gap:8px;margin:2px 0 10px"></div>
     <script>
@@ -1267,7 +1267,8 @@ document.addEventListener('DOMContentLoaded',function(){
       if(!btn||!list)return;
       var root=location.pathname.replace(/versions\/v[^/]+\/(index\.html)?$/,'').replace(/index\.html$/,'');
       if(root.slice(-1)!=='/')root+='/';
-      var fallback=[{version:'0.22.21',label:'v0.22.21（最新測試版）',path:'./'},
+      var fallback=[{version:'0.22.22',label:'v0.22.22（最新測試版）',path:'./'},
+        {version:'0.22.21',label:'v0.22.21（測試版）',path:'versions/v0.22.21/'},
         {version:'0.22.20',label:'v0.22.20（測試版）',path:'versions/v0.22.20/'},
         {version:'0.22.19',label:'v0.22.19（測試版）',path:'versions/v0.22.19/'},
         {version:'0.22.18',label:'v0.22.18（測試版）',path:'versions/v0.22.18/'},
@@ -1339,7 +1340,7 @@ document.addEventListener('DOMContentLoaded',function(){
   </div>
 </div>
 <script>
-/* v0.22.21 multi-teacher Boss mode; v0.22.20 weapons; v0.22.19: first-open 「今次改咗咩」 popup + one-tap bug report.
+/* v0.22.22 Billy first-boss pacing; v0.22.21 multi-teacher Boss mode; v0.22.19: first-open 「今次改咗咩」 popup + one-tap bug report.
    Popup shows once per build version (localStorage key per version, so the
    next build pops again); dismissible via button or backdrop. Bug report
    copies a ready-to-paste text with build version + device info — no
@@ -1347,15 +1348,14 @@ document.addEventListener('DOMContentLoaded',function(){
 window.ACME_WHATS_NEW={
   version:window.ACME_VERSION,
   changes:[
-    '⚔️ Boss 戰新模式：入戰前（揀武器畫面）可以揀一次打 1／2／3／4 位老師！打贏過嘅老師會嚟助拳（未打贏任何老師就先 1v1），人數越多每位老師血同傷害越低、出手越慢，你血量同獎勵越高，唔會冇得打',
-    '🔫 上個版新武器再講一次：武器店有 10 把主武器，新加 🎨彩色筆散射 $2,800／🖊️螢光筆衝鋒槍 $7,500／📎釘書機爆裂槍 $12,000／🧮計算機電磁炮 $16,000（傷害 72·爆頭 120）／👑黃金鋼筆加農炮 $25,000（傷害 45·爆頭 70）',
-    '武器卡面而家全部寫明傷害同爆頭數字，同實際數值對版（黃金鋼筆係傷害 45·爆頭 70）'
+    '🎓 第一個 Boss Billy 調慢咗（dih retest：卷太密、血跌太快）：掟卷間隔 2.1 秒→2.7 秒、掙扎模式 1.5 秒→2.1 秒，卷飛慢咗（13.5→11，掙扎 17→13.5），每張卷傷害 8→6（掙扎 12→9），新手用早期武器（例如🎨彩色筆散射）走位打應該贏到，但都要努力',
+    '⚔️ 多人模式照舊：一次打 1／2／3／4 位老師，人數越多每位老師血同傷害越低、出手越慢；WindSon／周老師／Mrs Lee 數值冇改'
   ],
   checklist:[
-    '入 Boss 戰 → 揀武器畫面：見唔見到「一次打幾多位老師」1／2／3／4 掣？未解鎖嘅有冇變灰＋寫明點解鎖？',
-    '揀 2 位（或 4 位）開戰：係咪真係有幾位老師一齊出現、各自走位掟卷？打低一位有冇提示仲剩幾位？',
-    '多人模式會唔會太難／太易？幾位老師大招係咪唔會同一時間齊齊爆？',
-    '贏咗多人模式獎勵有冇多咗？武器店黃金鋼筆卡面係咪寫傷害 45·爆頭 70？'
+    '1v1 Billy（用🎨彩色筆散射或者鉛筆槍）：卷係咪疏咗、飛慢咗、易避咗？',
+    '你血量跌得係咪慢咗？打到尾（掙扎模式＋大招）仲頂唔頂得住、贏唔贏到？',
+    '會唔會變到太易（企定都贏）？定係啱啱好要走位先贏？',
+    '多人模式（2 位以上）同其他老師有冇變到唔正常？'
   ]
 };
 window.acmeWhatsNewKey=function(v){return 'acmeWhatsNewSeen:'+v;};
@@ -1805,7 +1805,7 @@ window.acmeBugReportText=function(info){
 <script type="module" src="students.js?v=0.16.0"></script>
 <script type="module" src="school3d.js?v=0.22.12"></script>
 <script type="module" src="tycoon3d.js?v=0.22.12"></script>
-<script type="module" src="boss3d.js?v=0.22.21"></script>
+<script type="module" src="boss3d.js?v=0.22.22"></script>
 <script type="module" src="street.js?v=0.22.12"></script>
 <script type="module" src="auth.js?v=0.22.12"></script>
 <script>
@@ -2161,7 +2161,7 @@ window.acmeBugReportText=function(info){
      expr:'focused',hair:'fringe',accessory:'glasses',img:'assets/char-billy.webp?v=0.16.1',
      gate:function(){return ty.earned>=500;},gateText:'累積賺夠 $500',
      gateProgress:function(){return '$'+Math.min(ty.earned,500)+'/$500';},
-     playerHp:150,hp:420,throwDmg:8,rageDmg:12,moveSpeed:3.2,rageSpeed:4.4,throwMs:2100,rageThrowMs:1500,
+     playerHp:150,hp:420,throwDmg:6,rageDmg:9,moveSpeed:3.2,rageSpeed:4.4,throwMs:2700,rageThrowMs:2100,paperSpeed:11,ragePaperSpeed:13.5,
      reward:2400,rematchReward:900,boardTitle:'BILLY AU',boardSub:'如是者 · 掙扎 · 罰抄三次',
      boardFoot:'SSS · SAS · ASA · 先除後乘',ultKind:'struggle',ultName:'掙扎！罰抄三次',ultLine:'如是者——掙扎啦！罰抄三次！',
      lines:['如是者！','掙扎啦！','罰抄三次！','先除後乘！','證明俾我睇！']},
@@ -3464,6 +3464,7 @@ window.acmeBugReportText=function(info){
       moveSpeed:x.moveSpeed*scale.speed,rageSpeed:x.rageSpeed*scale.speed,
       throwMs:Math.round(x.throwMs*scale.throwMs),
       rageThrowMs:Math.round(x.rageThrowMs*scale.throwMs),
+      paperSpeed:x.paperSpeed,ragePaperSpeed:x.ragePaperSpeed,
       playerHp:playerHp,spriteUrl:bossAvatar(x),
       ultKind:x.ultKind,ultName:x.ultName,ultLine:x.ultLine,
       boardTitle:x.boardTitle,boardSub:x.boardSub,boardFoot:x.boardFoot};

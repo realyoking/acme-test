@@ -1,4 +1,4 @@
-// 《補習社帝國》老師 Boss 戰 v0.22.21 — 多人模式：一次打 1/2/3/4 位老師
+// 《補習社帝國》老師 Boss 戰 v0.22.22 — Billy 首 Boss 節奏調慢（dih retest）；v0.22.21 多人模式：一次打 1/2/3/4 位老師
 // （每位獨立 HP/走位/攻擊/大招，大招有全域冷卻唔會齊齊爆；人數平衡喺 index 縮放）。
 // v0.21.1 — Boss HP 減到 3/4 + 每位老師招牌大招
 // （50%/20% HP 觸發，1.1s 前搖）：Billy 罰抄三次 / WindSon 實驗旋風 /
@@ -30,8 +30,8 @@ let weapon = { id: 'pencil', dmg: 14, headshot: 26, rate: 0.16, spread: 0.014, p
 let melee = { id: 'ruler', dmg: 34, range: 3.4, cooldown: 0.55 };
 let lastMelee = -1e9, vy = 0, grounded = true, meleeAnim = 0, jumps = 0;
 let callbacks = { onWin: () => {}, onLose: () => {}, onHud: () => {} };
-let bossCfg = { hp: 420, throwDmg: 8, rageDmg: 12, moveSpeed: 3.2, rageSpeed: 4.4,
-  throwMs: 2100, rageThrowMs: 1500, playerHp: 150, spriteUrl: 'assets/char-billy.webp?v=0.16.1',
+let bossCfg = { hp: 420, throwDmg: 6, rageDmg: 9, moveSpeed: 3.2, rageSpeed: 4.4,
+  throwMs: 2700, rageThrowMs: 2100, paperSpeed: 11, ragePaperSpeed: 13.5, playerHp: 150, spriteUrl: 'assets/char-billy.webp?v=0.16.1',
   ultKind: 'struggle', ultName: '掙扎！罰抄三次', ultLine: '如是者——掙扎啦！罰抄三次！',
   boardTitle: 'BILLY AU', boardSub: '如是者 · 掙扎 · 罰抄三次',
   boardFoot: 'SSS · SAS · ASA · 先除後乘' };
@@ -547,7 +547,8 @@ function throwPaper(b, angleOff = 0, speedMul = 1, opts = {}) {
   paper.add(box(0.45, 0.06, 0.045, 0x33415c, 0, -0.22, 0));
   paper.position.copy(b.pos).add(new THREE.Vector3(0, 1.9, 0.4));
   const dist = paper.position.distanceTo(player.pos);
-  const speed = (b.rage ? 17 : 14.5 + (b.cfg.moveSpeed - 4.2)) * speedMul;
+  const speed = (b.rage ? (b.cfg.ragePaperSpeed || 17)
+    : (b.cfg.paperSpeed || 14.5 + (b.cfg.moveSpeed - 4.2))) * speedMul;
   const lead = Math.min(0.85, dist / speed) * (0.45 + b.phase * 0.13);
   const target = player.pos.clone().addScaledVector(playerVel, lead);
   target.x += (Math.random() - 0.5) * (1.1 - b.phase * 0.18);
