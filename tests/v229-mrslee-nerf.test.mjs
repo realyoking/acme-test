@@ -2,8 +2,8 @@
 import fs from 'node:fs'; import assert from 'node:assert';
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const boss=fs.readFileSync(new URL('../boss3d.js',import.meta.url),'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('../version.json',import.meta.url),'utf8')).version,'0.22.20');
-assert.ok(html.includes("window.ACME_VERSION='0.22.20'"));
+assert.equal(JSON.parse(fs.readFileSync(new URL('../version.json',import.meta.url),'utf8')).version,'0.22.21');
+assert.ok(html.includes("window.ACME_VERSION='0.22.21'"));
 assert.ok(html.includes('hp:1400,throwDmg:14,rageDmg:20,moveSpeed:4.4,rageSpeed:6.0,throwMs:1300,rageThrowMs:850'),'mrslee nerfed stats');
 assert.ok(!html.includes('hp:1900'),'old mrslee HP gone');
 // other bosses unchanged
@@ -13,5 +13,5 @@ assert.ok(html.includes('hp:1400,throwDmg:16,rageDmg:22'),'zhou unchanged');
 // signature ult kept
 assert.ok(html.includes("ultKind:'paperRain'")&&html.includes('0 分測驗卷雨'),'mrslee ult kept');
 assert.ok(boss.includes('f <= 0.20 ? 2 : f <= 0.50 ? 1'),'ult at 50%/20% HP');
-assert.ok(boss.includes("boss.pending = { kind: 'ult', at: 1.1 }"),'ult 1.1s telegraph');
+assert.ok(boss.includes("b.pending = { kind: 'ult', at: 1.1 }"),'ult 1.1s telegraph');
 console.log('v229-mrslee-nerf ok');

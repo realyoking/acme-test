@@ -1,4 +1,6 @@
-// 《補習社帝國》老師 Boss 戰 v0.21.1 — Boss HP 減到 3/4 + 每位老師招牌大招
+// 《補習社帝國》老師 Boss 戰 v0.22.21 — 多人模式：一次打 1/2/3/4 位老師
+// （每位獨立 HP/走位/攻擊/大招，大招有全域冷卻唔會齊齊爆；人數平衡喺 index 縮放）。
+// v0.21.1 — Boss HP 減到 3/4 + 每位老師招牌大招
 // （50%/20% HP 觸發，1.1s 前搖）：Billy 罰抄三次 / WindSon 實驗旋風 /
 // 周老師爆旋陀螺（追蹤）/ Mrs Lee 測驗卷雨；玩家可二段跳。v0.21.0 畫質升級（地板 roughness/normal、牆腳 AO、
 // 槍口/紅燈 glow、Boss rim halo、霧調校保公平）· v0.17.0 — FPS arena vs 4 teachers, hard mode:
@@ -12,6 +14,9 @@ const container = document.getElementById('bossArena');
 let renderer, scene, camera, clock, raf = null, ready = false;
 let billy, billySprite, billyPos = new THREE.Vector3(0, 0, -9);
 let billyTarget = new THREE.Vector3(0, 0, -9);
+/* v0.22.21 multi-teacher: bosses[] is the fight; billy/billyPos/boss stay as
+   aliases of bosses[0] so single-teacher behaviour is unchanged. */
+let bosses = [], bossCfgs = null, extraBosses = [], lastUltAt = -99;
 let player = { pos: new THREE.Vector3(0, 1.65, 8.5), yaw: 0, pitch: 0, hp: 100 };
 let boss = { hp: 420, maxHp: 420, throwTimer: 2.2, strafeTimer: 0, rage: false, phase: 0,
   attackCount: 0, dashTimer: 5, dashing: 0, windup: 0, windupTotal: 0, pending: null, campTimer: 0, shockCd: 0, ultStage: 0 };
@@ -33,6 +38,20 @@ let bossCfg = { hp: 420, throwDmg: 8, rageDmg: 12, moveSpeed: 3.2, rageSpeed: 4.
 let boardFaceMesh = null;
 let gunGroup, muzzleFlash, muzzleGlow = null, bossHalo = null;
 const ARENA = { x: 8.6, zMin: -11.5, zMax: 10.5 };
+const SPAWNS = { 1: [[0, -9]], 2: [[-3.4, -9], [3.4, -9]],
+  3: [[-4.6, -8.6], [0, -10.2], [4.6, -8.6]],
+  4: [[-5.6, -8.8], [-1.9, -10.2], [1.9, -10.2], [5.6, -8.8]] };
+function aliveBosses() { return bosses.filter((b) => b.alive); }
+function totalBossHp() { return bosses.reduce((a, b) => a + Math.max(0, b.hp), 0); }
+function totalBossMax() { return bosses.reduce((a, b) => a + b.maxHp, 0); }
+function bossHud(extra) {
+  callbacks.onHud(Object.assign({ bossHp: totalBossHp(), bossMax: totalBossMax(),
+    remaining: aliveBosses().length, bossCount: bosses.length }, extra || {}));
+}
+function bossLine(b) {
+  const lines = (b.cfg && b.cfg.lines) || [];
+  return lines.length ? lines[Math.floor(Math.random() * lines.length)] : '';
+}
 
 function mat(color, rough = 0.85) {
   return new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0.02 });
@@ -99,16 +118,45 @@ function makeBoardTexture() {
     g.fillText(bossCfg.boardFoot, w / 2, 320);
   });
 }
-async function setBossSprite(url) {
-  if (!billySprite || !url) return;
+async function setSprite(sprite, url) {
+  if (!sprite || !url) return;
   const tex = await new THREE.TextureLoader().loadAsync(url).catch(() => null);
   if (!tex) return;
   tex.colorSpace = THREE.SRGBColorSpace;
   const aspect = tex.image.width / tex.image.height;
-  billySprite.geometry.dispose();
-  billySprite.geometry = new THREE.PlaneGeometry(2.6 * aspect, 2.6);
-  billySprite.material.map = tex;
-  billySprite.material.needsUpdate = true;
+  sprite.geometry.dispose();
+  sprite.geometry = new THREE.PlaneGeometry(2.6 * aspect, 2.6);
+  sprite.material.map = tex;
+  sprite.material.needsUpdate = true;
+}
+async function setBossSprite(url) { return setSprite(billySprite, url); }
+/* extra teacher groups (bosses[1..]): sprite + halo/AO + own telegraph ring */
+function ensureExtraBosses(n) {
+  while (extraBosses.length > Math.max(0, n - 1)) {
+    const e = extraBosses.pop();
+    scene.remove(e.group); scene.remove(e.ring);
+  }
+  while (extraBosses.length < Math.max(0, n - 1)) {
+    const group = new THREE.Group();
+    const sprite = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.6),
+      new THREE.MeshBasicMaterial({ transparent: true, alphaTest: 0.08, side: THREE.DoubleSide }));
+    sprite.position.y = 1.32;
+    group.add(sprite);
+    if (GFX_ON) {
+      const ao = contactShadow(0.95, 0.8, 0.42); ao.position.y = 0.03; group.add(ao);
+      const halo = rimHalo(0xff6a55, 3.8, 4.0, 0.72);
+      halo.position.set(0, 1.45, -0.08); group.add(halo);
+    } else {
+      const blob = new THREE.Mesh(new THREE.CircleGeometry(0.85, 24),
+        new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.3 }));
+      blob.rotation.x = -Math.PI / 2; blob.position.y = 0.03; group.add(blob);
+    }
+    const ring = new THREE.Mesh(new THREE.RingGeometry(1.15, 1.45, 40),
+      new THREE.MeshBasicMaterial({ color: 0xff3344, transparent: true, opacity: 0, side: THREE.DoubleSide }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.06;
+    scene.add(group); scene.add(ring);
+    extraBosses.push({ group, sprite, ring });
+  }
 }
 function buildArena() {
   const floorTex = canvasTexture(512, 512, (g, w, h) => {
@@ -362,33 +410,62 @@ function reload() {
 
 const raycaster = new THREE.Raycaster();
 /* phases: 0 >70%, 1 <=70%, 2 <=40% (rage), 3 <=15% (final) */
-function phaseOf() {
-  const f = boss.maxHp ? boss.hp / boss.maxHp : 1;
+function phaseOf(b) {
+  const f = b.maxHp ? b.hp / b.maxHp : 1;
   return f <= 0.15 ? 3 : f <= 0.40 ? 2 : f <= 0.70 ? 1 : 0;
 }
-function checkPhase() {
-  const ph = phaseOf();
-  if (ph > boss.phase) {
-    boss.phase = ph;
-    boss.rage = ph >= 2;
+function checkPhase(b) {
+  const ph = phaseOf(b);
+  if (ph > b.phase) {
+    b.phase = ph;
+    b.rage = ph >= 2;
     const label = ph === 1 ? '⚡ 認真模式' : ph === 2 ? '🔥 掙扎模式' : '💀 最後掙扎！';
-    callbacks.onHud({ phase: label, rage: ph >= 2 });
-    // entering a phase: immediate telegraphed fan so player feels the shift
-    boss.pending = { kind: ph >= 3 ? 'nova' : 'fan', at: 0.55 };
-    boss.windup = 0.55; boss.windupTotal = 0.55;
+    bossHud({ phase: (bosses.length > 1 ? b.cfg.short + ' ' : '') + label,
+      rage: ph >= 2, bossShort: b.cfg.short, bossLine: bossLine(b) });
+    if (!b.pending) {
+      b.pending = { kind: ph >= 3 ? 'nova' : 'fan', at: 0.55 };
+      b.windup = 0.55; b.windupTotal = 0.55;
+    }
   }
 }
-/* 招牌大招：50% HP 第一次、20% HP 第二次。1.1s 前搖企定蓄力俾玩家走位。 */
-function checkUlt() {
-  if (ended || boss.hp <= 0) return;
-  const f = boss.maxHp ? boss.hp / boss.maxHp : 1;
+/* 招牌大招：50% HP 第一次、20% HP 第二次，1.1s 前搖。多位老師時有 7 秒全域
+   冷卻，唔會幾位一齊爆大招（loop 會再 check，唔會唔見咗）。 */
+function checkUlt(b) {
+  if (ended || !b.alive || b.hp <= 0) return;
+  const f = b.maxHp ? b.hp / b.maxHp : 1;
   const stage = f <= 0.20 ? 2 : f <= 0.50 ? 1 : 0;
-  if (stage <= boss.ultStage) return;
-  boss.ultStage = stage;
-  boss.pending = { kind: 'ult', at: 1.1 };
-  boss.windup = 1.1; boss.windupTotal = 1.1;
-  billyTarget.copy(billyPos);
-  callbacks.onHud({ ult: bossCfg.ultName, ultLine: bossCfg.ultLine, telegraph: '⚠️ 大招嚟喇，走位！' });
+  if (stage <= b.ultStage) return;
+  if (clock && clock.elapsedTime - lastUltAt < 7) return;
+  if (b.pending) return;
+  b.ultStage = stage;
+  lastUltAt = clock ? clock.elapsedTime : 0;
+  b.pending = { kind: 'ult', at: 1.1 };
+  b.windup = 1.1; b.windupTotal = 1.1;
+  b.target.copy(b.pos);
+  bossHud({ ult: b.cfg.ultName, ultLine: b.cfg.ultLine, bossShort: b.cfg.short,
+    telegraph: '⚠️ ' + b.cfg.short + ' 大招嚟喇，走位！' });
+}
+function damageBoss(b, dmg, opts) {
+  opts = opts || {};
+  if (!b.alive) return;
+  b.hp = Math.max(0, b.hp - dmg);
+  if (b.sprite) {
+    b.sprite.material.color.set(opts.melee ? 0xff6666 : 0xff8888);
+    setTimeout(() => b.sprite && b.sprite.material.color.set(0xffffff),
+      opts.melee ? 120 : 90);
+  }
+  if (b.hp <= 0) {
+    b.alive = false; b.pending = null; b.windup = 0;
+    if (b.ring) b.ring.material.opacity = 0;
+    const left = aliveBosses().length;
+    bossHud({ hit: dmg, headshot: !!opts.headshot, melee: !!opts.melee,
+      bossDown: b.cfg.short, remaining: left,
+      telegraph: left > 0 ? '🎉 打低 ' + b.cfg.short + '！仲剩 ' + left + ' 位老師！' : '' });
+    if (left <= 0) endBattle(true);
+    return;
+  }
+  bossHud({ hit: dmg, headshot: !!opts.headshot, melee: !!opts.melee });
+  checkPhase(b); checkUlt(b);
 }
 function hurtPlayer(dmg) {
   if (ended) return;
@@ -412,20 +489,17 @@ function shoot(now) {
       (Math.random() - 0.5) * weapon.spread * 2, (Math.random() - 0.5) * weapon.spread * 2, -1)
       .applyQuaternion(camera.quaternion).normalize();
     raycaster.set(camera.position, dir);
-    const hits = billySprite ? raycaster.intersectObject(billySprite, false) : [];
+    const sprites = aliveBosses().map((b) => b.sprite).filter(Boolean);
+    const hits = sprites.length ? raycaster.intersectObjects(sprites, false) : [];
     let endPoint = camera.position.clone().addScaledVector(dir, 30);
     if (hits.length) {
       endPoint = hits[0].point;
-      const headshot = hits[0].point.y > billyPos.y + 2.0;
-      const dmg = headshot ? weapon.headshot : weapon.dmg;
-      boss.hp = Math.max(0, boss.hp - dmg);
-      if (billySprite) {
-        billySprite.material.color.set(0xff8888);
-        setTimeout(() => billySprite && billySprite.material.color.set(0xffffff), 90);
+      const b = hits[0].object.userData.bossRef;
+      if (b && b.alive) {
+        const headshot = hits[0].point.y > b.pos.y + 2.0;
+        damageBoss(b, headshot ? weapon.headshot : weapon.dmg, { headshot });
+        if (ended) return;
       }
-      callbacks.onHud({ bossHp: boss.hp, bossMax: boss.maxHp, hit: dmg, headshot });
-      if (boss.hp <= 0) { endBattle(true); return; }
-      checkPhase(); checkUlt();
     }
     const geo = new THREE.BufferGeometry().setFromPoints([
       camera.position.clone().add(new THREE.Vector3(0.25, -0.22, 0).applyQuaternion(camera.quaternion)),
@@ -441,21 +515,18 @@ function meleeAttack(now) {
   if (ended || now - lastMelee < melee.cooldown) return;
   lastMelee = now;
   meleeAnim = 1;
-  const dist = Math.hypot(player.pos.x - billyPos.x, player.pos.z - billyPos.z);
-  const toBilly = Math.atan2(-(billyPos.x - player.pos.x), -(billyPos.z - player.pos.z));
-  let diff = Math.abs(((player.yaw - toBilly) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI);
-  if (dist <= melee.range && diff < 1.1) {
-    boss.hp = Math.max(0, boss.hp - melee.dmg);
-    billyTarget.set(
-      THREE.MathUtils.clamp(billyPos.x + (billyPos.x - player.pos.x) * 0.9, -7.5, 7.5), 0,
-      THREE.MathUtils.clamp(billyPos.z - 2.2, -11, -4));
-    if (billySprite) {
-      billySprite.material.color.set(0xff6666);
-      setTimeout(() => billySprite && billySprite.material.color.set(0xffffff), 120);
-    }
-    callbacks.onHud({ bossHp: boss.hp, bossMax: boss.maxHp, hit: melee.dmg, melee: true });
-    if (boss.hp <= 0) { endBattle(true); return; }
-    checkPhase(); checkUlt();
+  let best = null, bestDist = 1e9;
+  for (const b of aliveBosses()) {
+    const dist = Math.hypot(player.pos.x - b.pos.x, player.pos.z - b.pos.z);
+    const to = Math.atan2(-(b.pos.x - player.pos.x), -(b.pos.z - player.pos.z));
+    const diff = Math.abs(((player.yaw - to) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI);
+    if (dist <= melee.range && diff < 1.1 && dist < bestDist) { best = b; bestDist = dist; }
+  }
+  if (best) {
+    best.target.set(
+      THREE.MathUtils.clamp(best.pos.x + (best.pos.x - player.pos.x) * 0.9, -7.5, 7.5), 0,
+      THREE.MathUtils.clamp(best.pos.z - 2.2, -11, -4));
+    damageBoss(best, melee.dmg, { melee: true });
   } else {
     callbacks.onHud({ meleeMiss: true });
   }
@@ -466,48 +537,49 @@ function jump() {
   else if (jumps < 2) { vy = 5.2; jumps = 2; callbacks.onHud({ doubleJump: true }); }
 }
 
-function throwPaper(angleOff = 0, speedMul = 1, opts = {}) {
+function throwPaper(b, angleOff = 0, speedMul = 1, opts = {}) {
+  if (!b.alive) return;
   const paper = new THREE.Group();
   const sheet = box(0.62, 0.8, 0.03, opts.tint || 0xffffff, 0, 0, 0);
   paper.add(sheet);
   paper.add(box(0.4, 0.08, 0.045, 0xd64550, 0, 0.22, 0));
   paper.add(box(0.45, 0.06, 0.045, 0x33415c, 0, -0.05, 0));
   paper.add(box(0.45, 0.06, 0.045, 0x33415c, 0, -0.22, 0));
-  paper.position.copy(billyPos).add(new THREE.Vector3(0, 1.9, 0.4));
-  /* partial movement prediction: lead the player, capped so a direction
-     change / jump still dodges. Standing still = guaranteed hit. */
+  paper.position.copy(b.pos).add(new THREE.Vector3(0, 1.9, 0.4));
   const dist = paper.position.distanceTo(player.pos);
-  const speed = (boss.rage ? 17 : 14.5 + (bossCfg.moveSpeed - 4.2)) * speedMul;
-  const lead = Math.min(0.85, dist / speed) * (0.45 + boss.phase * 0.13);
+  const speed = (b.rage ? 17 : 14.5 + (b.cfg.moveSpeed - 4.2)) * speedMul;
+  const lead = Math.min(0.85, dist / speed) * (0.45 + b.phase * 0.13);
   const target = player.pos.clone().addScaledVector(playerVel, lead);
-  target.x += (Math.random() - 0.5) * (1.1 - boss.phase * 0.18);
+  target.x += (Math.random() - 0.5) * (1.1 - b.phase * 0.18);
   target.y = 1.35 + (Math.random() - 0.5) * 0.4;
   const vel = target.sub(paper.position).normalize().multiplyScalar(speed);
   if (angleOff) vel.applyAxisAngle(new THREE.Vector3(0, 1, 0), angleOff);
   scene.add(paper);
   projectiles.push({ mesh: paper, vel, spin: (Math.random() - 0.5) * 14,
-    dmg: Math.round((boss.rage ? bossCfg.rageDmg : bossCfg.throwDmg) * (opts.dmgMul || 1)) });
+    dmg: Math.round((b.rage ? b.cfg.rageDmg : b.cfg.throwDmg) * (opts.dmgMul || 1)) });
 }
 /* attack patterns: aimed single / 3-paper fan (dodgeable gaps) / rage nova */
-function bossAttack() {
-  boss.attackCount++;
-  const ph = boss.phase;
+function bossAttack(b) {
+  b.attackCount++;
+  const ph = b.phase;
   const every = ph >= 2 ? 3 : 4;
-  if (boss.attackCount % every === 0) {
-    boss.pending = { kind: ph >= 3 ? 'nova' : 'fan', at: 0.5 };
-    boss.windup = 0.5; boss.windupTotal = 0.5;
-    callbacks.onHud({ telegraph: ph >= 3 ? '⚠️ 卷雨嚟喇，走位！' : '⚠️ 三張卷一齊嚟！' });
+  if (b.attackCount % every === 0) {
+    b.pending = { kind: ph >= 3 ? 'nova' : 'fan', at: 0.5 };
+    b.windup = 0.5; b.windupTotal = 0.5;
+    callbacks.onHud({ telegraph: ph >= 3 ? '⚠️ ' + b.cfg.short + ' 卷雨嚟喇，走位！'
+      : '⚠️ ' + b.cfg.short + ' 三張卷一齊嚟！' });
   } else {
-    throwPaper();
+    throwPaper(b);
     if (ph >= 1 && Math.random() < 0.35 + ph * 0.15) {
       const id = fightId;
-      setTimeout(() => { if (id === fightId && !ended) throwPaper((Math.random() - 0.5) * 0.12); }, 200);
+      setTimeout(() => { if (id === fightId && !ended) throwPaper(b, (Math.random() - 0.5) * 0.12); }, 200);
     }
   }
-  callbacks.onHud({ bossThrow: true });
+  callbacks.onHud({ bossThrow: true, bossShort: b.cfg.short, bossLine: bossLine(b) });
 }
 /* 周老師爆旋陀螺：慢速追蹤、4 秒自己停，橫移 + 二段跳就避到 */
-function throwTop(angleOff = 0) {
+function throwTop(b, angleOff = 0) {
+  if (!b.alive) return;
   const top = new THREE.Group();
   const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.14, 20), mat(0xd64550, 0.4));
   const tip = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.5, 20), mat(0xffd166, 0.4));
@@ -515,45 +587,43 @@ function throwTop(angleOff = 0) {
   const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.22, 12), mat(0x33415c, 0.4));
   cap.position.y = 0.18;
   top.add(disc, tip, cap);
-  top.position.copy(billyPos).add(new THREE.Vector3(0, 1.1, 0.6));
+  top.position.copy(b.pos).add(new THREE.Vector3(0, 1.1, 0.6));
   const target = player.pos.clone(); target.y = 1.1;
   const vel = target.sub(top.position).normalize().multiplyScalar(8.6);
   if (angleOff) vel.applyAxisAngle(new THREE.Vector3(0, 1, 0), angleOff);
   scene.add(top);
-  projectiles.push({ mesh: top, vel, spin: 22, kind: 'top', life: 4, dmg: bossCfg.rageDmg });
+  projectiles.push({ mesh: top, vel, spin: 22, kind: 'top', life: 4, dmg: b.cfg.rageDmg });
 }
-function fireUlt() {
+function fireUlt(b) {
   const id = fightId;
-  const later = (ms, fn) => setTimeout(() => { if (id === fightId && !ended) fn(); }, ms);
-  const kind = bossCfg.ultKind;
+  const later = (ms, fn) => setTimeout(() => { if (id === fightId && !ended && b.alive) fn(); }, ms);
+  const kind = b.cfg.ultKind;
   if (kind === 'tornado') {
-    // WindSon 實驗旋風：8 張卷由左掃到右
     for (let i = 0; i < 8; i++)
-      later(i * 110, () => throwPaper(-0.38 + i * 0.11, 1.02, { tint: 0xd8f3dc }));
+      later(i * 110, () => throwPaper(b, -0.38 + i * 0.11, 1.02, { tint: 0xd8f3dc }));
   } else if (kind === 'top') {
-    [-0.22, 0, 0.22].forEach((a, i) => later(i * 260, () => throwTop(a)));
+    [-0.22, 0, 0.22].forEach((a, i) => later(i * 260, () => throwTop(b, a)));
   } else if (kind === 'paperRain') {
-    // Mrs Lee 0 分測驗卷雨：兩波闊扇，中間留空位
     const wave = () => [-0.42, -0.28, -0.14, 0.14, 0.28, 0.42]
-      .forEach((a) => throwPaper(a, 0.94, { tint: 0xffe3e3 }));
+      .forEach((a) => throwPaper(b, a, 0.94, { tint: 0xffe3e3 }));
     wave(); later(650, wave);
   } else {
-    // Billy「掙扎！罰抄三次」：三波三張扇，每波重新瞄準
     const wave = () => [-0.17, 0, 0.17]
-      .forEach((a) => throwPaper(a, 1.0, { tint: 0xfff3cd }));
+      .forEach((a) => throwPaper(b, a, 1.0, { tint: 0xfff3cd }));
     wave(); later(480, wave); later(960, wave);
   }
-  callbacks.onHud({ bossThrow: true });
+  callbacks.onHud({ bossThrow: true, bossShort: b.cfg.short, bossLine: bossLine(b) });
 }
-function firePending() {
-  const kind = boss.pending && boss.pending.kind;
-  boss.pending = null; boss.windup = 0; boss.windupTotal = 0;
+function firePending(b) {
+  const kind = b.pending && b.pending.kind;
+  b.pending = null; b.windup = 0; b.windupTotal = 0;
+  if (!b.alive) return;
   if (kind === 'fan') {
-    [-0.16, 0, 0.16].forEach((a) => throwPaper(a, 0.96));
+    [-0.16, 0, 0.16].forEach((a) => throwPaper(b, a, 0.96));
   } else if (kind === 'nova') {
-    [-0.30, -0.15, 0, 0.15, 0.30].forEach((a) => throwPaper(a, 0.92));
+    [-0.30, -0.15, 0, 0.15, 0.30].forEach((a) => throwPaper(b, a, 0.92));
   } else if (kind === 'ult') {
-    fireUlt();
+    fireUlt(b);
   }
 }
 
@@ -632,90 +702,110 @@ function loop() {
   if (muzzleGlow && muzzleGlow.material && muzzleGlow.material.opacity > 0)
     muzzleGlow.material.opacity = Math.max(0, muzzleGlow.material.opacity - dt * 11);
 
-  // Boss AI v0.17: fast strafe + dash + patterned attacks + anti-camp
-  if (billy && !ended) {
-    const ph = boss.phase;
-    boss.strafeTimer -= dt;
-    if (boss.strafeTimer <= 0) {
-      boss.strafeTimer = Math.max(0.55, 1.5 - ph * 0.28) * (0.7 + Math.random() * 0.7);
-      billyTarget.set((Math.random() - 0.5) * 14.5, 0, -5.8 - Math.random() * 5.2);
-    }
-    /* telegraphed side-dash / reposition */
-    boss.dashTimer -= dt;
-    if (boss.dashTimer <= 0 && boss.dashing <= 0 && !(boss.pending && boss.pending.kind === 'ult')) {
-      boss.dashing = 0.42;
-      boss.dashTimer = Math.max(2.2, 4.6 - ph * 0.7) * (0.8 + Math.random() * 0.5);
-      const side = Math.random() < 0.5 ? -1 : 1;
-      billyTarget.set(THREE.MathUtils.clamp(billyPos.x + side * (5 + Math.random() * 3.5), -7.6, 7.6),
-        0, -6 - Math.random() * 4.5);
-      callbacks.onHud({ telegraph: '💨 老師閃開咗！' });
-    }
-    const dir = billyTarget.clone().sub(billyPos); dir.y = 0;
-    const dist = dir.length();
-    if (dist > 0.15) {
-      dir.normalize();
-      const base = boss.rage ? bossCfg.rageSpeed : bossCfg.moveSpeed;
-      const sp = base * (1 + ph * 0.13) * (boss.dashing > 0 ? 2.6 : 1);
-      billyPos.addScaledVector(dir, dt * Math.min(sp, dist / Math.max(dt, 0.001)));
-    }
-    if (boss.dashing > 0) boss.dashing -= dt;
-    billy.position.copy(billyPos);
-    billy.position.y = Math.abs(Math.sin(t * (7 + ph * 1.6))) * 0.06;
-    billy.rotation.y = Math.atan2(player.pos.x - billyPos.x, player.pos.z - billyPos.z);
-    if (billySprite) {
-      const pulse = boss.windup > 0 ? 1 + Math.sin(t * 26) * (boss.pending && boss.pending.kind === 'ult' ? 0.11 : 0.05) : 1;
-      billySprite.scale.setScalar(pulse);
-      billySprite.material.color.set(boss.windup > 0 ? 0xffbbbb : 0xffffff);
-    }
-    /* wind-up telegraph ring under boss, then fire the pattern */
-    if (telegraphRing) {
-      telegraphRing.position.x = billyPos.x; telegraphRing.position.z = billyPos.z;
-      telegraphRing.material.opacity = boss.windup > 0 ? 0.85 : Math.max(0, telegraphRing.material.opacity - dt * 3);
-      const rs = boss.windup > 0 ? 1 + (1 - boss.windup / (boss.windupTotal || 0.55)) * (boss.pending && boss.pending.kind === 'ult' ? 2.2 : 0.5) : 1;
-      telegraphRing.scale.set(rs, rs, 1);
-    }
-    if (boss.pending) {
-      boss.windup -= dt;
-      if (boss.windup <= 0) firePending();
-    } else {
-      boss.throwTimer -= dt;
-      if (boss.throwTimer <= 0) {
-        const baseMs = boss.rage ? bossCfg.rageThrowMs : bossCfg.throwMs;
-        boss.throwTimer = baseMs / 1000 * (1 - ph * 0.09) * (0.85 + Math.random() * 0.35);
-        bossAttack();
+  // Boss AI: each teacher strafes/dashes/attacks independently (v0.22.21)
+  if (!ended) {
+    for (const b of bosses) {
+      if (!b.group) continue;
+      if (!b.alive) {
+        b.group.rotation.x = Math.max(-Math.PI / 2, b.group.rotation.x - dt * 3);
+        continue;
       }
-    }
-    /* anti-camp: stay close too long -> telegraphed shockwave knockback */
-    boss.shockCd -= dt;
-    const pdist = Math.hypot(player.pos.x - billyPos.x, player.pos.z - billyPos.z);
-    if (pdist < 3.6 && boss.shockCd <= 0) {
-      boss.campTimer += dt;
-      if (boss.campTimer > 1.1) {
-        boss.campTimer = 0; boss.shockCd = 4;
-        if (shockRing) {
-          shockRing.position.x = billyPos.x; shockRing.position.z = billyPos.z;
-          shockRing.scale.set(0.4, 0.4, 1); shockRing.material.opacity = 0.95;
+      checkUlt(b); // retry after global ult cooldown
+      const ph = b.phase;
+      b.strafeTimer -= dt;
+      if (b.strafeTimer <= 0) {
+        b.strafeTimer = Math.max(0.55, 1.5 - ph * 0.28) * (0.7 + Math.random() * 0.7);
+        b.target.set((Math.random() - 0.5) * 14.5, 0, -5.8 - Math.random() * 5.2);
+      }
+      b.dashTimer -= dt;
+      if (b.dashTimer <= 0 && b.dashing <= 0 && !(b.pending && b.pending.kind === 'ult')) {
+        b.dashing = 0.42;
+        b.dashTimer = Math.max(2.2, 4.6 - ph * 0.7) * (0.8 + Math.random() * 0.5);
+        const side = Math.random() < 0.5 ? -1 : 1;
+        b.target.set(THREE.MathUtils.clamp(b.pos.x + side * (5 + Math.random() * 3.5), -7.6, 7.6),
+          0, -6 - Math.random() * 4.5);
+        callbacks.onHud({ telegraph: '💨 ' + b.cfg.short + ' 閃開咗！' });
+      }
+      const dir = b.target.clone().sub(b.pos); dir.y = 0;
+      const dist = dir.length();
+      if (dist > 0.15) {
+        dir.normalize();
+        const base = b.rage ? b.cfg.rageSpeed : b.cfg.moveSpeed;
+        const sp = base * (1 + ph * 0.13) * (b.dashing > 0 ? 2.6 : 1);
+        b.pos.addScaledVector(dir, dt * Math.min(sp, dist / Math.max(dt, 0.001)));
+      }
+      /* separation: teachers don't stack into one sprite */
+      for (const o of bosses) {
+        if (o === b || !o.alive) continue;
+        const dx = b.pos.x - o.pos.x, dz = b.pos.z - o.pos.z;
+        const d = Math.hypot(dx, dz);
+        if (d > 0.01 && d < 2.3) {
+          b.pos.x += dx / d * (2.3 - d) * 0.5;
+          b.pos.z += dz / d * (2.3 - d) * 0.5;
         }
-        callbacks.onHud({ telegraph: '💥 唔好黐咁埋！' });
-        const away = player.pos.clone().sub(billyPos); away.y = 0;
-        if (away.lengthSq() < 0.01) away.set(0, 0, 1);
-        away.normalize();
-        player.pos.addScaledVector(away, 3.4);
-        player.pos.x = THREE.MathUtils.clamp(player.pos.x, -ARENA.x, ARENA.x);
-        player.pos.z = THREE.MathUtils.clamp(player.pos.z, ARENA.zMin, ARENA.zMax);
-        prevPlayerPos.copy(player.pos);
-        if (grounded) { vy = 3.4; grounded = false; jumps = 1; }
-        hurtPlayer(Math.round(bossCfg.throwDmg * 0.75));
       }
-    } else boss.campTimer = Math.max(0, boss.campTimer - dt * 2);
+      b.pos.x = THREE.MathUtils.clamp(b.pos.x, -7.8, 7.8);
+      b.pos.z = THREE.MathUtils.clamp(b.pos.z, -11.2, -3.8);
+      if (b.dashing > 0) b.dashing -= dt;
+      b.group.position.copy(b.pos);
+      b.group.position.y = Math.abs(Math.sin(t * (7 + ph * 1.6) + b.slot)) * 0.06;
+      b.group.rotation.y = Math.atan2(player.pos.x - b.pos.x, player.pos.z - b.pos.z);
+      if (b.sprite) {
+        const pulse = b.windup > 0 ? 1 + Math.sin(t * 26) * (b.pending && b.pending.kind === 'ult' ? 0.11 : 0.05) : 1;
+        b.sprite.scale.setScalar(pulse);
+        b.sprite.material.color.set(b.windup > 0 ? 0xffbbbb : 0xffffff);
+      }
+      if (b.ring) {
+        b.ring.position.x = b.pos.x; b.ring.position.z = b.pos.z;
+        b.ring.material.opacity = b.windup > 0 ? 0.85 : Math.max(0, b.ring.material.opacity - dt * 3);
+        const rs = b.windup > 0 ? 1 + (1 - b.windup / (b.windupTotal || 0.55)) * (b.pending && b.pending.kind === 'ult' ? 2.2 : 0.5) : 1;
+        b.ring.scale.set(rs, rs, 1);
+      }
+      if (b.pending) {
+        b.windup -= dt;
+        if (b.windup <= 0) firePending(b);
+      } else {
+        b.throwTimer -= dt;
+        if (b.throwTimer <= 0) {
+          const baseMs = b.rage ? b.cfg.rageThrowMs : b.cfg.throwMs;
+          b.throwTimer = baseMs / 1000 * (1 - ph * 0.09) * (0.85 + Math.random() * 0.35);
+          bossAttack(b);
+        }
+      }
+      /* anti-camp per teacher */
+      b.shockCd -= dt;
+      const pdist = Math.hypot(player.pos.x - b.pos.x, player.pos.z - b.pos.z);
+      if (pdist < 3.6 && b.shockCd <= 0) {
+        b.campTimer += dt;
+        if (b.campTimer > 1.1) {
+          b.campTimer = 0; b.shockCd = 4;
+          if (shockRing) {
+            shockRing.position.x = b.pos.x; shockRing.position.z = b.pos.z;
+            shockRing.scale.set(0.4, 0.4, 1); shockRing.material.opacity = 0.95;
+          }
+          callbacks.onHud({ telegraph: '💥 唔好黐 ' + b.cfg.short + ' 咁埋！' });
+          const away = player.pos.clone().sub(b.pos); away.y = 0;
+          if (away.lengthSq() < 0.01) away.set(0, 0, 1);
+          away.normalize();
+          player.pos.addScaledVector(away, 3.4);
+          player.pos.x = THREE.MathUtils.clamp(player.pos.x, -ARENA.x, ARENA.x);
+          player.pos.z = THREE.MathUtils.clamp(player.pos.z, ARENA.zMin, ARENA.zMax);
+          prevPlayerPos.copy(player.pos);
+          if (grounded) { vy = 3.4; grounded = false; jumps = 1; }
+          hurtPlayer(Math.round(b.cfg.throwDmg * 0.75));
+        }
+      } else b.campTimer = Math.max(0, b.campTimer - dt * 2);
+    }
     if (shockRing && shockRing.material.opacity > 0) {
       const ss = shockRing.scale.x + dt * 9;
       shockRing.scale.set(ss, ss, 1);
       shockRing.material.opacity = Math.max(0, shockRing.material.opacity - dt * 2.2);
     }
   }
-  if (ended && billy && boss.hp <= 0) {
-    billy.rotation.x = Math.max(-Math.PI / 2, billy.rotation.x - dt * 3);
+  if (ended) {
+    for (const b of bosses)
+      if (!b.alive && b.group)
+        b.group.rotation.x = Math.max(-Math.PI / 2, b.group.rotation.x - dt * 3);
   }
 
   // projectiles
@@ -762,17 +852,32 @@ function resetFight() {
   if (reloadTimer) { clearTimeout(reloadTimer); reloadTimer = null; }
   ended = false;
   player = { pos: new THREE.Vector3(0, 1.65, 8.5), yaw: 0, pitch: 0, hp: bossCfg.playerHp || 100 };
-  boss = { hp: bossCfg.hp, maxHp: bossCfg.hp, throwTimer: 1.9, strafeTimer: 0, rage: false,
-    phase: 0, attackCount: 0, dashTimer: 4.5, dashing: 0, windup: 0, windupTotal: 0,
-    pending: null, campTimer: 0, shockCd: 0, ultStage: 0 };
+  const cfgs = (bossCfgs && bossCfgs.length ? bossCfgs : [bossCfg]).slice(0, 4);
+  ensureExtraBosses(cfgs.length);
+  const spawns = SPAWNS[cfgs.length] || SPAWNS[1];
+  lastUltAt = -99;
+  bosses = cfgs.map((cfg, i) => {
+    const group = i === 0 ? billy : extraBosses[i - 1].group;
+    const sprite = i === 0 ? billySprite : extraBosses[i - 1].sprite;
+    const ring = i === 0 ? telegraphRing : extraBosses[i - 1].ring;
+    const b = { cfg, slot: i, alive: true,
+      hp: cfg.hp, maxHp: cfg.hp,
+      pos: new THREE.Vector3(spawns[i][0], 0, spawns[i][1]),
+      target: new THREE.Vector3(spawns[i][0], 0, spawns[i][1]),
+      group, sprite, ring,
+      throwTimer: 1.9 + i * 0.85, strafeTimer: i * 0.4, rage: false, phase: 0,
+      attackCount: 0, dashTimer: 4.5 + i * 1.3, dashing: 0, windup: 0,
+      windupTotal: 0, pending: null, campTimer: 0, shockCd: 0, ultStage: 0 };
+    if (sprite) { sprite.userData = sprite.userData || {}; sprite.userData.bossRef = b; sprite.scale.setScalar(1);
+      sprite.material.color.set(0xffffff); }
+    if (group) { group.rotation.set(0, 0, 0); group.position.copy(b.pos); group.visible = true; }
+    if (ring) ring.material.opacity = 0;
+    return b;
+  });
+  boss = bosses[0];
+  billyPos = bosses[0].pos; billyTarget = bosses[0].target;
   playerVel.set(0, 0, 0); prevPlayerPos.copy(player.pos);
-  if (telegraphRing) telegraphRing.material.opacity = 0;
   if (shockRing) shockRing.material.opacity = 0;
-  if (billySprite) billySprite.scale.setScalar(1);
-  billyPos.set(0, 0, -9);
-  billyTarget.set(0, 0, -9);
-  if (billy) { billy.rotation.set(0, 0, 0); billy.position.copy(billyPos); }
-  if (billySprite) billySprite.material.color.set(0xffffff);
   projectiles.forEach((p) => scene.remove(p.mesh));
   projectiles = [];
   tracers.forEach((tr) => scene.remove(tr.line));
@@ -797,16 +902,23 @@ window.AcmeBoss = {
     if (opts && opts.weapon) weapon = Object.assign({}, weapon, opts.weapon);
     if (opts && opts.melee) melee = Object.assign({}, melee, opts.melee);
     if (opts && opts.boss) bossCfg = Object.assign({}, bossCfg, opts.boss);
+    bossCfgs = (opts && opts.bosses && opts.bosses.length)
+      ? opts.bosses.map((c) => Object.assign({}, bossCfg, c)) : null;
+    if (bossCfgs) bossCfg = Object.assign({}, bossCfg, bossCfgs[0]);
     await init();
     if (boardFaceMesh) {
       boardFaceMesh.material.map = makeBoardTexture();
       boardFaceMesh.material.needsUpdate = true;
     }
+    ensureExtraBosses(bossCfgs ? bossCfgs.length : 1);
     await setBossSprite(bossCfg.spriteUrl);
+    if (bossCfgs)
+      await Promise.all(bossCfgs.slice(1).map((c, i) =>
+        setSprite(extraBosses[i] && extraBosses[i].sprite, c.spriteUrl)));
     if (gunGroup) gunGroup.children[0].material = mat(weapon.color, 0.5);
     resize();
     resetFight();
-    callbacks.onHud({ bossHp: boss.hp, bossMax: boss.maxHp, playerHp: player.hp, playerMax: bossCfg.playerHp || 100, ammo, mag: weapon.mag, reloading: false });
+    bossHud({ playerHp: player.hp, playerMax: bossCfg.playerHp || 100, ammo, mag: weapon.mag, reloading: false });
     clock.start(); // elapsedTime -> 0; lastShot already reset in resetFight()
     if (!raf) loop();
     return ready;
@@ -816,9 +928,14 @@ window.AcmeBoss = {
   _test: {
     shoot: (t) => shoot(t), jump: () => jump(),
     endBattle: (won) => endBattle(won),
+    damageBoss: (i, dmg) => bosses[i] && damageBoss(bosses[i], dmg),
     setElapsed: (t) => { if (clock) clock.elapsedTime = t; },
     state: () => ({ ammo, firing, ended, lastShot, reloading,
-      playerHp: player.hp, bossHp: boss.hp, phase: boss.phase, ultStage: boss.ultStage, jumps,
-      projectiles: projectiles.length, pending: !!boss.pending }),
+      playerHp: player.hp, bossHp: totalBossHp(), bossMax: totalBossMax(),
+      phase: boss.phase, ultStage: boss.ultStage, jumps,
+      remaining: aliveBosses().length,
+      bosses: bosses.map((b) => ({ short: b.cfg.short, hp: b.hp, maxHp: b.maxHp,
+        alive: b.alive, phase: b.phase, ultStage: b.ultStage, pending: !!b.pending })),
+      projectiles: projectiles.length, pending: bosses.some((b) => !!b.pending) }),
   },
 };

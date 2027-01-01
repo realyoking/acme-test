@@ -74,7 +74,7 @@ const THREE = {
   PCFSoftShadowMap: 1, ACESFilmicToneMapping: 1, SRGBColorSpace: 'srgb',
   DoubleSide: 2, RepeatWrapping: 1,
   MathUtils: { clamp: (v, a, b) => Math.max(a, Math.min(b, v)) },
-  Raycaster: class { set() {} intersectObject() { return []; } },
+  Raycaster: class { set() {} intersectObject() { return []; } intersectObjects() { return []; } },
   TextureLoader: class { async loadAsync() {
     return { image: { width: 100, height: 200 } }; } },
 };
@@ -144,8 +144,25 @@ fire(); frame(); release();
 const s3 = B._test.state();
 console.log('fight3 (after win) ammo:', s3.ammo, 'onWin:', won);
 
+// v0.22.21 multi-teacher: 2 bosses, kill one -> fight continues, kill both -> win
+const wonBeforeMulti = won;
+await B.start({ ...opts, bosses: [
+  { short: 'Billy', hp: 100, spriteUrl: 'a.webp', ultKind: 'struggle', ultName: 'u1', ultLine: 'l1', lines: ['x'] },
+  { short: 'WindSon', hp: 200, spriteUrl: 'b.webp', ultKind: 'tornado', ultName: 'u2', ultLine: 'l2', lines: ['y'] },
+]});
+const m0 = B._test.state();
+B._test.damageBoss(0, 999);
+const m1 = B._test.state();
+B._test.damageBoss(1, 999);
+const m2 = B._test.state();
+await sleep(1000);
+console.log('multi:', m0.remaining, m0.bosses, '->', m1.remaining, m1.ended, '->', m2.remaining, m2.ended, 'won', won);
+
 let fail = 0;
-if (won !== 1 || s3.ammo !== 11) { console.log('FAIL win->restart shoot'); fail++; }
+if (m0.remaining !== 2 || m0.bossHp !== 300) { console.log('FAIL multi start'); fail++; }
+if (m1.remaining !== 1 || m1.ended) { console.log('FAIL multi one down continues'); fail++; }
+if (m2.remaining !== 0 || !m2.ended || won !== wonBeforeMulti + 1) { console.log('FAIL multi win'); fail++; }
+if (wonBeforeMulti !== 1 || s3.ammo !== 11) { console.log('FAIL win->restart shoot'); fail++; }
 if (a1 !== 11) { console.log('FAIL fight1 shoot'); fail++; }
 if (lost !== 1) { console.log('FAIL onLose'); fail++; }
 if (s2.ammo !== 11) { console.log('FAIL fight2 shoot dead (ammo ' + s2.ammo + ')'); fail++; }

@@ -11,7 +11,7 @@
    (Cache-Control: max-age=600) and in-app browsers may ignore hard refresh,
    so dih still saw v0.21.12 after v0.22.0 shipped. Check version.json
    no-store on load; if it differs, reload once with a cache-busting ?v=. */
-window.ACME_VERSION='0.22.20';
+window.ACME_VERSION='0.22.21';
 (function(){try{
   if(sessionStorage.getItem('acmeVerTried')===window.ACME_VERSION)return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'})
@@ -693,6 +693,21 @@ document.addEventListener('DOMContentLoaded',function(){
     background:linear-gradient(180deg,#ffd34d,#ff9500);color:#3a2400;font-weight:900;
     font-size:20px;padding:15px 52px;cursor:pointer;box-shadow:0 6px 0 #8a5a00}
   #loadoutStart:active{transform:translateY(4px)}
+  /* v0.22.21 multi-teacher mode selector */
+  .boss-mode-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;
+    max-width:820px;margin:0 auto}
+  .boss-mode-btn{border:4px solid transparent;border-radius:18px;padding:12px 4px 10px;
+    cursor:pointer;text-align:center;color:#fff;font-family:inherit;
+    background:linear-gradient(180deg,#5a6b84,#3c4a61);transition:transform .1s}
+  .boss-mode-btn:active{transform:scale(.96)}
+  .boss-mode-btn.sel{border-color:#fff;background:linear-gradient(180deg,#f5b301,#b57a00);
+    box-shadow:0 0 0 3px rgba(255,255,255,.35),0 14px 30px rgba(0,0,0,.45)}
+  .boss-mode-btn:disabled{opacity:.45;cursor:default;filter:saturate(.3)}
+  .boss-mode-btn b{display:block;font-size:19px}
+  .boss-mode-btn small{display:block;font-size:11.5px;font-weight:700;
+    color:rgba(255,255,255,.9);margin-top:3px;line-height:1.4}
+  #bossModeNote{text-align:center;color:#bcd2ff;font-weight:700;font-size:13px;
+    margin:10px auto 0;max-width:820px;line-height:1.55}
   /* layout editor */
   #layoutBar{position:absolute;z-index:9;left:50%;transform:translateX(-50%);
     top:calc(14px + env(safe-area-inset-top));width:min(94vw,560px);display:none;
@@ -1238,7 +1253,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="settings-row" id="accountRow" style="display:none"><span class="k">校長帳號</span><span class="v" id="accountName"></span></div>
     <button class="settings-row" id="versionSwitchBtn" type="button">
       <span class="k">版本<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">撳一下切換版本（測試版專用）</small></span>
-      <span class="gfx-pill">v0.22.20 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="gfx-pill">v0.22.21 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
     <div id="versionList" style="display:none;flex-direction:column;gap:8px;margin:2px 0 10px"></div>
     <script>
@@ -1252,7 +1267,8 @@ document.addEventListener('DOMContentLoaded',function(){
       if(!btn||!list)return;
       var root=location.pathname.replace(/versions\/v[^/]+\/(index\.html)?$/,'').replace(/index\.html$/,'');
       if(root.slice(-1)!=='/')root+='/';
-      var fallback=[{version:'0.22.20',label:'v0.22.20（最新測試版）',path:'./'},
+      var fallback=[{version:'0.22.21',label:'v0.22.21（最新測試版）',path:'./'},
+        {version:'0.22.20',label:'v0.22.20（測試版）',path:'versions/v0.22.20/'},
         {version:'0.22.19',label:'v0.22.19（測試版）',path:'versions/v0.22.19/'},
         {version:'0.22.18',label:'v0.22.18（測試版）',path:'versions/v0.22.18/'},
         {version:'0.22.17',label:'v0.22.17（測試版）',path:'versions/v0.22.17/'},
@@ -1323,7 +1339,7 @@ document.addEventListener('DOMContentLoaded',function(){
   </div>
 </div>
 <script>
-/* v0.22.20 weapons; v0.22.19: first-open 「今次改咗咩」 popup + one-tap bug report.
+/* v0.22.21 multi-teacher Boss mode; v0.22.20 weapons; v0.22.19: first-open 「今次改咗咩」 popup + one-tap bug report.
    Popup shows once per build version (localStorage key per version, so the
    next build pops again); dismissible via button or backdrop. Bug report
    copies a ready-to-paste text with build version + device info — no
@@ -1331,15 +1347,15 @@ document.addEventListener('DOMContentLoaded',function(){
 window.ACME_WHATS_NEW={
   version:window.ACME_VERSION,
   changes:[
-    '武器店加咗 5 把新主武器：🎨彩色筆散射 $2,800／🖊️螢光筆衝鋒槍 $7,500／📎釘書機爆裂槍 $12,000／🧮計算機電磁炮 $16,000／👑黃金鋼筆加農炮 $25,000',
-    '武器店而家跟價錢排，由平到貴一目了然（總共 10 把主武器）',
-    '新武器各有打法：散射近身、電磁炮爆頭 120、黃金鋼筆又快又重'
+    '⚔️ Boss 戰新模式：入戰前（揀武器畫面）可以揀一次打 1／2／3／4 位老師！打贏過嘅老師會嚟助拳（未打贏任何老師就先 1v1），人數越多每位老師血同傷害越低、出手越慢，你血量同獎勵越高，唔會冇得打',
+    '🔫 上個版新武器再講一次：武器店有 10 把主武器，新加 🎨彩色筆散射 $2,800／🖊️螢光筆衝鋒槍 $7,500／📎釘書機爆裂槍 $12,000／🧮計算機電磁炮 $16,000（傷害 72·爆頭 120）／👑黃金鋼筆加農炮 $25,000（傷害 45·爆頭 70）',
+    '武器卡面而家全部寫明傷害同爆頭數字，同實際數值對版（黃金鋼筆係傷害 45·爆頭 70）'
   ],
   checklist:[
-    '校簿 → 武器：係咪見到 10 把武器，新嗰 5 把價錢啱唔啱？',
-    '買一把新武器（或者睇下買唔起時有冇變灰），裝備後入 Boss 戰射唔射到？',
-    '散射武器（彩色筆／釘書機）一次係咪出多粒？電磁炮爆頭傷害有冇大好多？',
-    '舊武器（鉛筆槍等）仲用唔用到？之前買咗嘅武器有冇唔見？'
+    '入 Boss 戰 → 揀武器畫面：見唔見到「一次打幾多位老師」1／2／3／4 掣？未解鎖嘅有冇變灰＋寫明點解鎖？',
+    '揀 2 位（或 4 位）開戰：係咪真係有幾位老師一齊出現、各自走位掟卷？打低一位有冇提示仲剩幾位？',
+    '多人模式會唔會太難／太易？幾位老師大招係咪唔會同一時間齊齊爆？',
+    '贏咗多人模式獎勵有冇多咗？武器店黃金鋼筆卡面係咪寫傷害 45·爆頭 70？'
   ]
 };
 window.acmeWhatsNewKey=function(v){return 'acmeWhatsNewSeen:'+v;};
@@ -1760,6 +1776,9 @@ window.acmeBugReportText=function(info){
   <div id="loadout">
     <h2>⚔️ 揀武器</h2>
     <p class="sub" id="loadoutSub">揀一把主武器，同 Billy Au 決一死戰</p>
+    <h3>⚔️ 一次打幾多位老師？</h3>
+    <div class="boss-mode-grid" id="bossModeGrid"></div>
+    <p id="bossModeNote"></p>
     <h3>主武器 PRIMARY</h3>
     <div class="weapon-grid" id="primaryGrid"></div>
     <button id="loadoutStart">開戰！</button>
@@ -1786,7 +1805,7 @@ window.acmeBugReportText=function(info){
 <script type="module" src="students.js?v=0.16.0"></script>
 <script type="module" src="school3d.js?v=0.22.12"></script>
 <script type="module" src="tycoon3d.js?v=0.22.12"></script>
-<script type="module" src="boss3d.js?v=0.22.12"></script>
+<script type="module" src="boss3d.js?v=0.22.21"></script>
 <script type="module" src="street.js?v=0.22.12"></script>
 <script type="module" src="auth.js?v=0.22.12"></script>
 <script>
@@ -3356,7 +3375,19 @@ window.acmeBugReportText=function(info){
        text:'嚟啦 '+t.short+'！贏咗你，你就要嚟我度教書！',end:true}
     ];
   }
-  function bossWinScript(t,first,reward){
+  function bossWinScript(t,first,reward,team){
+    if(team&&team.length>1){
+      var names=team.map(function(x){return x.short;}).join('、');
+      return [
+        {who:'narrator',bg:'assets/bg-starter.webp',fade:true,
+         text:names+' 全部倒下喇……'+team.length+' 位老師一齊上都打唔贏你！'},
+        {who:t.id,img:bossAvatar(t),text:'如是者……'+team.length+' 個打一個都輸，我哋認輸。'},
+        {who:'narrator',text:'多人模式大勝！獎勵 $'+reward+
+          (first?'。'+t.name+' 而家可以去校簿「員工」頁請喇！':'。')},
+        {who:'student',img:'assets/char-student-idea.webp',
+         text:'補習社帝國，邊個嚟都唔驚！',end:true}
+      ];
+    }
     if(t.id==='billy'&&first)return BOSS_WIN;
     var img=bossAvatar(t);
     var line={
@@ -3398,23 +3429,72 @@ window.acmeBugReportText=function(info){
       if(!beaten(NAMED_TEACHERS[i].id))return NAMED_TEACHERS[i];
     return null;
   }
+  /* v0.22.21 multi-teacher mode (handteacher6): choose 1/2/3/4 teachers at
+     once in the loadout screen. Extra teachers are ones already beaten
+     (they come to help the lead), so progression/hiring gates can't be
+     skipped. More teachers = each one weaker/slower, player tougher,
+     reward bigger — hard, never impossible. */
+  var bossCount=1;
+  try{bossCount=Math.max(1,Math.min(4,parseInt(localStorage.getItem('acme-boss-count'),10)||1));}catch(e){}
+  var BOSS_MODE_SCALE={
+    1:{hp:1,dmg:1,throwMs:1,speed:1,playerHp:0,bonus:1},
+    2:{hp:0.72,dmg:0.78,throwMs:1.35,speed:0.95,playerHp:25,bonus:1.15},
+    3:{hp:0.58,dmg:0.66,throwMs:1.6,speed:0.9,playerHp:40,bonus:1.3},
+    4:{hp:0.48,dmg:0.56,throwMs:1.85,speed:0.88,playerHp:55,bonus:1.45}};
+  window.acmeBossModeScale=BOSS_MODE_SCALE;
+  window.acmeBossModeReward=function(leadReward,extraRewards,count){
+    var sum=leadReward+extraRewards.reduce(function(a,b){return a+b;},0);
+    return Math.round(sum*BOSS_MODE_SCALE[count].bonus);};
+  function bossTeam(t,count){
+    var extras=NAMED_TEACHERS.filter(function(x){return x.id!==t.id&&beaten(x.id);});
+    return [t].concat(extras).slice(0,Math.max(1,Math.min(4,count)));
+  }
+  function maxBossCount(t){return bossTeam(t,4).length;}
+  function bossModeReward(t,count){
+    var team=bossTeam(t,count);
+    return window.acmeBossModeReward(
+      beaten(t.id)?t.rematchReward:t.reward,
+      team.slice(1).map(function(x){return x.rematchReward;}),team.length);
+  }
+  function bossCfgFor(x,scale,playerHp){
+    return {id:x.id,name:x.name,short:x.short,lines:x.lines,
+      hp:Math.round(x.hp*scale.hp),
+      throwDmg:Math.max(1,Math.round(x.throwDmg*scale.dmg)),
+      rageDmg:Math.max(1,Math.round(x.rageDmg*scale.dmg)),
+      moveSpeed:x.moveSpeed*scale.speed,rageSpeed:x.rageSpeed*scale.speed,
+      throwMs:Math.round(x.throwMs*scale.throwMs),
+      rageThrowMs:Math.round(x.rageThrowMs*scale.throwMs),
+      playerHp:playerHp,spriteUrl:bossAvatar(x),
+      ultKind:x.ultKind,ultName:x.ultName,ultLine:x.ultLine,
+      boardTitle:x.boardTitle,boardSub:x.boardSub,boardFoot:x.boardFoot};
+  }
+  function updateLoadoutSub(){
+    var t=currentBoss,team=bossTeam(t,bossCount);
+    document.getElementById('loadoutSub').textContent=team.length>1
+      ?'揀一把主武器，一次過打 '+team.length+' 位老師：'+
+        team.map(function(x){return x.short;}).join(' + ')
+      :'揀一把主武器，同 '+t.name+' 決一死戰';
+  }
   function startBossFight(){
     var t=currentBoss;
+    bossCount=Math.min(bossCount,maxBossCount(t));
+    var team=bossTeam(t,bossCount),scale=BOSS_MODE_SCALE[team.length];
+    var playerHp=(t.playerHp||100)+scale.playerHp;
     stopTycoonTimers();
     bossEl.classList.add('show'); bossEl.setAttribute('aria-hidden','false');
-    document.getElementById('bossTitle').textContent='⚔️ '+t.name+' · '+t.subject+'老師';
-    document.getElementById('bossPhase').textContent='';
+    document.getElementById('bossTitle').textContent=team.length>1
+      ?'⚔️ 1 打 '+team.length+'：'+team.map(function(x){return x.short;}).join(' + ')
+      :'⚔️ '+t.name+' · '+t.subject+'老師';
+    document.getElementById('bossPhase').textContent=
+      team.length>1?'仲剩 '+team.length+' 位老師':'';
     bossSay(t.short+'：'+t.lines[0]);
     var tries=0;
     (function waitBoss(){
       if(window.AcmeBoss){
         window.AcmeBoss.start({
           weapon:selPrimary.stats, melee:selMelee.stats,
-          boss:{hp:t.hp,throwDmg:t.throwDmg,rageDmg:t.rageDmg,
-            moveSpeed:t.moveSpeed,rageSpeed:t.rageSpeed,
-            throwMs:t.throwMs,rageThrowMs:t.rageThrowMs,playerHp:t.playerHp||100,
-            spriteUrl:bossAvatar(t),ultKind:t.ultKind,ultName:t.ultName,ultLine:t.ultLine,boardTitle:t.boardTitle,
-            boardSub:t.boardSub,boardFoot:t.boardFoot},
+          boss:bossCfgFor(t,scale,playerHp),
+          bosses:team.map(function(x){return bossCfgFor(x,scale,playerHp);}),
           onHud:function(h){
             if(h.bossHp!==undefined)
               document.getElementById('bossHpFill').style.width=(h.bossHp/h.bossMax*100)+'%';
@@ -3445,12 +3525,17 @@ window.acmeBugReportText=function(info){
               bossSay('俾測驗卷打中！走位呀！');
             }
             if(h.bossThrow&&Math.random()<0.5)
-              bossSay(t.short+'：'+t.lines[Math.floor(Math.random()*t.lines.length)]);
+              bossSay((h.bossShort||t.short)+'：'+(h.bossLine||t.lines[0]));
+            if(h.remaining!==undefined&&team.length>1&&!h.bossDown)
+              document.getElementById('bossPhase').textContent='仲剩 '+h.remaining+' 位老師';
+            if(h.bossDown)
+              document.getElementById('bossPhase').textContent=
+                h.remaining>0?'🎉 打低 '+h.bossDown+'！仲剩 '+h.remaining+' 位':'🎉 全部打低晒！';
             if(h.phase){
               document.getElementById('bossPhase').textContent=h.phase;
-              bossSay(t.short+'：'+t.lines[1]);
+              bossSay((h.bossShort||t.short)+'：'+(h.bossLine||t.lines[1]));
             }
-            if(h.ult){document.getElementById('bossPhase').textContent='💥 大招：'+h.ult;bossSay(t.short+'：'+(h.ultLine||h.ult));}
+            if(h.ult){document.getElementById('bossPhase').textContent='💥 大招：'+h.ult;bossSay((h.bossShort||t.short)+'：'+(h.ultLine||h.ult));}
             if(h.telegraph)bossSay(h.telegraph);
             if(h.rage){
               document.getElementById('bossPhase').textContent='🔥 掙扎模式';
@@ -3463,11 +3548,13 @@ window.acmeBugReportText=function(info){
             var first=!beaten(t.id);
             ty.beatenTeachers[t.id]=true;
             if(t.id==='billy')ty.bossWon=true;
-            var reward=first?t.reward:t.rematchReward;
+            var reward=window.acmeBossModeReward(
+              first?t.reward:t.rematchReward,
+              team.slice(1).map(function(x){return x.rematchReward;}),team.length);
             ty.coins+=reward; ty.earned+=reward;
             if(first&&t.id==='billy'&&!ty.items.trophy){ty.items.trophy=1;ty.itemLv.trophy=1;}
             saveTy(); renderTy();
-            startDialogue(bossWinScript(t,first,reward),'返去經營',function(){
+            startDialogue(bossWinScript(t,first,reward,team),'返去經營',function(){
               startTycoon(true);
               if(first)setTimeout(function(){
                 showToast('🎉 '+t.name+' 可以請喇！去校簿「員工」頁請佢');},600);
@@ -3488,9 +3575,9 @@ window.acmeBugReportText=function(info){
   function challengeBoss(t){
     currentBoss=t;
     stopTycoonTimers();
+    bossCount=Math.min(bossCount,maxBossCount(t));
     startDialogue(bossArrivalScript(t),'揀武器',function(){
-      document.getElementById('loadoutSub').textContent=
-        '揀一把主武器，同 '+t.name+' 決一死戰';
+      updateLoadoutSub();
       showLoadout();
     });
   }
@@ -3505,7 +3592,7 @@ window.acmeBugReportText=function(info){
       return;
     }
     // all beaten: rematch select
-    showEvent('⚔️ <b>再戰老師</b><br>四位老師都打贏晒，揀一位再戰啦！'+
+    showEvent('⚔️ <b>再戰老師</b><br>四位老師都打贏晒，揀一位做主將，入到去仲可以揀一次打幾多位！'+
       '<div class="ty-quiz-opts">'+NAMED_TEACHERS.map(function(x){
         return '<button data-boss="'+x.id+'">'+x.icon+' '+x.short+'</button>';}).join('')+'</div>');
     tyEvent.querySelectorAll('[data-boss]').forEach(function(b){
@@ -3522,25 +3609,25 @@ window.acmeBugReportText=function(info){
      Sustained DPS rises with price; headshot/pellets/spread keep roles distinct
      (scatter = close burst, sniper/calculator = precision, marker/goldpen = spray). */
   var PRIMARIES=[
-    {id:'pencil',price:0,icon:'✏️',name:'鉛筆槍',rar:'rar-common',desc:'均衡 · 射速中<br>傷害 14',
+    {id:'pencil',price:0,icon:'✏️',name:'鉛筆槍',rar:'rar-common',desc:'均衡 · 射速中<br>傷害 14 · 爆頭 26',
      stats:{dmg:14,headshot:26,rate:0.16,spread:0.014,pellets:1,mag:12,reloadTime:1100,color:0xffc400}},
-    {id:'chalk',price:2000,icon:'🖍️',name:'粉筆機關槍',rar:'rar-rare',desc:'射速超快<br>傷害 7 · 30 發',
+    {id:'chalk',price:2000,icon:'🖍️',name:'粉筆機關槍',rar:'rar-rare',desc:'射速超快 · 30 發<br>傷害 7 · 爆頭 12',
      stats:{dmg:7,headshot:12,rate:0.075,spread:0.03,pellets:1,mag:30,reloadTime:1400,color:0xffffff}},
-    {id:'crayon',price:2800,icon:'🎨',name:'彩色筆散射',rar:'rar-rare',desc:'一次 3 粒<br>傷害 5 · 中距離',
+    {id:'crayon',price:2800,icon:'🎨',name:'彩色筆散射',rar:'rar-rare',desc:'一次 3 粒 · 中距離<br>每粒傷害 5 · 爆頭 8',
      stats:{dmg:5,headshot:8,rate:0.32,spread:0.045,pellets:3,mag:14,reloadTime:1300,color:0xff6b35}},
-    {id:'eraser',price:3500,icon:'🧽',name:'橡皮擦散彈',rar:'rar-epic',desc:'一次 6 粒<br>近距離爆發',
+    {id:'eraser',price:3500,icon:'🧽',name:'橡皮擦散彈',rar:'rar-epic',desc:'一次 6 粒 · 近距離<br>每粒傷害 6 · 爆頭 9',
      stats:{dmg:6,headshot:9,rate:0.85,spread:0.075,pellets:6,mag:6,reloadTime:1600,color:0xff8fab}},
-    {id:'ink',price:5000,icon:'🖋️',name:'墨水炮',rar:'rar-epic',desc:'重炮慢射<br>傷害 34',
+    {id:'ink',price:5000,icon:'🖋️',name:'墨水炮',rar:'rar-epic',desc:'重炮慢射<br>傷害 34 · 爆頭 50',
      stats:{dmg:34,headshot:50,rate:0.55,spread:0.02,pellets:1,mag:8,reloadTime:1500,color:0x2b5cc4}},
-    {id:'marker',price:7500,icon:'🖊️',name:'螢光筆衝鋒槍',rar:'rar-epic',desc:'快射壓制<br>傷害 10 · 40 發',
+    {id:'marker',price:7500,icon:'🖊️',name:'螢光筆衝鋒槍',rar:'rar-epic',desc:'快射壓制 · 40 發<br>傷害 10 · 爆頭 18',
      stats:{dmg:10,headshot:18,rate:0.11,spread:0.022,pellets:1,mag:40,reloadTime:1700,color:0xffe600}},
-    {id:'rulerSniper',price:9000,icon:'📏',name:'間尺狙擊',rar:'rar-legend',desc:'一槍入魂<br>傷害 55 · 慢',
+    {id:'rulerSniper',price:9000,icon:'📏',name:'間尺狙擊',rar:'rar-legend',desc:'一槍入魂 · 慢<br>傷害 55 · 爆頭 95',
      stats:{dmg:55,headshot:95,rate:1.15,spread:0.001,pellets:1,mag:5,reloadTime:1800,color:0x9b5de5}},
-    {id:'stapler',price:12000,icon:'📎',name:'釘書機爆裂槍',rar:'rar-legend',desc:'一次 4 釘<br>傷害 13 · 近身勁',
+    {id:'stapler',price:12000,icon:'📎',name:'釘書機爆裂槍',rar:'rar-legend',desc:'一次 4 釘 · 近身勁<br>每釘傷害 13 · 爆頭 18',
      stats:{dmg:13,headshot:18,rate:0.7,spread:0.05,pellets:4,mag:8,reloadTime:1900,color:0x8d99ae}},
     {id:'calculator',price:16000,icon:'🧮',name:'計算機電磁炮',rar:'rar-legend',desc:'精準重炮<br>傷害 72 · 爆頭 120',
      stats:{dmg:72,headshot:120,rate:1.0,spread:0.004,pellets:1,mag:6,reloadTime:2000,color:0x00c2a8}},
-    {id:'goldpen',price:25000,icon:'👑',name:'黃金鋼筆加農炮',rar:'rar-legend',desc:'帝國終極武器<br>傷害 45 · 射速快',
+    {id:'goldpen',price:25000,icon:'👑',name:'黃金鋼筆加農炮',rar:'rar-legend',desc:'帝國終極武器 · 射速快<br>傷害 45 · 爆頭 70',
      stats:{dmg:45,headshot:70,rate:0.4,spread:0.012,pellets:1,mag:10,reloadTime:2200,color:0xffb703}}
   ];
   var MELEES=[
@@ -3582,8 +3669,39 @@ window.acmeBugReportText=function(info){
     }
     fill('primaryGrid',PRIMARIES,selPrimary,function(w){selPrimary=w;});
   }
+  function renderBossMode(){
+    var t=currentBoss,max=maxBossCount(t);
+    bossCount=Math.min(bossCount,max);
+    var grid=document.getElementById('bossModeGrid');
+    grid.innerHTML='';
+    [1,2,3,4].forEach(function(n){
+      var b=document.createElement('button');b.type='button';
+      var locked=n>max;
+      b.className='boss-mode-btn'+(n===bossCount?' sel':'');
+      b.disabled=locked;
+      b.innerHTML='<b>'+(locked?'🔒 ':'')+n+' 位</b><small>'+
+        (n===1?'1v1 經典':n===4?'全員出動！':'1 打 '+n)+'<br>'+
+        (locked?'打贏多 '+(n-max)+' 位老師解鎖':'獎勵 $'+bossModeReward(t,n).toLocaleString())+
+        '</small>';
+      b.addEventListener('click',function(){
+        bossCount=n;
+        try{localStorage.setItem('acme-boss-count',String(n));}catch(e){}
+        updateLoadoutSub();renderBossMode();
+      });
+      grid.appendChild(b);
+    });
+    var team=bossTeam(t,bossCount),sc=BOSS_MODE_SCALE[team.length];
+    document.getElementById('bossModeNote').textContent=team.length>1
+      ?team.map(function(x){return x.short;}).join(' + ')+
+       ' 一齊上！每位老師血量 ×'+sc.hp+'、傷害 ×'+sc.dmg+
+       '、出手慢啲，你血量 +'+sc.playerHp+'，贏咗獎勵 $'+
+       bossModeReward(t,team.length).toLocaleString()+'。逐位打低就贏！'
+      :(max>1?'想挑戰啲？揀 2–'+max+' 位，老師會聯手，獎勵亦會多啲。'
+             :'打贏第一位老師之後，就可以解鎖一次打多位老師嘅模式。');
+  }
   function showLoadout(){
     bossEl.classList.add('show'); bossEl.setAttribute('aria-hidden','false');
+    renderBossMode();
     renderLoadout();
     document.getElementById('loadout').classList.add('show');
   }
