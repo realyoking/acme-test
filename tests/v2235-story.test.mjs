@@ -4,16 +4,16 @@
 import fs from 'node:fs'; import assert from 'node:assert'; import vm from 'node:vm';
 const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.44');
-assert.ok(html.includes("window.ACME_VERSION='0.22.44'"));
-assert.ok(html.includes('v0.22.44 切換'), 'settings version pill');
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.45');
+assert.ok(html.includes("window.ACME_VERSION='0.22.45'"));
+assert.ok(html.includes('v0.22.45 切換'), 'settings version pill');
 const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
-assert.equal(versions[0].version, '0.22.44'); assert.equal(versions[0].path, './');
+assert.equal(versions[0].version, '0.22.45'); assert.equal(versions[0].path, './');
 assert.ok(versions.some(v => v.version === '0.22.34' && v.path === 'versions/v0.22.34/'), 'v0.22.34 snapshot listed');
 assert.ok(html.includes("{version:'0.22.34',label:'v0.22.34（測試版）',path:'versions/v0.22.34/'}"), 'fallback lists snapshot');
 // wiring: flag, threshold above singing contest, dispatch, order after singing contest
 for (const t of ['SCIENCE_FAIR','scienceFairVisit:false',
-  "['sciencefair','scienceFairVisit',160000,2950]","sciencefair:[SCIENCE_FAIR,'返去經營']"])
+  "['sciencefair','scienceFairVisit',160000,2950]","case 'sciencefair':return [SCIENCE_FAIR,'返去經營'];"])
   assert.ok(html.includes(t), 'story wiring: ' + t);
 assert.ok(html.indexOf("'singingcontest','singingContestVisit'") < html.indexOf("'sciencefair','scienceFairVisit'"),
   'science fair after singing contest');

@@ -1,19 +1,19 @@
-// v0.22.44 staging: handteacher6 more 劇情 — 「模擬試週」 mock exam week
+// v0.22.45 staging: handteacher6 more 劇情 — 「模擬試週」 mock exam week
 // after 「開學典禮」, same checkStory system (seen stamped at dialogue
 // end, old saves past the threshold backfill sequentially).
 import fs from 'node:fs'; import assert from 'node:assert'; import vm from 'node:vm';
 const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.44');
-assert.ok(html.includes("window.ACME_VERSION='0.22.44'"));
-assert.ok(html.includes('v0.22.44 切換'), 'settings version pill');
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.45');
+assert.ok(html.includes("window.ACME_VERSION='0.22.45'"));
+assert.ok(html.includes('v0.22.45 切換'), 'settings version pill');
 const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
-assert.equal(versions[0].version, '0.22.44'); assert.equal(versions[0].path, './');
+assert.equal(versions[0].version, '0.22.45'); assert.equal(versions[0].path, './');
 assert.ok(versions.some(v => v.version === '0.22.40' && v.path === 'versions/v0.22.40/'), 'v0.22.40 snapshot listed');
 assert.ok(html.includes("{version:'0.22.40',label:'v0.22.40（測試版）',path:'versions/v0.22.40/'}"), 'fallback lists snapshot');
 // wiring: flag, threshold above summer camp, dispatch, order
 for (const t of ['MOCK_EXAM_WEEK','mockExamWeekVisit:false',
-  "['mockexamweek','mockExamWeekVisit',350000,6000]","mockexamweek:[MOCK_EXAM_WEEK,'返去經營']",
+  "['mockexamweek','mockExamWeekVisit',350000,6000]","case 'mockexamweek':return [MOCK_EXAM_WEEK,'返去經營'];",
   "mockexamweek:'模擬試週'"])
   assert.ok(html.includes(t), 'story wiring: ' + t);
 assert.ok(html.indexOf("'openingceremony','openingCeremonyVisit'") < html.indexOf("'mockexamweek','mockExamWeekVisit'"),

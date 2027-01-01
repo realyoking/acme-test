@@ -11,7 +11,7 @@
    (Cache-Control: max-age=600) and in-app browsers may ignore hard refresh,
    so dih still saw v0.21.12 after v0.22.0 shipped. Check version.json
    no-store on load; if it differs, reload once with a cache-busting ?v=. */
-window.ACME_VERSION='0.22.44';
+window.ACME_VERSION='0.22.45';
 (function(){try{
   if(sessionStorage.getItem('acmeVerTried')===window.ACME_VERSION)return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'})
@@ -233,6 +233,18 @@ document.addEventListener('DOMContentLoaded',function(){
   #storyDebugRow{flex-direction:column;align-items:stretch;gap:6px}
   #storyDebugRow .k{flex:none}
   #storyDebug{text-align:left;min-width:0;overflow-wrap:anywhere}
+  /* v0.22.45 story debug preview/jump list (dih: retest later segments
+     without grinding thresholds) */
+  #storyJumpList{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto}
+  .story-jump-row{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.08);
+    border:2px solid rgba(255,255,255,.14);border-radius:12px;padding:7px 9px}
+  .story-jump-name{flex:1;min-width:0;text-align:left;font-size:13px;font-weight:900;color:#fff;overflow-wrap:anywhere}
+  .story-jump-name small{display:block;font-size:11px;font-weight:700;color:#bcd2ff}
+  .story-jump-btn{flex:none;cursor:pointer;font-family:inherit;font-weight:900;font-size:12px;
+    color:#10234d;background:linear-gradient(180deg,#fff8e6,#ffe9a8);border:2px solid #10234d;
+    border-radius:999px;padding:6px 10px;box-shadow:0 2px 0 #42506e}
+  .story-jump-btn.jump{background:linear-gradient(180deg,#ffd34d,#ff9500)}
+  .story-jump-btn:active{transform:translateY(2px);box-shadow:none}
   .settings-row .v{font-weight:900;color:#fff;text-align:right}
   .settings-row .v small{display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px}
   a.settings-row{text-decoration:none;color:#fff}
@@ -1260,7 +1272,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="settings-row" id="accountRow" style="display:none"><span class="k">校長帳號</span><span class="v" id="accountName"></span></div>
     <button class="settings-row" id="versionSwitchBtn" type="button">
       <span class="k">版本<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">撳一下切換版本（測試版專用）</small></span>
-      <span class="gfx-pill">v0.22.44 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="gfx-pill">v0.22.45 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
     <div id="versionList" style="display:none;flex-direction:column;gap:8px;margin:2px 0 10px"></div>
     <script>
@@ -1274,7 +1286,8 @@ document.addEventListener('DOMContentLoaded',function(){
       if(!btn||!list)return;
       var root=location.pathname.replace(/versions\/v[^/]+\/(index\.html)?$/,'').replace(/index\.html$/,'');
       if(root.slice(-1)!=='/')root+='/';
-      var fallback=[{version:'0.22.44',label:'v0.22.44（最新測試版）',path:'./'},
+      var fallback=[{version:'0.22.45',label:'v0.22.45（最新測試版）',path:'./'},
+        {version:'0.22.44',label:'v0.22.44（測試版）',path:'versions/v0.22.44/'},
         {version:'0.22.43',label:'v0.22.43（測試版）',path:'versions/v0.22.43/'},
         {version:'0.22.42',label:'v0.22.42（測試版）',path:'versions/v0.22.42/'},
         {version:'0.22.41',label:'v0.22.41（測試版）',path:'versions/v0.22.41/'},
@@ -1337,6 +1350,8 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="settings-row" id="storyDebugRow">
       <span class="k">劇情進度<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">測試版 debug：累積收入唔等於現金</small></span>
       <span class="v" id="storyDebug" style="font-size:13px;line-height:1.55">載入緊…</span>
+      <small style="font-size:12px;font-weight:700;color:#bcd2ff">🎬 劇情 Debug（測試用）：「預覽」睇對白唔改進度；「跳去呢段」會將之前嗰啲段標記已睇（會彈確認）</small>
+      <div id="storyJumpList"></div>
     </div>
     <button class="settings-row" id="bugReportBtn" type="button">
       <span class="k">回報 Bug<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">一撳複製報告（自動加版本＋裝置資料），貼去 Discord 就得</small></span>
@@ -1385,14 +1400,14 @@ document.addEventListener('DOMContentLoaded',function(){
 window.ACME_WHATS_NEW={
   version:window.ACME_VERSION,
   changes:[
-    '📋 新劇情「正式考試週」：衝刺溫習週之後，0 分新生正式入考場，唐子森、周老師、WindSon 一齊登場（累積收入 $600,000／10,000 學生解鎖）',
-    '🔬 劇情順序照舊：歌唱比賽→科學展覽（累積 $160,000／2,950 學生）→校慶日→暑假特訓營→開學典禮→模擬試週→模擬試放榜→衝刺溫習週→正式考試週，設定「劇情進度」會顯示下一段同差幾多，累積收入唔等於現金',
-    '🛠️ 設定「劇情進度」版面照舊唔再逐隻字直排，舊劇情唔會重播'
+    '🎬 設定「劇情進度」新增劇情 Debug 清單：全部 25 段逐段列出，撳「預覽」即刻睇任何一段對白（包括未到門檻嘅科學展覽），唔會改已睇記錄、唔會跳過正式劇情',
+    '⏩ 撳「跳去呢段」會先彈確認：之前嗰啲段會標記做已睇，嗰段即刻正式播放，睇完標記已睇；唔想改進度就用預覽，唔好撳跳段',
+    '🔬 正式劇情順序照舊：歌唱比賽→科學展覽（累積 $160,000／2,950 學生）→校慶日→…→正式考試週（累積 $600,000／10,000 學生），累積收入唔等於現金'
   ],
   checklist:[
-    '開設定睇「劇情進度」：下一段係咪順序顯示（未夠 $160,000 累積收入就係科學展覽）？截圖貼返嚟 🙏',
-    '如果已達標：入課室等幾秒，嗰段有冇彈出？舊段唔應該重播',
-    '版本切換清單有冇 v0.22.44（最新測試版）同 v0.22.43 快照？'
+    '開設定→劇情進度：撳「科學展覽」預覽，睇唔睇到完整對白？睇完係咪返返設定、已睇段數冇變？截圖貼返嚟 🙏',
+    '預覽完入課室：正式下一段係咪照順序彈（預覽唔應該食咗段劇情）？',
+    '版本切換清單有冇 v0.22.45（最新測試版）同 v0.22.44 快照？'
   ]
 };
 window.acmeWhatsNewKey=function(v){return 'acmeWhatsNewSeen:'+v;};
@@ -2259,8 +2274,112 @@ window.acmeBugReportText=function(info){
         ' — 已達標 ✅ 入課室等幾秒':' — 仲差 $'+fmtNum(d.next.shortEarned)+
         '／'+fmtNum(d.next.shortServed)+' 學生')+'</small>'
         :'<small>劇情全部睇完 🎉</small>');
+    renderStoryJumpList();
   }
   if(typeof window!=='undefined')window.acmeStoryDebugText=storyDebugText;
+  /* v0.22.45 story debug preview/jump (dih v0.22.44 retest: sequential
+     beats + thresholds make later dialogue unreachable for retest).
+     Preview plays any beat WITHOUT touching storySeen/visit flags/save,
+     so the real sequential trigger still fires later. Jump is the
+     explicit mark-seen path: previous beats stamped seen, target plays
+     for real and is stamped at dialogue end like checkStory. Switch (not
+     a map literal) so only the chosen script var is evaluated. */
+  function storyScriptFor(beat){
+    switch(beat){
+      case 'goal':return [GOAL_SCRIPT,'繼續經營'];
+      case 'billy':return [BILLY_VISIT,'返去經營'];
+      case 'mrs':return [MRS_CALL,'返去經營'];
+      case 'windson':return [WINDSON_VISIT,'返去經營'];
+      case 'zhou':return [ZHOU_VISIT,'返去經營'];
+      case 'tangzisen':return [TANGZISEN_VISIT,'返去經營'];
+      case 'gather':return [TEACHERS_GATHER,'返去經營'];
+      case 'exameve':return [EXAM_EVE,'返去經營'];
+      case 'examday':return [EXAM_DAY,'返去經營'];
+      case 'resultsday':return [RESULTS_DAY,'返去經營'];
+      case 'graduation':return [GRADUATION,'返去經營'];
+      case 'newyear':return [NEW_YEAR,'返去經營'];
+      case 'firstquiz':return [FIRST_QUIZ,'返去經營'];
+      case 'parentsday':return [PARENTS_DAY,'返去經營'];
+      case 'sportsday':return [SPORTS_DAY,'返去經營'];
+      case 'schooltrip':return [SCHOOL_TRIP,'返去經營'];
+      case 'singingcontest':return [SINGING_CONTEST,'返去經營'];
+      case 'sciencefair':return [SCIENCE_FAIR,'返去經營'];
+      case 'schoolanniversary':return [SCHOOL_ANNIVERSARY,'返去經營'];
+      case 'summercamp':return [SUMMER_CAMP,'返去經營'];
+      case 'openingceremony':return [OPENING_CEREMONY,'返去經營'];
+      case 'mockexamweek':return [MOCK_EXAM_WEEK,'返去經營'];
+      case 'mockexamresults':return [MOCK_EXAM_RESULTS,'返去經營'];
+      case 'finalsprint':return [FINAL_SPRINT,'返去經營'];
+      case 'formalexamweek':return [FORMAL_EXAM_WEEK,'返去經營'];
+    }
+    return null;
+  }
+  function storyBeatRow(beat){
+    for(var i=0;i<STORY_BEATS.length;i++)
+      if(STORY_BEATS[i][0]===beat)return STORY_BEATS[i];
+    return null;
+  }
+  function previewStoryBeat(beat){
+    var sc=storyScriptFor(beat);if(!sc)return false;
+    closeSettings(); /* dialogue z34 sits under settings z35 */
+    startDialogue(sc[0],'返去設定（預覽，唔計已睇）',function(){
+      renderStoryDebug();openSettings();});
+    return true;
+  }
+  function jumpToStoryBeat(beat,confirmed){
+    var row=storyBeatRow(beat),sc=storyScriptFor(beat);
+    if(!row||!sc)return false;
+    var idx=STORY_BEATS.indexOf(row),name=STORY_NAMES[beat]||beat;
+    if(!confirmed){
+      var msg='跳去「'+name+'」？\n\n之前 '+idx+' 段會標記做已睇，'+
+        '「'+name+'」即刻正式播放，睇完會標記已睇。\n'+
+        '只係想睇對白唔改進度，請撳「預覽」。';
+      if(typeof confirm==='function'&&!confirm(msg))return false;
+    }
+    normalizeStorySave();
+    for(var i=0;i<idx;i++){
+      ty.storySeen[STORY_BEATS[i][0]]=1;ty[STORY_BEATS[i][1]]=true;}
+    delete ty.storySeen[beat];ty[row[1]]=true;saveTy();
+    storyCooldownUntil=Date.now()+90000;
+    sessionEarnedStart=ty.earned;storyGateSince=Date.now();
+    closeSettings();
+    startDialogue(sc[0],'返去設定',function(){
+      if(!ty.storySeen||typeof ty.storySeen!=='object')ty.storySeen={};
+      ty.storySeen[beat]=1;saveTy();renderStoryDebug();openSettings();});
+    return true;
+  }
+  function renderStoryJumpList(){
+    var list=document.getElementById('storyJumpList');if(!list)return;
+    list.innerHTML='';
+    var nextBeat=null;
+    STORY_BEATS.forEach(function(b){
+      if(!nextBeat&&!storySeen(b[0]))nextBeat=b[0];});
+    STORY_BEATS.forEach(function(b,i){
+      var seen=storySeen(b[0]);
+      var row=document.createElement('div');row.className='story-jump-row';
+      var name=document.createElement('span');name.className='story-jump-name';
+      name.textContent=(i+1)+'. '+(STORY_NAMES[b[0]]||b[0]);
+      var sub=document.createElement('small');
+      sub.textContent=seen?'已睇 ✓':(b[0]===nextBeat?'下一段 · ':'未睇 · ')+
+        '累積 $'+fmtNum(b[2])+'／'+fmtNum(b[3])+' 學生';
+      name.appendChild(sub);row.appendChild(name);
+      var prev=document.createElement('button');prev.type='button';
+      prev.className='story-jump-btn';prev.textContent='預覽';
+      prev.setAttribute('data-story-preview',b[0]);
+      prev.addEventListener('click',function(){previewStoryBeat(b[0]);});
+      row.appendChild(prev);
+      var jump=document.createElement('button');jump.type='button';
+      jump.className='story-jump-btn jump';jump.textContent='跳去呢段';
+      jump.setAttribute('data-story-jump',b[0]);
+      jump.addEventListener('click',function(){jumpToStoryBeat(b[0]);});
+      row.appendChild(jump);
+      list.appendChild(row);
+    });
+  }
+  if(typeof window!=='undefined'){
+    window.acmeStoryPreview=previewStoryBeat;
+    window.acmeStoryJump=jumpToStoryBeat;
+  }
   function normalizeTy(){
     ty.buildingLv=Math.min(15,Math.max(1,ty.buildingLv||1));
     ty.board=window.AcmeModes.clampBoard(ty.board); ty.flyer=window.AcmeModes.clampFlyer(ty.flyer);
@@ -3010,25 +3129,7 @@ window.acmeBugReportText=function(info){
     var beat=row[0];
     ty[row[1]]=true; saveTy(); /* flag = fired; storySeen = actually seen */
     stopTycoonTimers();
-    var scripts={goal:[GOAL_SCRIPT,'繼續經營'],billy:[BILLY_VISIT,'返去經營'],
-      mrs:[MRS_CALL,'返去經營'],windson:[WINDSON_VISIT,'返去經營'],
-      zhou:[ZHOU_VISIT,'返去經營'],tangzisen:[TANGZISEN_VISIT,'返去經營'],
-      gather:[TEACHERS_GATHER,'返去經營'],exameve:[EXAM_EVE,'返去經營'],
-      examday:[EXAM_DAY,'返去經營'],resultsday:[RESULTS_DAY,'返去經營'],
-      graduation:[GRADUATION,'返去經營'],newyear:[NEW_YEAR,'返去經營'],
-      firstquiz:[FIRST_QUIZ,'返去經營'],parentsday:[PARENTS_DAY,'返去經營'],
-      sportsday:[SPORTS_DAY,'返去經營'],
-      schooltrip:[SCHOOL_TRIP,'返去經營'],
-      singingcontest:[SINGING_CONTEST,'返去經營'],
-      sciencefair:[SCIENCE_FAIR,'返去經營'],
-      schoolanniversary:[SCHOOL_ANNIVERSARY,'返去經營'],
-      summercamp:[SUMMER_CAMP,'返去經營'],
-      openingceremony:[OPENING_CEREMONY,'返去經營'],
-      mockexamweek:[MOCK_EXAM_WEEK,'返去經營'],
-      mockexamresults:[MOCK_EXAM_RESULTS,'返去經營'],
-      finalsprint:[FINAL_SPRINT,'返去經營'],
-      formalexamweek:[FORMAL_EXAM_WEEK,'返去經營']};
-    var sc=scripts[beat];
+    var sc=storyScriptFor(beat);
     try{
       startDialogue(sc[0],sc[1],function(){
         if(!ty.storySeen||typeof ty.storySeen!=='object')ty.storySeen={};

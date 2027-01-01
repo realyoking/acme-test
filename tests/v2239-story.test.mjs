@@ -4,16 +4,16 @@
 import fs from 'node:fs'; import assert from 'node:assert'; import vm from 'node:vm';
 const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.44');
-assert.ok(html.includes("window.ACME_VERSION='0.22.44'"));
-assert.ok(html.includes('v0.22.44 切換'), 'settings version pill');
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.45');
+assert.ok(html.includes("window.ACME_VERSION='0.22.45'"));
+assert.ok(html.includes('v0.22.45 切換'), 'settings version pill');
 const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
-assert.equal(versions[0].version, '0.22.44'); assert.equal(versions[0].path, './');
+assert.equal(versions[0].version, '0.22.45'); assert.equal(versions[0].path, './');
 assert.ok(versions.some(v => v.version === '0.22.38' && v.path === 'versions/v0.22.38/'), 'v0.22.38 snapshot listed');
 assert.ok(html.includes("{version:'0.22.38',label:'v0.22.38（測試版）',path:'versions/v0.22.38/'}"), 'fallback lists snapshot');
 // wiring: flag, threshold above school anniversary, dispatch, order
 for (const t of ['SUMMER_CAMP','summerCampVisit:false',
-  "['summercamp','summerCampVisit',250000,4200]","summercamp:[SUMMER_CAMP,'返去經營']",
+  "['summercamp','summerCampVisit',250000,4200]","case 'summercamp':return [SUMMER_CAMP,'返去經營'];",
   "summercamp:'暑假特訓營'"])
   assert.ok(html.includes(t), 'story wiring: ' + t);
 assert.ok(html.indexOf("'schoolanniversary','schoolAnniversaryVisit'") < html.indexOf("'summercamp','summerCampVisit'"),

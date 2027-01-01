@@ -3,17 +3,17 @@
 import fs from 'node:fs'; import assert from 'node:assert';
 const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.44');
-assert.ok(html.includes("window.ACME_VERSION='0.22.44'"));
-assert.ok(html.includes('v0.22.44 切換'), 'settings version pill');
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.45');
+assert.ok(html.includes("window.ACME_VERSION='0.22.45'"));
+assert.ok(html.includes('v0.22.45 切換'), 'settings version pill');
 const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
-assert.equal(versions[0].version, '0.22.44'); assert.equal(versions[0].path, './');
+assert.equal(versions[0].version, '0.22.45'); assert.equal(versions[0].path, './');
 assert.ok(versions.some(v => v.version === '0.22.24' && v.path === 'versions/v0.22.24/'), 'v0.22.24 snapshot listed');
 assert.ok(html.includes("{version:'0.22.24',label:'v0.22.24（測試版）',path:'versions/v0.22.24/'}"), 'fallback lists snapshot');
 // wiring: flags, thresholds, dispatch, order after tangzisen
 for (const t of ['TEACHERS_GATHER','EXAM_EVE','teachersGatherVisit:false','examEveVisit:false',
   "['gather','teachersGatherVisit',11000,260]","['exameve','examEveVisit',16000,380]",
-  "gather:[TEACHERS_GATHER,'返去經營']","exameve:[EXAM_EVE,'返去經營']"])
+  "case 'gather':return [TEACHERS_GATHER,'返去經營'];","case 'exameve':return [EXAM_EVE,'返去經營'];"])
   assert.ok(html.includes(t), 'story wiring: ' + t);
 assert.ok(html.indexOf("'tangzisen','tangzisenVisit'") < html.indexOf("'gather','teachersGatherVisit'"), 'gather after tangzisen');
 assert.ok(html.indexOf("'gather','teachersGatherVisit'") < html.indexOf("'exameve','examEveVisit'"), 'exam eve after gather');
