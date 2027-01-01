@@ -11,7 +11,7 @@
    (Cache-Control: max-age=600) and in-app browsers may ignore hard refresh,
    so dih still saw v0.21.12 after v0.22.0 shipped. Check version.json
    no-store on load; if it differs, reload once with a cache-busting ?v=. */
-window.ACME_VERSION='0.22.13';
+window.ACME_VERSION='0.22.14';
 (function(){try{
   if(sessionStorage.getItem('acmeVerTried')===window.ACME_VERSION)return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'})
@@ -411,6 +411,19 @@ document.addEventListener('DOMContentLoaded',function(){
     border:2px solid #10234d;border-radius:999px;min-width:22px;height:22px;display:grid;
     place-items:center;font-size:12px;padding:0 4px}
   #actMarkBtn.ready{animation:actWiggle 1.6s ease-in-out infinite}
+  /* v0.22.14 handteacher6: Casino gets its own clear button (was buried at
+     the bottom of the 校簿 shop page). Paper-sticker style, left side above
+     the action grid, mirroring 改功課 on the right — covers no controls. */
+  #tyCasinoBtn{position:absolute;z-index:5;left:10px;bottom:calc(222px + env(safe-area-inset-bottom));
+    display:inline-flex;align-items:center;gap:7px;min-height:52px;border:3px solid #1c2340;
+    border-radius:16px;padding:6px 16px 7px 12px;cursor:pointer;font-family:inherit;
+    background:url(assets/label-red.webp) center/100% 100% no-repeat #fff3f3;color:#a61e1e;
+    font-weight:900;font-size:18px;line-height:1.1;text-align:left;transform:rotate(-2deg);
+    box-shadow:3px 4px 0 rgba(28,35,64,.85)}
+  #tyCasinoBtn small{display:block;font-size:11px;color:#7a4a2b;font-weight:900}
+  #tyCasinoBtn:active{transform:rotate(-2deg) translateY(3px);box-shadow:1px 1px 0 rgba(28,35,64,.85)}
+  #casinoBox.casino-flash{animation:casinoFlash 1.1s ease-in-out 2}
+  @keyframes casinoFlash{0%,100%{box-shadow:0 0 0 0 rgba(255,211,77,0)}50%{box-shadow:0 0 0 7px rgba(255,211,77,.95)}}
   @keyframes actWiggle{0%,100%{transform:rotate(0)}5%{transform:rotate(-3deg)}10%{transform:rotate(3deg)}15%{transform:rotate(0)}}
   #actBubbles{position:absolute;inset:0;z-index:4;pointer-events:none}
   .act-bubble{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;cursor:pointer;
@@ -1125,7 +1138,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="settings-row" id="accountRow" style="display:none"><span class="k">校長帳號</span><span class="v" id="accountName"></span></div>
     <button class="settings-row" id="versionSwitchBtn" type="button">
       <span class="k">版本<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">撳一下切換版本（測試版專用）</small></span>
-      <span class="gfx-pill">v0.22.13 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="gfx-pill">v0.22.14 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
     <div id="versionList" style="display:none;flex-direction:column;gap:8px;margin:2px 0 10px"></div>
     <script>
@@ -1139,7 +1152,8 @@ document.addEventListener('DOMContentLoaded',function(){
       if(!btn||!list)return;
       var root=location.pathname.replace(/versions\/v[^/]+\/(index\.html)?$/,'').replace(/index\.html$/,'');
       if(root.slice(-1)!=='/')root+='/';
-      var fallback=[{version:'0.22.13',label:'v0.22.13（最新測試版）',path:'./'},
+      var fallback=[{version:'0.22.14',label:'v0.22.14（最新測試版）',path:'./'},
+        {version:'0.22.13',label:'v0.22.13（測試版）',path:'versions/v0.22.13/'},
         {version:'0.22.12',label:'v0.22.12（測試版）',path:'versions/v0.22.12/'},
         {version:'0.22.11',label:'v0.22.11（測試版）',path:'versions/v0.22.11/'},
         {version:'0.22.10',label:'v0.22.10（測試版）',path:'versions/v0.22.10/'},
@@ -1322,6 +1336,7 @@ document.addEventListener('DOMContentLoaded',function(){
   <div id="actCombo">🔥 連對 <span id="actStreak">0</span><small id="actMult">獎金 ×1</small></div>
   <div id="actBubbles"></div>
   <button id="actMarkBtn" type="button" aria-label="改功課，撳嚟快速批改賺錢">📝 改功課<span class="badge" id="actMarkCount">0</span></button>
+  <button id="tyCasinoBtn" type="button" aria-label="開幸運輪盤 Casino"><span style="font-size:27px;line-height:1">🎰</span><span>Casino<small>幸運輪盤 · 撳嚟玩</small></span></button>
   <div id="actHint">🙋 學生舉手喇！撳佢頭頂個 ❗ 答題賺錢！</div>
   <div class="act-overlay" id="actCard" role="dialog" aria-label="學生問題">
     <div class="act-card">
@@ -2752,6 +2767,13 @@ document.addEventListener('DOMContentLoaded',function(){
     setTimeout(checkStory,700); // queued story beat can go now
   }
   document.getElementById('tyBook').addEventListener('click',function(){openBook(bookTab);});
+  /* v0.22.14: Casino button opens the shop page straight at the wheel */
+  document.getElementById('tyCasinoBtn').addEventListener('click',function(){
+    openBook('shop');
+    setTimeout(function(){var c=document.getElementById('casinoBox');if(!c)return;
+      c.scrollIntoView({behavior:'smooth',block:'center'});
+      c.classList.remove('casino-flash');void c.offsetWidth;c.classList.add('casino-flash');},90);
+  });
   document.querySelectorAll('.book-tab').forEach(function(t){
     t.addEventListener('click',function(){openBook(t.getAttribute('data-tab'));});
   });
