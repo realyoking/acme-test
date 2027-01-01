@@ -1,0 +1,93 @@
+// v0.22.52 staging: handteacher6 more 劇情 — 「校友回校日」 alumni return day
+// after 「第一屆畢業生」, same checkStory system (seen stamped at dialogue
+// end, old saves past the threshold backfill sequentially).
+import fs from 'node:fs'; import assert from 'node:assert'; import vm from 'node:vm';
+const root = new URL('../', import.meta.url);
+const html = fs.readFileSync(new URL('index.html', root), 'utf8');
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.52');
+assert.ok(html.includes("window.ACME_VERSION='0.22.52'"));
+assert.ok(html.includes('v0.22.52 切換'), 'settings version pill');
+const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
+assert.equal(versions[0].version, '0.22.52'); assert.equal(versions[0].path, './');
+assert.ok(versions.some(v => v.version === '0.22.50' && v.path === 'versions/v0.22.50/'), 'v0.22.50 snapshot listed');
+assert.ok(html.includes("{version:'0.22.51',label:'v0.22.51（測試版）',path:'versions/v0.22.51/'}"), 'fallback lists snapshot');
+// wiring: flag, threshold above first graduates, dispatch, order
+for (const t of ['ALUMNI_DAY','alumniDayVisit:false',
+  "['alumniday','alumniDayVisit',1750000,29000]","case 'alumniday':return [ALUMNI_DAY,'返去經營'];",
+  "alumniday:'校友回校日'"])
+  assert.ok(html.includes(t), 'story wiring: ' + t);
+assert.ok(html.indexOf("'firstgraduates','firstGraduatesVisit'") < html.indexOf("'alumniday','alumniDayVisit'"),
+  'alumni day after first graduates');
+// content: tangzisen + windson + zhou speak, choice, clean end, known lines
+const block = html.slice(html.indexOf('var ALUMNI_DAY'), html.indexOf('];', html.indexOf('var ALUMNI_DAY')));
+assert.ok(block.includes('choices:['), 'ALUMNI_DAY has a choice');
+assert.ok(block.includes('end:true'), 'ALUMNI_DAY ends cleanly');
+for (const who of ["who:'tangzisen'","who:'windson'","who:'zhou'"])
+  assert.ok(block.includes(who), 'alumni day speaker ' + who);
+for (const t of ['校友回校日','0 分新生','第一屆畢業生','導師','生態系統','你唔在乎你嘅成績','我都在乎我嘅聲譽','留','自大','由 0 分到 100 分','教下一屆'])
+  assert.ok(block.includes(t), 'story content: ' + t);
+const wn = html.slice(html.indexOf('window.ACME_WHATS_NEW='), html.indexOf('window.acmeWhatsNewKey'));
+for (const needle of ['校友回校日','$1,750,000','31 段','劇情進度','科學展覽','$160,000','第一屆畢業生','$1,450,000','累積收入'])
+  assert.ok(wn.includes(needle), 'whats-new: ' + needle);
+
+// --- run the REAL story code: old save past threshold backfills ---
+const segA = html.slice(html.indexOf('  var STORY_BEATS=['), html.indexOf('  function normalizeTy(){'));
+const segB = html.slice(html.indexOf('  function checkStory(){'), html.indexOf('  var CHAPTER1=['));
+function harness(ty) {
+  const fired = []; let now = 1_700_000_000_000;
+  const sb = {
+    ty, _modal: false, _classroom: true,
+    tyEl: { classList: { contains: () => sb._classroom } },
+    modalBusy: () => sb._modal,
+    sessionEarnedStart: null, storyCooldownUntil: 0, storyGateSince: 0,
+    saveTy() {}, stopTycoonTimers() {}, startTycoon() {},
+    startDialogue(script, label, endFn) { fired.push({ script, label, endFn }); },
+    GOAL_SCRIPT: 'goal', BILLY_VISIT: 'billy', MRS_CALL: 'mrs',
+    WINDSON_VISIT: 'windson', ZHOU_VISIT: 'zhou', TANGZISEN_VISIT: 'tangzisen',
+    TEACHERS_GATHER: 'gather', EXAM_EVE: 'exameve', EXAM_DAY: 'examday',
+    RESULTS_DAY: 'resultsday', GRADUATION: 'graduation', NEW_YEAR: 'newyear',
+    FIRST_QUIZ: 'firstquiz', PARENTS_DAY: 'parentsday', SPORTS_DAY: 'sportsday', SCHOOL_TRIP: 'schooltrip', SINGING_CONTEST: 'singingcontest', SCIENCE_FAIR: 'sciencefair', SCHOOL_ANNIVERSARY: 'schoolanniversary', SUMMER_CAMP: 'summercamp', OPENING_CEREMONY: 'openingceremony', MOCK_EXAM_WEEK: 'mockexamweek', MOCK_EXAM_RESULTS: 'mockexamresults', FINAL_SPRINT: 'finalsprint', FORMAL_EXAM_WEEK: 'formalexamweek', FORMAL_RESULTS_DAY: 'formalresultsday', FURTHER_STUDIES: 'furtherstudies', NEW_BRANCH: 'newbranch', BRANCH_PRINCIPAL: 'branchprincipal', FIRST_GRADUATES: 'firstgraduates', ALUMNI_DAY: 'alumniday',
+    Date: { now: () => now },
+  };
+  vm.createContext(sb); vm.runInContext(segA + segB, sb);
+  return { sb, fired, advance: ms => { now += ms; },
+    check: () => vm.runInContext('checkStory()', sb),
+    migrate: () => vm.runInContext('normalizeStorySave()', sb),
+    enterClassroom: () => vm.runInContext(
+      `if(sessionEarnedStart===null){sessionEarnedStart=ty.earned;storyGateSince=Date.now();}
+       if(nextStoryBeat())storyGateSince=Math.min(storyGateSince||Date.now(),Date.now()-50000);`, sb) };
+}
+const seenAllButAlumniDay = { goal:1, billy:1, mrs:1, windson:1, zhou:1, tangzisen:1,
+  gather:1, exameve:1, examday:1, resultsday:1, graduation:1, newyear:1, firstquiz:1, parentsday:1, sportsday:1, schooltrip:1, singingcontest:1, sciencefair:1, schoolanniversary:1, summercamp:1, openingceremony:1, mockexamweek:1, mockexamresults:1, finalsprint:1, formalexamweek:1, formalresultsday:1, furtherstudies:1, newbranch:1, branchprincipal:1, firstgraduates:1 };
+// old save way past threshold, 第一屆畢業生 seen: 校友回校日 backfills on entry
+{
+  const h = harness({ coins: 1800000, earned: 1800000, served: 29800,
+    storySeenMigrated: 1, storySeen: { ...seenAllButAlumniDay } });
+  h.migrate(); h.enterClassroom(); h.check();
+  assert.deepEqual(h.fired.map(f => f.script), ['alumniday'], '校友回校日 fires on entry backfill');
+  assert.equal(h.fired[0].label, '返去經營', 'end button returns to classroom');
+  assert.equal(h.sb.ty.storySeen.alumniday, undefined, 'not seen until dialogue ends');
+  h.fired[0].endFn();
+  assert.equal(h.sb.ty.storySeen.alumniday, 1, 'seen after end button');
+  h.advance(600000); h.enterClassroom(); h.check();
+  assert.equal(h.fired.length, 1, 'no replay once seen');
+}
+// 第一屆畢業生 unseen queues before 校友回校日 (sequential, no skipping)
+{
+  const seen = { ...seenAllButAlumniDay }; delete seen.firstgraduates;
+  const h = harness({ coins: 1800000, earned: 1800000, served: 29800,
+    storySeenMigrated: 1, storySeen: seen });
+  h.migrate(); h.enterClassroom(); h.check();
+  assert.deepEqual(h.fired.map(f => f.script), ['firstgraduates'], 'first graduates first');
+  h.fired[0].endFn(); h.advance(91000); h.check();
+  assert.deepEqual(h.fired.map(f => f.script), ['firstgraduates', 'alumniday'],
+    'alumni day after first graduates + cooldown');
+}
+// below threshold: quiet
+{
+  const h = harness({ coins: 1700000, earned: 1700000, served: 28000,
+    storySeenMigrated: 1, storySeen: { ...seenAllButAlumniDay } });
+  h.migrate(); h.enterClassroom(); h.check();
+  assert.deepEqual(h.fired, [], 'below $1,750,000/29,000: nothing');
+}
+console.log('v2252 story ok');
