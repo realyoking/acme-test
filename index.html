@@ -11,7 +11,7 @@
    (Cache-Control: max-age=600) and in-app browsers may ignore hard refresh,
    so dih still saw v0.21.12 after v0.22.0 shipped. Check version.json
    no-store on load; if it differs, reload once with a cache-busting ?v=. */
-window.ACME_VERSION='0.22.46';
+window.ACME_VERSION='0.22.47';
 (function(){try{
   if(sessionStorage.getItem('acmeVerTried')===window.ACME_VERSION)return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'})
@@ -1272,7 +1272,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="settings-row" id="accountRow" style="display:none"><span class="k">校長帳號</span><span class="v" id="accountName"></span></div>
     <button class="settings-row" id="versionSwitchBtn" type="button">
       <span class="k">版本<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">撳一下切換版本（測試版專用）</small></span>
-      <span class="gfx-pill">v0.22.46 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="gfx-pill">v0.22.47 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
     <div id="versionList" style="display:none;flex-direction:column;gap:8px;margin:2px 0 10px"></div>
     <script>
@@ -1286,7 +1286,8 @@ document.addEventListener('DOMContentLoaded',function(){
       if(!btn||!list)return;
       var root=location.pathname.replace(/versions\/v[^/]+\/(index\.html)?$/,'').replace(/index\.html$/,'');
       if(root.slice(-1)!=='/')root+='/';
-      var fallback=[{version:'0.22.46',label:'v0.22.46（最新測試版）',path:'./'},
+      var fallback=[{version:'0.22.47',label:'v0.22.47（最新測試版）',path:'./'},
+        {version:'0.22.46',label:'v0.22.46（測試版）',path:'versions/v0.22.46/'},
         {version:'0.22.45',label:'v0.22.45（測試版）',path:'versions/v0.22.45/'},
         {version:'0.22.44',label:'v0.22.44（測試版）',path:'versions/v0.22.44/'},
         {version:'0.22.43',label:'v0.22.43（測試版）',path:'versions/v0.22.43/'},
@@ -1401,14 +1402,14 @@ document.addEventListener('DOMContentLoaded',function(){
 window.ACME_WHATS_NEW={
   version:window.ACME_VERSION,
   changes:[
-    '🎓 新增劇情「正式放榜日」：正式考試週之後，0 分新生正式放榜——累積收入 $720,000／12,000 學生解鎖，唐子森、Mrs Lee 同 Billy 一齊見證由 0 分到 100 分',
-    '🎬 設定「劇情進度」Debug 清單而家全部 26 段：撳「預覽」即刻睇任何一段對白（包括未到門檻嘅科學展覽同正式放榜日），唔會改已睇記錄；撳「跳去呢段」會先彈確認，之前嗰啲段標記做已睇',
-    '🔬 正式劇情順序照舊：歌唱比賽→科學展覽（累積 $160,000／2,950 學生）→校慶日→…→正式考試週（累積 $600,000／10,000 學生）→正式放榜日（累積 $720,000／12,000 學生），累積收入唔等於現金'
+    '🎓 新增劇情「升學抉擇」：正式放榜日之後，0 分新生要揀升學定留低一齊經營 Acme——累積收入 $850,000／14,500 學生解鎖，唐子森、WindSon 同周老師一齊俾意見',
+    '🎬 設定「劇情進度」Debug 清單而家全部 27 段：撳「預覽」即刻睇任何一段對白（包括未到門檻嘅科學展覽、正式放榜日同升學抉擇），唔會改已睇記錄；撳「跳去呢段」會先彈確認，之前嗰啲段標記做已睇',
+    '🔬 正式劇情順序照舊：歌唱比賽→科學展覽（累積 $160,000／2,950 學生）→校慶日→…→正式考試週（累積 $600,000／10,000 學生）→正式放榜日（累積 $720,000／12,000 學生）→升學抉擇（累積 $850,000／14,500 學生），累積收入唔等於現金'
   ],
   checklist:[
-    '開設定→劇情進度：撳「正式放榜日」預覽，睇唔睇到完整對白？睇完係咪返返設定、已睇段數冇變？截圖貼返嚟 🙏',
+    '開設定→劇情進度：撳「升學抉擇」預覽，睇唔睇到完整對白？睇完係咪返返設定、已睇段數冇變？截圖貼返嚟 🙏',
     '預覽完入課室：正式下一段係咪照順序彈（預覽唔應該食咗段劇情）？',
-    '版本切換清單有冇 v0.22.46（最新測試版）同 v0.22.45 快照？'
+    '版本切換清單有冇 v0.22.47（最新測試版）同 v0.22.46 快照？'
   ]
 };
 window.acmeWhatsNewKey=function(v){return 'acmeWhatsNewSeen:'+v;};
@@ -2104,7 +2105,7 @@ window.acmeBugReportText=function(info){
   /* ---------- tycoon v2: 2.5D 經營課室 ---------- */
   function defaultTy(){return {coins:30,earned:0,desks:2,board:1,flyer:0,served:0,items:{},buildingLv:1,
           chapter1:false,billyVisit:false,mrsCall:false,windsonVisit:false,zhouVisit:false,
-          tangzisenVisit:false,teachersGatherVisit:false,examEveVisit:false,examDayVisit:false,resultsDayVisit:false,graduationVisit:false,newYearVisit:false,firstQuizVisit:false,parentsDayVisit:false,sportsDayVisit:false,schoolTripVisit:false,singingContestVisit:false,scienceFairVisit:false,schoolAnniversaryVisit:false,summerCampVisit:false,openingCeremonyVisit:false,mockExamWeekVisit:false,mockExamResultsVisit:false,finalSprintVisit:false,formalExamWeekVisit:false,formalResultsDayVisit:false,goalDone:false,streetUnlocked:false,storySeen:{},storySeenMigrated:0,
+          tangzisenVisit:false,teachersGatherVisit:false,examEveVisit:false,examDayVisit:false,resultsDayVisit:false,graduationVisit:false,newYearVisit:false,firstQuizVisit:false,parentsDayVisit:false,sportsDayVisit:false,schoolTripVisit:false,singingContestVisit:false,scienceFairVisit:false,schoolAnniversaryVisit:false,summerCampVisit:false,openingCeremonyVisit:false,mockExamWeekVisit:false,mockExamResultsVisit:false,finalSprintVisit:false,formalExamWeekVisit:false,formalResultsDayVisit:false,furtherStudiesVisit:false,goalDone:false,streetUnlocked:false,storySeen:{},storySeenMigrated:0,
           studentsCollected:[],repBonus:0};}
   var ty=defaultTy();
   var hadSave=false;
@@ -2204,7 +2205,8 @@ window.acmeBugReportText=function(info){
     ['mockexamresults','mockExamResultsVisit',420000,7200],
     ['finalsprint','finalSprintVisit',500000,8600],
     ['formalexamweek','formalExamWeekVisit',600000,10000],
-    ['formalresultsday','formalResultsDayVisit',720000,12000]];
+    ['formalresultsday','formalResultsDayVisit',720000,12000],
+    ['furtherstudies','furtherStudiesVisit',850000,14500]];
   function normalizeStorySave(){
     /* numeric self-heal: a NaN/missing earned (bad cloud merge) made every
        threshold comparison false forever while coins/served looked fine */
@@ -2237,7 +2239,8 @@ window.acmeBugReportText=function(info){
     openingceremony:'開學典禮',mockexamweek:'模擬試週',
     mockexamresults:'模擬試放榜',finalsprint:'衝刺溫習週',
     formalexamweek:'正式考試週',
-    formalresultsday:'正式放榜日'};
+    formalresultsday:'正式放榜日',
+    furtherstudies:'升學抉擇'};
   function fmtNum(n){return Number(n||0).toLocaleString('en-US');}
   function storyDebugInfo(){
     normalizeStorySave();
@@ -2315,6 +2318,7 @@ window.acmeBugReportText=function(info){
       case 'finalsprint':return [FINAL_SPRINT,'返去經營'];
       case 'formalexamweek':return [FORMAL_EXAM_WEEK,'返去經營'];
       case 'formalresultsday':return [FORMAL_RESULTS_DAY,'返去經營'];
+      case 'furtherstudies':return [FURTHER_STUDIES,'返去經營'];
     }
     return null;
   }
@@ -3510,6 +3514,23 @@ window.acmeBugReportText=function(info){
     {who:'tangzisen',text:'100 分喇！佢話最驚嗰科都合格，仲有時間檢查單位……喂，呢個已經唔係當年嗰個 0 分新生喇！'},
     {who:'mrslee',img:'assets/char-mrslee-paper.webp',text:'哼，仲有進步空間。不過肯坐定定睇完成張正式成績表，算係有膽色——正式放榜日，唔使留堂，返去慶祝啦。'},
     {who:'student',img:'assets/char-student-idea.webp',text:'唐子森、Mrs Lee、Billy，多謝你哋。細路，正式放榜日完啦——由 0 分到 100 分，今日你攞住成績表笑，呢一步，又邊個估到？',end:true}
+  ];
+  /* v0.22.47 new story beat (handteacher6: more 劇情) — further-studies
+     choice after 「正式放榜日」: the 0-mark new student, results in hand,
+     must choose further study or staying to help run the Acme empire;
+     Tangzisen supports, WindSon chill science advice, Zhou stays strict. */
+  var FURTHER_STUDIES=[
+    {who:'narrator',bg:'assets/bg-classroom.webp',bgAnim:'kenburns',fade:true,text:'升學抉擇。正式放榜日過咗，課室枱面攤住兩份嘢：一份係升學申請表，一份係 Acme 新分校嘅租約——嗰個 0 分新生企喺枱邊，左望右望，唔知揀邊份好。'},
+    {who:'tangzisen',enter:'left',text:'喂，正式放榜日先啱啱笑完，今日就升學抉擇喇！佢話升學又想去，留低幫手經營 Acme 帝國又唔捨得……你估佢會點揀？'},
+    {who:'student',text:'揀邊條路都唔係放棄另一條。當年我 0 分嗰陣，以為人生得一條死路；今日先知，路係自己行出嚟嘅。升學係進修，留低係傳承，兩樣都唔失禮。',choices:[
+      {label:'鼓勵佢去升學，Acme 等佢返嚟',reply:[{who:'tangzisen',text:'好，咁我幫佢填申請表——讀完書返嚟，Acme 仲有個位留俾佢！'}]},
+      {label:'留低一齊經營，邊做邊學',reply:[{who:'tangzisen',text:'都啱，經營課室都係一門學問。我陪佢一齊學，唔識就問老師！'}]}
+    ]},
+    {who:'windson',enter:'left',img:'assets/char-windson.webp?v=0.16.1',text:'Yo，chill 啲啦～升學抉擇啫，又唔係做實驗得一次機會。Bio、Phy、Chem 我教晒㗎喇：先諗清楚自己想研究啲乜，揀科好似揀變量，控制好一個，其他慢慢嚟，唔好驚～'},
+    {who:'zhou',enter:'left',img:'assets/char-chow.webp',text:'聽住，升學唔係逃避，留低唔係偷懶！你唔在乎你嘅前途，我都在乎我教出嚟嘅學生有冇骨氣——揀咗邊條路就俾我行到尾，半途而廢嗰啲，留堂，逐日同我交代進度，冇情講！'},
+    {who:'tangzisen',text:'佢揀好喇！佢話先去升學進修，假期就返 Acme 幫手教新生……喂，呢個已經唔係當年嗰個 0 分新生，係識得自己揀路嘅人喇！'},
+    {who:'zhou',img:'assets/char-chow.webp',text:'哼，仲有進步空間。不過肯坐定定諗清楚升學抉擇，算係有膽色——唔使留人堂，返去填表，填錯一個字都俾我重寫。'},
+    {who:'student',img:'assets/char-student-idea.webp',text:'唐子森、WindSon、周老師，多謝你哋。細路，升學抉擇完啦——由 0 分到 100 分，今日你自己揀自己條路，呢一步，又邊個估到？',end:true}
   ];
   var GOAL_SCRIPT=[
     {who:'narrator',bg:'assets/bg-starter.webp',bgAnim:'kenburns',fade:true,text:'目標達成：累積賺夠 $500！'},
