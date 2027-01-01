@@ -11,7 +11,7 @@
    (Cache-Control: max-age=600) and in-app browsers may ignore hard refresh,
    so dih still saw v0.21.12 after v0.22.0 shipped. Check version.json
    no-store on load; if it differs, reload once with a cache-busting ?v=. */
-window.ACME_VERSION='0.22.47';
+window.ACME_VERSION='0.22.48';
 (function(){try{
   if(sessionStorage.getItem('acmeVerTried')===window.ACME_VERSION)return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'})
@@ -1272,7 +1272,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="settings-row" id="accountRow" style="display:none"><span class="k">校長帳號</span><span class="v" id="accountName"></span></div>
     <button class="settings-row" id="versionSwitchBtn" type="button">
       <span class="k">版本<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">撳一下切換版本（測試版專用）</small></span>
-      <span class="gfx-pill">v0.22.47 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="gfx-pill">v0.22.48 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
     <div id="versionList" style="display:none;flex-direction:column;gap:8px;margin:2px 0 10px"></div>
     <script>
@@ -1286,7 +1286,8 @@ document.addEventListener('DOMContentLoaded',function(){
       if(!btn||!list)return;
       var root=location.pathname.replace(/versions\/v[^/]+\/(index\.html)?$/,'').replace(/index\.html$/,'');
       if(root.slice(-1)!=='/')root+='/';
-      var fallback=[{version:'0.22.47',label:'v0.22.47（最新測試版）',path:'./'},
+      var fallback=[{version:'0.22.48',label:'v0.22.48（最新測試版）',path:'./'},
+        {version:'0.22.47',label:'v0.22.47（測試版）',path:'versions/v0.22.47/'},
         {version:'0.22.46',label:'v0.22.46（測試版）',path:'versions/v0.22.46/'},
         {version:'0.22.45',label:'v0.22.45（測試版）',path:'versions/v0.22.45/'},
         {version:'0.22.44',label:'v0.22.44（測試版）',path:'versions/v0.22.44/'},
@@ -1402,14 +1403,15 @@ document.addEventListener('DOMContentLoaded',function(){
 window.ACME_WHATS_NEW={
   version:window.ACME_VERSION,
   changes:[
+    '↩️ 修好預覽退出（dih v0.22.46 retest）：設定「劇情進度」預覽／跳去呢段，睇到最後一句撳一下對話框就會自動關閉、自動返去設定，唔使再撳「返去設定」綠色掣（嗰個掣已經移除）',
     '🎓 新增劇情「升學抉擇」：正式放榜日之後，0 分新生要揀升學定留低一齊經營 Acme——累積收入 $850,000／14,500 學生解鎖，唐子森、WindSon 同周老師一齊俾意見',
-    '🎬 設定「劇情進度」Debug 清單而家全部 27 段：撳「預覽」即刻睇任何一段對白（包括未到門檻嘅科學展覽、正式放榜日同升學抉擇），唔會改已睇記錄；撳「跳去呢段」會先彈確認，之前嗰啲段標記做已睇',
+    '🎬 設定「劇情進度」Debug 清單全部 27 段：撳「預覽」即刻睇任何一段對白，唔會改已睇記錄；撳「跳去呢段」會先彈確認，之前嗰啲段標記做已睇',
     '🔬 正式劇情順序照舊：歌唱比賽→科學展覽（累積 $160,000／2,950 學生）→校慶日→…→正式考試週（累積 $600,000／10,000 學生）→正式放榜日（累積 $720,000／12,000 學生）→升學抉擇（累積 $850,000／14,500 學生），累積收入唔等於現金'
   ],
   checklist:[
-    '開設定→劇情進度：撳「升學抉擇」預覽，睇唔睇到完整對白？睇完係咪返返設定、已睇段數冇變？截圖貼返嚟 🙏',
-    '預覽完入課室：正式下一段係咪照順序彈（預覽唔應該食咗段劇情）？',
-    '版本切換清單有冇 v0.22.47（最新測試版）同 v0.22.46 快照？'
+    '開設定→劇情進度：撳任何一段「預覽」（例如正式放榜日），睇到最後一句撳一下對話框，係咪自動關閉返去設定、冇「返去設定」掣要撳？已睇段數有冇變？截圖貼返嚟 🙏',
+    '預覽「升學抉擇」：對白完唔完整？最後一句撳一下係咪一樣自動返設定？',
+    '版本切換清單有冇 v0.22.48（最新測試版）同 v0.22.47 快照？'
   ]
 };
 window.acmeWhatsNewKey=function(v){return 'acmeWhatsNewSeen:'+v;};
@@ -1994,6 +1996,12 @@ window.acmeBugReportText=function(info){
       dlgNext=document.getElementById('dlgNext'), dlgChoices=document.getElementById('dlgChoices'), dlgBg=document.getElementById('dlgBg'),
       dlgFade=document.getElementById('dlgFade'), dlgBox=document.querySelector('.dlg-box');
   var queue=[], currentWho=null, currentImg=null, currentBg=null, typing=null, fullText='', lineDone=false, waitingChoice=false;
+  /* v0.22.48 (dih v0.22.46 retest): preview/jump dialogues auto-return:
+     end line renders NO green end button and a final tap on the dialogue
+     closes + runs endAction (reopen settings). Root cause was line.end
+     setting waitingChoice=true, so dlg taps were swallowed and only the
+     end button could exit. Normal story/boss dialogues keep the button. */
+  var dlgAutoEnd=false, dlgAtEnd=false, dlgFinished=false;
   function typeLine(text){
     fullText=text; lineDone=false; dlgText.textContent=''; dlgNext.style.visibility='hidden';
     var i=0; clearInterval(typing);
@@ -2046,6 +2054,7 @@ window.acmeBugReportText=function(info){
       }
     }
     // same speaker again: character stays, just the next line types out
+    if(dlgNext.childNodes[0])dlgNext.childNodes[0].textContent='撳一下繼續 ';
     typeLine(line.text);
     waitingChoice=!!line.choices;
     dlgChoices.innerHTML='';
@@ -2063,9 +2072,13 @@ window.acmeBugReportText=function(info){
         dlgChoices.appendChild(b);
       });
     }
-    if(line.end){
+    dlgAtEnd=!!line.end;
+    if(line.end&&dlgAutoEnd){
+      waitingChoice=false; /* final tap auto-closes, no end button */
+      if(dlgNext.childNodes[0])dlgNext.childNodes[0].textContent='撳一下返去設定 ';
+    }else if(line.end){
       waitingChoice=true;
-      [[dlgEndLabel,function(){closeDialogue();dlgEndAction();}]].forEach(function(pair,idx){
+      [[dlgEndLabel,function(){finishDialogue();}]].forEach(function(pair,idx){
         var b=document.createElement('button');
         b.className='dlg-choice'; b.textContent=pair[0];
         b.style.animationDelay=(idx*0.08)+'s';
@@ -2074,15 +2087,20 @@ window.acmeBugReportText=function(info){
       });
     }
   }
+  function finishDialogue(){
+    if(dlgFinished)return; dlgFinished=true;
+    closeDialogue(); dlgEndAction();
+  }
   function advance(){
-    if(!queue.length){closeDialogue();return;}
+    if(!queue.length){finishDialogue();return;}
     showLine(queue.shift());
   }
   var dlgEndLabel='開始經營！', dlgEndAction=function(){startTycoon();};
-  function startDialogue(script,endLabel,endAction){
+  function startDialogue(script,endLabel,endAction,opts){
     queue=(script||SCRIPT).slice();
     dlgEndLabel=endLabel||'開始經營！';
     dlgEndAction=endAction||function(){startTycoon();};
+    dlgAutoEnd=!!(opts&&opts.autoEnd); dlgAtEnd=false; dlgFinished=false;
     currentWho=null; currentImg=null; currentBg=null; dlgBg.removeAttribute('src'); waitingChoice=false;
     dlg.classList.add('show'); dlg.setAttribute('aria-hidden','false');
     advance();
@@ -2095,6 +2113,10 @@ window.acmeBugReportText=function(info){
     maybeScheduleStreetUnlock(4200);
   }
   dlg.addEventListener('click',function(){
+    /* preview final tap: one tap on the end line auto-closes back to
+       settings, even while it is still typing (the old end button was
+       tappable during typing too) */
+    if(dlgAutoEnd&&dlgAtEnd&&!waitingChoice){finishDialogue();return;}
     if(!lineDone){clearInterval(typing);dlgText.textContent=fullText;lineDone=true;
       dlgNext.style.visibility='visible';return;}
     if(waitingChoice) return; // must pick a green choice, no skipping past it
@@ -2331,7 +2353,7 @@ window.acmeBugReportText=function(info){
     var sc=storyScriptFor(beat);if(!sc)return false;
     closeSettings(); /* dialogue z34 sits under settings z35 */
     startDialogue(sc[0],'返去設定（預覽，唔計已睇）',function(){
-      renderStoryDebug();openSettings();});
+      renderStoryDebug();openSettings();},{autoEnd:true});
     return true;
   }
   function jumpToStoryBeat(beat,confirmed){
@@ -2353,7 +2375,7 @@ window.acmeBugReportText=function(info){
     closeSettings();
     startDialogue(sc[0],'返去設定',function(){
       if(!ty.storySeen||typeof ty.storySeen!=='object')ty.storySeen={};
-      ty.storySeen[beat]=1;saveTy();renderStoryDebug();openSettings();});
+      ty.storySeen[beat]=1;saveTy();renderStoryDebug();openSettings();},{autoEnd:true});
     return true;
   }
   function renderStoryJumpList(){
