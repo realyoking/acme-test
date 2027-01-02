@@ -3,11 +3,11 @@
 import fs from 'node:fs'; import assert from 'node:assert';
 const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.99');
-assert.ok(html.includes("window.ACME_VERSION='0.22.99'"));
-assert.ok(html.includes('v0.22.99 切換'), 'settings version pill');
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.100');
+assert.ok(html.includes("window.ACME_VERSION='0.22.100'"));
+assert.ok(html.includes('v0.22.100 切換'), 'settings version pill');
 const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
-assert.equal(versions[0].version, '0.22.99'); assert.equal(versions[0].path, './');
+assert.equal(versions[0].version, '0.22.100'); assert.equal(versions[0].path, './');
 assert.ok(versions.some(v => v.version === '0.22.24' && v.path === 'versions/v0.22.24/'), 'v0.22.24 snapshot listed');
 assert.ok(html.includes("{version:'0.22.24',label:'v0.22.24（測試版）',path:'versions/v0.22.24/'}"), 'fallback lists snapshot');
 // wiring: flags, thresholds, dispatch, order after tangzisen

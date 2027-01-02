@@ -12,7 +12,7 @@
 
 ## Status
 
-v0.22.98 (staging) — 🧊 課室冇 2D 平面模式（kign "make no 2D even so lag"）：tycoon3d canvas 永遠可見（paintedOk 只做診斷），平面課室 fallback 完全移除，3D 慢／失敗只顯示「3D 課室載入緊」chip 並自動重試（watchdog 6 秒、start 失敗 3 秒、context restored 即刻重畫）；⚛️ 修「挑戰梁建0」撳完跳返課室：對白先開＋驗證顯示先閂學校，失敗彈可見錯誤、學校保持開啟可重試。Main stays v0.22.6 until YK/handteacher6 approve.
+v0.22.100 (staging) — 🧊 課室藍色畫面修復 (dih v0.22.98 retest FAIL item9)：retry 以前只係重叫 start()，死咗嘅 WebGL context 永遠唔會恢復；而家入課室即刻顯示「3D 課室載入緊」+「即刻重試 3D」掣，watchdog/context-lost 觸發完整 renderer rebuild（逐步降 pixel ratio 1.5→1.25→1、shadow 1024→512→off），永遠真 3D 唔變平面。參觀 2.5D：樓層掣對比度修好、招牌唔截斷、加斜屋頂同椅。Main stays v0.22.6 until YK/handteacher6 approve. v0.22.98 (staging) — 🧊 課室冇 2D 平面模式（kign "make no 2D even so lag"）：tycoon3d canvas 永遠可見（paintedOk 只做診斷），平面課室 fallback 完全移除，3D 慢／失敗只顯示「3D 課室載入緊」chip 並自動重試（watchdog 6 秒、start 失敗 3 秒、context restored 即刻重畫）；⚛️ 修「挑戰梁建0」撳完跳返課室：對白先開＋驗證顯示先閂學校，失敗彈可見錯誤、學校保持開啟可重試。Main stays v0.22.6 until YK/handteacher6 approve.
 
 v0.22.97 (staging) — 🏢 參觀人哋補習社 2.5D（YK）：補習街「👀 參觀課室」由平面圖改做逐層疊起嘅 iso dollhouse（斜面屋頂／側牆、枱櫈三排景深、老師逐層企），加「全部樓層／1F／2F…」樓層掣睇晒所有樓層；公開 profile 只有總數據、冇逐層佈置，所以畫面跟公開數據生成並註明唯讀。Main stays v0.22.6 until YK/handteacher6 approve.
 

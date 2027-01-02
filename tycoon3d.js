@@ -13,6 +13,9 @@ let renderer, scene, camera, clock, raf = null, ready = false;
 let running = false, watchdog = null, lastFrameAt = 0; // rAF-stall watchdog
 let paintedOk = false, paintedAt = 0, lastVerifyAt = 0; // v0.21.9 real-paint proof
 let paintFailStreak = 0, paintSample = null; // v0.21.12 latch + diagnostics
+let contextLost = false, qualityTier = 0, rebuildCount = 0, listenersBound = false;
+let assetsLoading = false; // v0.22.100 rebuild-safe asset load
+let initGen = 0; // stale window listeners from dead renderers no-op
 let dnHemi = null, dnSun = null, dnFill = null, dnState = null; /* v0.20 day/night */
 let desks = [], students = [], items = {}, fanBlades = null;
 let boardStars, boardFace, trimMats = [], posterMesh, teacherSprite, billyTeacher=null, billyTexGlobal=null;
@@ -737,16 +740,32 @@ function init() {
 }
 async function initOnce() {
   if (renderer) return;
-  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false }); // v0.21.12 opaque canvas above the 2D underlay
+  const gen = ++initGen;
+  // v0.22.100 (dih v0.22.98 retest FAIL item9: blank blue gradient
+  // 10-20s+, re-enter same): the old retry only re-called start() on a
+  // possibly dead/non-compositing context, so nothing ever recovered.
+  // Now: capped pixel ratio up front (weak phones choked at DPR 2 +
+  // 2048 shadow map), and rebuild() tears the renderer down and
+  // recreates it at a lower quality tier. Still always real 3D.
+  renderer = new THREE.WebGLRenderer({ antialias: qualityTier < 2, alpha: false,
+    powerPreference: 'high-performance' });
   applyRenderer(renderer, 1.16, true); // ACES kept (was already on here)
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,
+    qualityTier === 0 ? 1.5 : qualityTier === 1 ? 1.25 : 1));
+  if (qualityTier >= 2) renderer.shadowMap.enabled = false;
   container.appendChild(renderer.domElement);
   renderer.domElement.style.cssText = 'position:absolute;inset:0;z-index:2;width:100%;height:100%;display:block;touch-action:none;opacity:1'; // v0.22.98 always visible, no 2D fallback
   renderer.domElement.addEventListener('webglcontextlost', (e) => {
-    e.preventDefault(); paintedOk = false; paintFailStreak = 0; syncCanvasVisibility();
+    e.preventDefault(); contextLost = true;
+    paintedOk = false; paintFailStreak = 0; syncCanvasVisibility();
     window.dispatchEvent(new CustomEvent('acme-tycoon-contextlost'));
+    // v0.22.100: do not wait forever for a restore that may never come
+    // (too many live WebGL contexts: classroom+boss+school+campus+
+    // street on a weak phone kills the oldest). Rebuild fresh, lower tier.
+    if (running) setTimeout(() => { if (running && contextLost) rebuild().catch(() => {}); }, 700);
   });
   renderer.domElement.addEventListener('webglcontextrestored', () => {
-    // v0.22.98: force 3D back immediately, never sit in a flat mode
+    contextLost = false;
     syncCanvasVisibility();
     try { resize(); frameStep(); verifyPainted(); } catch (e) {}
     window.dispatchEvent(new CustomEvent('acme-tycoon-contextrestored'));
@@ -762,7 +781,8 @@ async function initOnce() {
   scene.add(dnHemi);
   const sun = new THREE.DirectionalLight(0xffe6bd, 2.45); dnSun = sun;
   sun.position.set(-11, 8.5, 5); // lower + warmer: long window-light shadows
-  softSun(sun, { normalBias: 0.03 });
+  softSun(sun, { normalBias: 0.03, mapSize: qualityTier === 0 ? 1024 : 512 });
+  if (qualityTier >= 2) sun.castShadow = false;
   sun.shadow.camera.left = -11; sun.shadow.camera.right = 11;
   sun.shadow.camera.top = 11; sun.shadow.camera.bottom = -11;
   scene.add(sun);
@@ -796,6 +816,7 @@ async function initOnce() {
     dragging = true;
   });
   window.addEventListener('pointermove', (e) => {
+    if (gen !== initGen) return;
     if (dragDesk) {
       dragMoved += 1;
       const p = floorPoint(e);
@@ -819,6 +840,7 @@ async function initOnce() {
     lastX = e.clientX;
   });
   window.addEventListener('pointerup', (e) => {
+    if (gen !== initGen) return;
     if (dragDesk) {
       const seat = layoutData[currentFloor][dragDesk.idx];
       if (dragValid && dragDesk.cell) { seat.x = dragDesk.cell.x; seat.z = dragDesk.cell.z; }
@@ -833,9 +855,12 @@ async function initOnce() {
   });
   el.addEventListener('click', onTap);
   resize();
-  window.addEventListener('resize', resize);
-  window.addEventListener('orientationchange', () => setTimeout(resize, 250));
-  if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
+  if (!listenersBound) { // v0.22.100 rebuilds must not stack listeners
+    listenersBound = true;
+    window.addEventListener('resize', resize);
+    window.addEventListener('orientationchange', () => setTimeout(resize, 250));
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
+  }
 }
 
 function resize() {
@@ -1278,6 +1303,7 @@ function verifyPainted() {
   }
 }
 function frameStep() {
+  if (!renderer || !scene || !camera || contextLost) return;
   lastFrameAt = performance.now();
   const dt = Math.min(clock.getDelta(), 0.5);
   const t = clock.elapsedTime;
@@ -1336,11 +1362,47 @@ function setDayNight(t) {
     dnSun.color.setRGB(t.sunColor[0]/255, t.sunColor[1]/255, t.sunColor[2]/255); }
   if (dnFill) dnFill.intensity = 0.25 + t.hemi * 0.3;
 }
+/* v0.22.100: full renderer teardown + recreate at a lower quality
+   tier. This is the recovery the v0.22.98 retry lacked: start() on a
+   dead context resolved happily and painted nothing forever. Layout,
+   building and teacher list survive (module state, not scene state);
+   desks/teachers rebuild from them in setBuilding/renderTeachers. */
+async function rebuild() {
+  qualityTier = Math.min(2, qualityTier + 1);
+  rebuildCount++;
+  const wasRunning = running;
+  if (raf) cancelAnimationFrame(raf); raf = null;
+  if (renderer) {
+    try { renderer.dispose(); } catch (e) {}
+    try { renderer.forceContextLoss(); } catch (e) {}
+    if (renderer.domElement) renderer.domElement.remove();
+  }
+  renderer = null; scene = null; camera = null; clock = null;
+  ready = false; initPromise = null; contextLost = false;
+  paintedOk = false; paintFailStreak = 0; paintedAt = 0;
+  desks = []; students = []; items = {}; fanBlades = null;
+  teacherFigures = []; teacherSprite = null; billyTeacher = null;
+  boardStars = null; boardFace = null; trimMats = []; posterMesh = null;
+  gridHelper = null; selectRing = null; busySeats.clear();
+  await init();
+  if (dnState) setDayNight(dnState);
+  resize(); frameStep(); verifyPainted();
+  if (wasRunning && !raf) { clock.start(); loop(); }
+  return ready;
+}
 window.AcmeTycoon = {
   setDayNight,
+  rebuild,
   async start(opts) {
     callbacks = Object.assign(callbacks, opts || {});
-    await init();
+    // v0.22.100: re-entering must heal a dead canvas, not reuse it
+    if (renderer && (contextLost || !renderer.domElement.isConnected ||
+        !renderer.domElement.width || !renderer.domElement.height)) {
+      running = true;
+      await rebuild();
+    } else {
+      await init();
+    }
     if (dnState) setDayNight(dnState);
     resize();
     requestAnimationFrame(resize);
@@ -1366,7 +1428,10 @@ window.AcmeTycoon = {
     return { ready, running, desks: desks.length, students: students.length,
       canvas: renderer ? [renderer.domElement.width, renderer.domElement.height] : null,
       paintedOk, paintSample, paintedAgoMs: paintedAt ? Math.round(performance.now() - paintedAt) : null,
-      lastFrameAgoMs: lastFrameAt ? Math.round(performance.now() - lastFrameAt) : null };
+      lastFrameAgoMs: lastFrameAt ? Math.round(performance.now() - lastFrameAt) : null,
+      contextLost, qualityTier, rebuildCount,
+      canvasInDom: !!(renderer && renderer.domElement.isConnected),
+      clientSize: renderer ? [renderer.domElement.clientWidth, renderer.domElement.clientHeight] : null };
   },
   setDeskCount,
   setBuilding,

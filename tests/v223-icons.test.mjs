@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import assert from 'node:assert';
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const school = fs.readFileSync(new URL('../school.js', import.meta.url), 'utf8');
-assert.ok(html.includes("window.ACME_VERSION='0.22.99'"), 'version bumped');
+assert.ok(html.includes("window.ACME_VERSION='0.22.100'"), 'version bumped');
 const icons = ['icon-homework','icon-quiz','icon-recruit','icon-book',
   'icon-boss','icon-fix','coins','school-logo-shield'];
 for (const n of icons) {
