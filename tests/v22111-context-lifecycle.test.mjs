@@ -1,4 +1,4 @@
-// v0.22.111 staging: dih Chrome v110 boss-lose -> classroom stuck 515s,
+// v0.22.112 staging: dih Chrome v110 boss-lose -> classroom stuck 515s,
 // ctx=LOST paint=NO rebuild=380, walls/blackboard only. Root: school/
 // campus/street contexts never released (stop only) + 700ms rebuild
 // loop exhausting Chrome. Fix: one live GL context, capped/backed-off
@@ -10,10 +10,10 @@ const read = f => fs.readFileSync(new URL(f, root), 'utf8');
 const html = read('index.html'), ty = read('tycoon3d.js'), boss = read('boss3d.js');
 const school3d = read('school3d.js'), campus = read('campus3d.js'),
       street = read('street.js'), school = read('school.js');
-assert.equal(JSON.parse(read('version.json')).version, '0.22.111');
-assert.ok(html.includes("window.ACME_VERSION='0.22.111'"));
+assert.equal(JSON.parse(read('version.json')).version, '0.22.112');
+assert.ok(html.includes("window.ACME_VERSION='0.22.112'"));
 const versions = JSON.parse(read('versions.json')).versions;
-assert.equal(versions[0].version, '0.22.111'); assert.equal(versions[0].path, './');
+assert.equal(versions[0].version, '0.22.112'); assert.equal(versions[0].path, './');
 assert.ok(versions.some(v => v.version === '0.22.110' && v.path === 'versions/v0.22.110/'), 'v110 snapshot');
 // every scene can release its context; changed modules cache-busted
 for (const [name, src] of [['tycoon', ty], ['boss', boss], ['school3d', school3d],
@@ -22,7 +22,7 @@ for (const [name, src] of [['tycoon', ty], ['boss', boss], ['school3d', school3d
   assert.ok(/release/.test(src), name + ' release');
 }
 for (const f of ['school.js','school3d.js','campus3d.js','tycoon3d.js','boss3d.js','street.js'])
-  assert.ok(html.includes(f + '?v=0.22.111'), f + ' cache-bust');
+  assert.ok(html.includes(f + '?v=0.22.112'), f + ' cache-bust');
 // one-live-context wiring at every entry
 for (const t of ["releaseGlContexts('tycoon')", "releaseGlContexts('boss')",
                  "releaseGlContexts('school')", "releaseGlContexts('street')",
