@@ -1,15 +1,15 @@
-// v0.22.79 staging: handteacher6 more 劇情 — 「基金導師校友社區嘉許禮」
+// v0.22.80 staging: handteacher6 more 劇情 — 「基金導師校友社區嘉許禮」
 // Fund mentors' alumni hold a community commendation ceremony after
 // 「基金導師校友社區成果展」, same checkStory system (seen stamped at dialogue
 // end, old saves past the threshold backfill sequentially).
 import fs from 'node:fs'; import assert from 'node:assert'; import vm from 'node:vm';
 const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.79');
-assert.ok(html.includes("window.ACME_VERSION='0.22.79'"));
-assert.ok(html.includes('v0.22.79 切換'), 'settings version pill');
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.80');
+assert.ok(html.includes("window.ACME_VERSION='0.22.80'"));
+assert.ok(html.includes('v0.22.80 切換'), 'settings version pill');
 const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
-assert.equal(versions[0].version, '0.22.79'); assert.equal(versions[0].path, './');
+assert.equal(versions[0].version, '0.22.80'); assert.equal(versions[0].path, './');
 assert.ok(versions.some(v => v.version === '0.22.78' && v.path === 'versions/v0.22.78/'), 'v0.22.78 snapshot listed');
 assert.ok(html.includes("{version:'0.22.78',label:'v0.22.78（測試版）',path:'versions/v0.22.78/'}"), 'fallback lists snapshot');
 // wiring: flag, threshold, dispatch, order
@@ -28,7 +28,7 @@ for (const who of ["who:'tangzisen'","who:'windson'","who:'zhou'"])
 for (const t of ['基金導師校友社區嘉許禮','基金導師校友社區成果展','社區嘉許禮','社區','免費','校友','校友證','嘉許狀','0 分新生','第一題','Bio','Phy','Chem','chill','自大','留人堂','去馬鞍山轉爆旋陀螺','由 0 分到 100 分','下一站','正式開始','細路，基金導師校友社區嘉許禮正式開始啦——由 0 分到 100 分'])
   assert.ok(block.includes(t), 'story content: ' + t);
 const wn = html.slice(html.indexOf('window.ACME_WHATS_NEW='), html.indexOf('window.acmeWhatsNewKey'));
-for (const needle of ['基金導師校友社區嘉許禮','$210,000,000','57 段','劇情進度','科學展覽','$160,000','基金導師校友社區成果展','$175,000,000','累積收入','結尾留鈎：下一站又會係邊度？呢一步，又邊個估到？'])
+for (const needle of ['基金導師校友社區嘉許禮','$210,000,000','58 段','劇情進度','科學展覽','$160,000','基金導師校友社區成果展','$175,000,000','累積收入','結尾留鈎：下一站又會係邊度？呢一步，又邊個估到？'])
   assert.ok(wn.includes(needle), 'whats-new: ' + needle);
 
 // --- run the REAL story code: old save past threshold backfills ---
@@ -47,7 +47,7 @@ function harness(ty) {
     WINDSON_VISIT: 'windson', ZHOU_VISIT: 'zhou', TANGZISEN_VISIT: 'tangzisen',
     TEACHERS_GATHER: 'gather', EXAM_EVE: 'exameve', EXAM_DAY: 'examday',
     RESULTS_DAY: 'resultsday', GRADUATION: 'graduation', NEW_YEAR: 'newyear',
-    FIRST_QUIZ: 'firstquiz', PARENTS_DAY: 'parentsday', SPORTS_DAY: 'sportsday', SCHOOL_TRIP: 'schooltrip', SINGING_CONTEST: 'singingcontest', SCIENCE_FAIR: 'sciencefair', SCHOOL_ANNIVERSARY: 'schoolanniversary', SUMMER_CAMP: 'summercamp', OPENING_CEREMONY: 'openingceremony', MOCK_EXAM_WEEK: 'mockexamweek', MOCK_EXAM_RESULTS: 'mockexamresults', FINAL_SPRINT: 'finalsprint', FORMAL_EXAM_WEEK: 'formalexamweek', FORMAL_RESULTS_DAY: 'formalresultsday', FURTHER_STUDIES: 'furtherstudies', NEW_BRANCH: 'newbranch', BRANCH_PRINCIPAL: 'branchprincipal', FIRST_GRADUATES: 'firstgraduates', ALUMNI_DAY: 'alumniday', ALUMNI_MENTOR: 'alumnimentor', OVERSEAS_TRIP: 'overseastrip', INTL_SCHOOL: 'intlschool', GLOBAL_CLASSROOM: 'globalclassroom', EDUTECH_SUMMIT: 'edutechsummit', SCHOLARSHIP_PLAN: 'scholarship', SCHOLARSHIP_DINNER: 'scholarshipdinner', COMMUNITY_CENTER: 'communitycenter', TUTOR_CONGRESS: 'tutorcongress', EDUCATION_FUND: 'edufund', EDUCATION_FUND_AWARDS: 'edufundaward', FUND_SHARING: 'fundsharing', FUND_EXPANSION: 'fundexpansion', FUND_TOUR: 'fundtour', FUND_TRAINING: 'fundtraining', FUND_GRADUATION: 'fundgraduation', FUND_FIRST_CLASS: 'fundfirstclass', FUND_SHOWCASE: 'fundshowcase', FUND_STUDENT_GRAD: 'fundstudentgrad', FUND_ALUMNI: 'fundalumni', FUND_ALUMNI_REUNION: 'fundalumnireunion', FUND_ALUMNI_TEACHING: 'fundalumniteaching', FUND_ALUMNI_SHARING: 'fundalumnisharing', FUND_ALUMNI_COMMUNITY: 'fundalumnicommunity', FUND_ALUMNI_COMMUNITY_SHOWCASE: 'fundalumnicommunityshowcase', FUND_ALUMNI_COMMUNITY_AWARDS: 'fundalumnicommunityawards',
+    FIRST_QUIZ: 'firstquiz', PARENTS_DAY: 'parentsday', SPORTS_DAY: 'sportsday', SCHOOL_TRIP: 'schooltrip', SINGING_CONTEST: 'singingcontest', SCIENCE_FAIR: 'sciencefair', SCHOOL_ANNIVERSARY: 'schoolanniversary', SUMMER_CAMP: 'summercamp', OPENING_CEREMONY: 'openingceremony', MOCK_EXAM_WEEK: 'mockexamweek', MOCK_EXAM_RESULTS: 'mockexamresults', FINAL_SPRINT: 'finalsprint', FORMAL_EXAM_WEEK: 'formalexamweek', FORMAL_RESULTS_DAY: 'formalresultsday', FURTHER_STUDIES: 'furtherstudies', NEW_BRANCH: 'newbranch', BRANCH_PRINCIPAL: 'branchprincipal', FIRST_GRADUATES: 'firstgraduates', ALUMNI_DAY: 'alumniday', ALUMNI_MENTOR: 'alumnimentor', OVERSEAS_TRIP: 'overseastrip', INTL_SCHOOL: 'intlschool', GLOBAL_CLASSROOM: 'globalclassroom', EDUTECH_SUMMIT: 'edutechsummit', SCHOLARSHIP_PLAN: 'scholarship', SCHOLARSHIP_DINNER: 'scholarshipdinner', COMMUNITY_CENTER: 'communitycenter', TUTOR_CONGRESS: 'tutorcongress', EDUCATION_FUND: 'edufund', EDUCATION_FUND_AWARDS: 'edufundaward', FUND_SHARING: 'fundsharing', FUND_EXPANSION: 'fundexpansion', FUND_TOUR: 'fundtour', FUND_TRAINING: 'fundtraining', FUND_GRADUATION: 'fundgraduation', FUND_FIRST_CLASS: 'fundfirstclass', FUND_SHOWCASE: 'fundshowcase', FUND_STUDENT_GRAD: 'fundstudentgrad', FUND_ALUMNI: 'fundalumni', FUND_ALUMNI_REUNION: 'fundalumnireunion', FUND_ALUMNI_TEACHING: 'fundalumniteaching', FUND_ALUMNI_SHARING: 'fundalumnisharing', FUND_ALUMNI_COMMUNITY: 'fundalumnicommunity', FUND_ALUMNI_COMMUNITY_SHOWCASE: 'fundalumnicommunityshowcase', FUND_ALUMNI_COMMUNITY_AWARDS: 'fundalumnicommunityawards', FUND_ALUMNI_COMMUNITY_LEGACY: 'fundalumnicommunitylegacy',
     Date: { now: () => now },
   };
   vm.createContext(sb); vm.runInContext(segA + segB, sb);
