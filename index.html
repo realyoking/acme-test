@@ -11,7 +11,7 @@
    (Cache-Control: max-age=600) and in-app browsers may ignore hard refresh,
    so dih still saw v0.21.12 after v0.22.0 shipped. Check version.json
    no-store on load; if it differs, reload once with a cache-busting ?v=. */
-window.ACME_VERSION='0.22.69';
+window.ACME_VERSION='0.22.70';
 (function(){try{
   if(sessionStorage.getItem('acmeVerTried')===window.ACME_VERSION)return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'})
@@ -1272,7 +1272,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="settings-row" id="accountRow" style="display:none"><span class="k">校長帳號</span><span class="v" id="accountName"></span></div>
     <button class="settings-row" id="versionSwitchBtn" type="button">
       <span class="k">版本<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">撳一下切換版本（測試版專用）</small></span>
-      <span class="gfx-pill">v0.22.69 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="gfx-pill">v0.22.70 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
     <div id="versionList" style="display:none;flex-direction:column;gap:8px;margin:2px 0 10px"></div>
     <script>
@@ -1286,7 +1286,8 @@ document.addEventListener('DOMContentLoaded',function(){
       if(!btn||!list)return;
       var root=location.pathname.replace(/versions\/v[^/]+\/(index\.html)?$/,'').replace(/index\.html$/,'');
       if(root.slice(-1)!=='/')root+='/';
-      var fallback=[{version:'0.22.69',label:'v0.22.69（最新測試版）',path:'./'},
+      var fallback=[{version:'0.22.70',label:'v0.22.70（最新測試版）',path:'./'},
+        {version:'0.22.69',label:'v0.22.69（測試版）',path:'versions/v0.22.69/'},
         {version:'0.22.68',label:'v0.22.68（測試版）',path:'versions/v0.22.68/'},
         {version:'0.22.67',label:'v0.22.67（測試版）',path:'versions/v0.22.67/'},
         {version:'0.22.66',label:'v0.22.66（測試版）',path:'versions/v0.22.66/'},
@@ -1424,15 +1425,15 @@ document.addEventListener('DOMContentLoaded',function(){
 window.ACME_WHATS_NEW={
   version:window.ACME_VERSION,
   changes:[
-    '🎓 新劇情「基金導師結業禮」：基金導師培訓營之後，新一批基金導師終於結業——結業禮當日，唐子森頒證書俾新導師，WindSon 用 Bio、Phy、Chem 講能量點樣傳落去，周老師守住紀律唔准任何人自大，新導師即場教第一批 0 分新生第一堂——累積收入 $33,000,000／545,000 學生解鎖，唐子森、WindSon 同周老師一齊到場，結尾留鈎：下一站又會係邊度？呢一步，又邊個估到？',
+    '📚 新劇情「基金導師首堂課」：基金導師結業禮之後，新一批基金導師終於正式企上講台，教第一批 0 分新生第一堂——唐子森喺課室後排坐鎮，Billy 講先除後乘同罰抄三次嘅掙扎，Mrs Lee 守住每一步唔准跳步，新導師陪細路由第一題開始慢慢嚟——累積收入 $40,000,000／660,000 學生解鎖，唐子森、Billy 同 Mrs Lee 一齊到場，結尾留鈎：下一站又會係邊度？呢一步，又邊個估到？',
     '↩️ 預覽退出照舊（dih v0.22.48 retest PASS）：設定「劇情進度」預覽／跳去呢段，睇到最後一句撳一下對話框就會自動關閉、自動返去設定，唔使再撳「返去設定」綠色掣。',
-    '🎬 設定「劇情進度」Debug 清單全部 47 段：撳「預覽」即刻睇任何一段對白，唔會改已睇記錄；撳「跳去呢段」會先彈確認，之前嗰啲段會標記做已睇。',
-    '🔬 正式劇情順序照舊：歌唱比賽→科學展覽（累積 $160,000／2,950 學生）→校慶日→…→正式考試週（累積 $600,000／10,000 學生）→正式放榜日（累積 $720,000／12,000 學生）→升學抉擇（累積 $850,000／14,500 學生）→新分校開幕（累積 $1,000,000／17,000 學生）→分校校長（累積 $1,200,000／20,500 學生）→第一屆畢業生（累積 $1,450,000／24,500 學生）→校友回校日（累積 $1,750,000／29,000 學生）→校友導師計劃（累積 $2,100,000／34,500 學生）→海外交流團（累積 $2,500,000／41,000 學生）→國際學校合作（累積 $3,000,000／49,000 學生）→全球課室（累積 $3,600,000／59,000 學生）→教育科技峰會（累積 $4,300,000／71,000 學生）→獎學金計劃（累積 $5,200,000／85,000 學生）→畢業生獎學金晚宴（累積 $6,300,000／102,000 學生）→社區學習中心（累積 $7,600,000／123,000 學生）→全港補習社大會（累積 $9,200,000／148,000 學生）→教育基金成立（累積 $11,000,000／178,000 學生）→教育基金頒獎禮（累積 $13,200,000／214,000 學生）→基金受惠學生分享會（累積 $15,800,000／257,000 學生）→教育基金擴展計劃（累積 $19,000,000／310,000 學生）→基金學校巡迴講座（累積 $23,000,000／375,000 學生）→基金導師培訓營（累積 $27,500,000／452,000 學生）→基金導師結業禮（累積 $33,000,000／545,000 學生），累積收入唔等於現金。'
+    '🎬 設定「劇情進度」Debug 清單全部 48 段：撳「預覽」即刻睇任何一段對白，唔會改已睇記錄；撳「跳去呢段」會先彈確認，之前嗰啲段會標記做已睇。',
+    '🔬 正式劇情順序照舊：歌唱比賽→科學展覽（累積 $160,000／2,950 學生）→校慶日→…→正式考試週（累積 $600,000／10,000 學生）→正式放榜日（累積 $720,000／12,000 學生）→升學抉擇（累積 $850,000／14,500 學生）→新分校開幕（累積 $1,000,000／17,000 學生）→分校校長（累積 $1,200,000／20,500 學生）→第一屆畢業生（累積 $1,450,000／24,500 學生）→校友回校日（累積 $1,750,000／29,000 學生）→校友導師計劃（累積 $2,100,000／34,500 學生）→海外交流團（累積 $2,500,000／41,000 學生）→國際學校合作（累積 $3,000,000／49,000 學生）→全球課室（累積 $3,600,000／59,000 學生）→教育科技峰會（累積 $4,300,000／71,000 學生）→獎學金計劃（累積 $5,200,000／85,000 學生）→畢業生獎學金晚宴（累積 $6,300,000／102,000 學生）→社區學習中心（累積 $7,600,000／123,000 學生）→全港補習社大會（累積 $9,200,000／148,000 學生）→教育基金成立（累積 $11,000,000／178,000 學生）→教育基金頒獎禮（累積 $13,200,000／214,000 學生）→基金受惠學生分享會（累積 $15,800,000／257,000 學生）→教育基金擴展計劃（累積 $19,000,000／310,000 學生）→基金學校巡迴講座（累積 $23,000,000／375,000 學生）→基金導師培訓營（累積 $27,500,000／452,000 學生）→基金導師結業禮（累積 $33,000,000／545,000 學生）→基金導師首堂課（累積 $40,000,000／660,000 學生），累積收入唔等於現金。'
   ],
   checklist:[
-    '開設定→劇情進度：預覽「基金導師結業禮」，最後一句係咪完整寫住「細路，基金導師結業禮正式開始啦——由 0 分到 100 分」？睇到最後一句撳一下對話框，係咪自動關閉返去設定？已睇段數有冇變（預覽唔應該變）？截圖貼返嚟 🙏',
-    '「今次改咗咩」popup 第一項結尾係咪完整寫住「結尾留鈎：下一站又會係邊度？呢一步，又邊個估到？」？劇情進度清單係咪變咗 47 段、順序冇亂？',
-    '版本切換清單有冇 v0.22.69（最新測試版）同 v0.22.68 快照？'
+    '開設定→劇情進度：預覽「基金導師首堂課」，最後一句係咪完整寫住「細路，基金導師首堂課正式開始啦——由 0 分到 100 分」？睇到最後一句撳一下對話框，係咪自動關閉返去設定？已睇段數有冇變（預覽唔應該變）？截圖貼返嚟 🙏',
+    '「今次改咗咩」popup 第一項結尾係咪完整寫住「結尾留鈎：下一站又會係邊度？呢一步，又邊個估到？」？劇情進度清單係咪變咗 48 段、順序冇亂？',
+    '版本切換清單有冇 v0.22.70（最新測試版）同 v0.22.69 快照？'
   ]
 };
 window.acmeWhatsNewKey=function(v){return 'acmeWhatsNewSeen:'+v;};
@@ -2148,7 +2149,7 @@ window.acmeBugReportText=function(info){
   /* ---------- tycoon v2: 2.5D 經營課室 ---------- */
   function defaultTy(){return {coins:30,earned:0,desks:2,board:1,flyer:0,served:0,items:{},buildingLv:1,
           chapter1:false,billyVisit:false,mrsCall:false,windsonVisit:false,zhouVisit:false,
-          tangzisenVisit:false,teachersGatherVisit:false,examEveVisit:false,examDayVisit:false,resultsDayVisit:false,graduationVisit:false,newYearVisit:false,firstQuizVisit:false,parentsDayVisit:false,sportsDayVisit:false,schoolTripVisit:false,singingContestVisit:false,scienceFairVisit:false,schoolAnniversaryVisit:false,summerCampVisit:false,openingCeremonyVisit:false,mockExamWeekVisit:false,mockExamResultsVisit:false,finalSprintVisit:false,formalExamWeekVisit:false,formalResultsDayVisit:false,furtherStudiesVisit:false,newBranchVisit:false,branchPrincipalVisit:false,firstGraduatesVisit:false,alumniDayVisit:false,alumniMentorVisit:false,overseasTripVisit:false,intlSchoolVisit:false,globalClassroomVisit:false,edutechSummitVisit:false,scholarshipVisit:false,scholarshipDinnerVisit:false,communityCenterVisit:false,tutorCongressVisit:false,eduFundVisit:false,eduFundAwardVisit:false,fundSharingVisit:false,fundExpansionVisit:false,fundTourVisit:false,fundTrainingVisit:false,fundGraduationVisit:false,goalDone:false,streetUnlocked:false,storySeen:{},storySeenMigrated:0,
+          tangzisenVisit:false,teachersGatherVisit:false,examEveVisit:false,examDayVisit:false,resultsDayVisit:false,graduationVisit:false,newYearVisit:false,firstQuizVisit:false,parentsDayVisit:false,sportsDayVisit:false,schoolTripVisit:false,singingContestVisit:false,scienceFairVisit:false,schoolAnniversaryVisit:false,summerCampVisit:false,openingCeremonyVisit:false,mockExamWeekVisit:false,mockExamResultsVisit:false,finalSprintVisit:false,formalExamWeekVisit:false,formalResultsDayVisit:false,furtherStudiesVisit:false,newBranchVisit:false,branchPrincipalVisit:false,firstGraduatesVisit:false,alumniDayVisit:false,alumniMentorVisit:false,overseasTripVisit:false,intlSchoolVisit:false,globalClassroomVisit:false,edutechSummitVisit:false,scholarshipVisit:false,scholarshipDinnerVisit:false,communityCenterVisit:false,tutorCongressVisit:false,eduFundVisit:false,eduFundAwardVisit:false,fundSharingVisit:false,fundExpansionVisit:false,fundTourVisit:false,fundTrainingVisit:false,fundGraduationVisit:false,fundFirstClassVisit:false,goalDone:false,streetUnlocked:false,storySeen:{},storySeenMigrated:0,
           studentsCollected:[],repBonus:0};}
   var ty=defaultTy();
   var hadSave=false;
@@ -2269,7 +2270,8 @@ window.acmeBugReportText=function(info){
     ['fundexpansion','fundExpansionVisit',19000000,310000],
     ['fundtour','fundTourVisit',23000000,375000],
     ['fundtraining','fundTrainingVisit',27500000,452000],
-    ['fundgraduation','fundGraduationVisit',33000000,545000]];
+    ['fundgraduation','fundGraduationVisit',33000000,545000],
+    ['fundfirstclass','fundFirstClassVisit',40000000,660000]];
   function normalizeStorySave(){
     /* numeric self-heal: a NaN/missing earned (bad cloud merge) made every
        threshold comparison false forever while coins/served looked fine */
@@ -2323,7 +2325,8 @@ window.acmeBugReportText=function(info){
     fundexpansion:'教育基金擴展計劃',
     fundtour:'基金學校巡迴講座',
     fundtraining:'基金導師培訓營',
-    fundgraduation:'基金導師結業禮'};
+    fundgraduation:'基金導師結業禮',
+    fundfirstclass:'基金導師首堂課'};
   function fmtNum(n){return Number(n||0).toLocaleString('en-US');}
   function storyDebugInfo(){
     normalizeStorySave();
@@ -2422,6 +2425,7 @@ window.acmeBugReportText=function(info){
       case 'fundtour':return [FUND_TOUR,'返去經營'];
       case 'fundtraining':return [FUND_TRAINING,'返去經營'];
       case 'fundgraduation':return [FUND_GRADUATION,'返去經營'];
+      case 'fundfirstclass':return [FUND_FIRST_CLASS,'返去經營'];
     }
     return null;
   }
@@ -3972,6 +3976,22 @@ window.acmeBugReportText=function(info){
     {who:'tangzisen',text:'結業禮完喇！新導師即場教第一批 0 分新生第一堂，仲話第時要好似當年嗰個 0 分新生咁，陪細路由 0 分行到 100 分，再返嚟培訓下一批導師……喂，呢個已經唔係一場結業禮，係機會一屆一屆傳落去嘅證明喇！'},
     {who:'zhou',img:'assets/char-chow.webp',text:'哼，仲有進步空間。不過肯坐定定搞完成場基金導師結業禮，算係有膽色——唔使留人堂，返去排好新導師教第一批 0 分新生嘅時間表啦，唔好俾我捉到你哋自大。'},
     {who:'student',img:'assets/char-student-idea.webp',text:'唐子森、WindSon、周老師，多謝你哋。細路，基金導師結業禮正式開始啦——由 0 分到 100 分，今日 Acme 嘅機會會由結業嘅新導師親手傳俾第一批 0 分新生，陪佢哋行落去。下一站，又會係邊度？呢一步，又邊個估到？',end:true}
+  ];
+  /* v0.22.70 new story beat (handteacher6: more 劇情) — the graduated fund
+     mentors teach their first class after 「基金導師結業禮」 to the first
+     0-mark newcomers; Billy 先除後乘/罰抄, Mrs Lee guards the steps. */
+  var FUND_FIRST_CLASS=[
+    {who:'narrator',bg:'assets/bg-classroom.webp',bgAnim:'kenburns',fade:true,text:'基金導師首堂課。基金導師結業禮之後，新一批基金導師攞住結業證書，今日第一次正式企上講台。課室坐滿第一批 0 分新生，有人望住白板發呆，有人連筆都未拎穩——唐子森坐喺後排，當年嗰個 0 分新生坐喺佢隔籬，今次要睇嘅，係新導師點陪細路行第一步。'},
+    {who:'tangzisen',enter:'left',text:'喂，基金導師首堂課正式開始喇！我坐後排唔出聲，今日個台係你哋嘅——結業禮嗰陣你哋仲驚緊，而家企喺度嘅，係第一批 0 分新生真正嘅導師。記住：第一堂唔使教晒成課，陪佢哋答啱第一題，已經係好開始！'},
+    {who:'student',text:'基金導師首堂課唔係嚟晒命，係嚟陪細路行第一步。當年我 0 分嗰陣，有人坐低陪我慢慢嚟；今日新導師第一次教書，我想先陪佢哋逐個同 0 分新生傾偈，定係先喺台上示範一次點由第一題教起？',choices:[
+      {label:'先陪新導師同 0 分新生逐個傾偈',reply:[{who:'tangzisen',text:'好，我搬櫈圍圈——面對面傾，新導師先知細路真正驚緊啲乜！'}]},
+      {label:'先喺台上示範點由第一題教起',reply:[{who:'tangzisen',text:'都啱，全場一齊睇，學得快啲。我開咪，你慢慢示範！'}]}
+    ]},
+    {who:'billy',enter:'left',img:'assets/char-billy-glasses.webp?v=0.16.1',text:'如是者，基金導師首堂課。記住先除後乘：先掙扎、後成長，先陪細路企穩第一步、後先講成績。當年罰抄數學證明 logic 三次都捱得過，教第一堂都唔使驚——一步一步證明，唔好跳步，細路自然跟得上。'},
+    {who:'mrslee',enter:'left',img:'assets/char-mrslee-paper.webp',text:'……呢張 0 分測驗卷，我今日帶埋嚟基金導師首堂課，擺喺講台隔籬。唔係笑邊個，係提醒各位新導師：每個細路都可能由 0 分開始。冇步驟、冇耐性，第一堂教得幾快都係亂。'},
+    {who:'tangzisen',text:'首堂課完喇！第一批 0 分新生即場答啱第一題，仲話第時要好似當年嗰個 0 分新生咁，陪下一批細路由 0 分行到 100 分，再返嚟做導師……喂，呢個已經唔係一堂課，係機會一屆一屆傳落去嘅證明喇！'},
+    {who:'mrslee',img:'assets/char-mrslee-paper.webp',text:'哼，仲有進步空間。不過肯坐定定教完成堂基金導師首堂課，算係有膽色——唔使留堂，返去排好新導師下一堂嘅時間表啦。'},
+    {who:'student',img:'assets/char-student-idea.webp',text:'唐子森、Billy、Mrs Lee，多謝你哋。細路，基金導師首堂課正式開始啦——由 0 分到 100 分，今日 Acme 嘅機會會由新導師親手傳俾第一批 0 分新生，陪佢哋行落去。下一站，又會係邊度？呢一步，又邊個估到？',end:true}
   ];
   var GOAL_SCRIPT=[
     {who:'narrator',bg:'assets/bg-starter.webp',bgAnim:'kenburns',fade:true,text:'目標達成：累積賺夠 $500！'},
