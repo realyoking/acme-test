@@ -11,14 +11,14 @@ import fs from 'node:fs'; import assert from 'node:assert';
 const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
 const tycoon = fs.readFileSync(new URL('tycoon3d.js', root), 'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.113');
-assert.ok(html.includes("window.ACME_VERSION='0.22.113'"));
-assert.ok(html.includes('v0.22.113 切換'), 'settings version pill');
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.114');
+assert.ok(html.includes("window.ACME_VERSION='0.22.114'"));
+assert.ok(html.includes('v0.22.114 切換'), 'settings version pill');
 const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
-assert.equal(versions[0].version, '0.22.113'); assert.equal(versions[0].path, './');
+assert.equal(versions[0].version, '0.22.114'); assert.equal(versions[0].path, './');
 assert.ok(versions.some(v => v.version === '0.22.99' && v.path === 'versions/v0.22.99/'), 'v0.22.99 snapshot listed');
 assert.ok(html.includes("{version:'0.22.99',label:'v0.22.99（測試版）',path:'versions/v0.22.99/'}"), 'fallback lists snapshot');
-for (const t of ['school.js?v=0.22.113', 'tycoon3d.js?v=0.22.113'])
+for (const t of ['school.js?v=0.22.114', 'tycoon3d.js?v=0.22.114'])
   assert.ok(html.includes(t), 'cache bust ' + t);
 
 // --- classroom 3D actually paints / recovers ---
