@@ -11,7 +11,7 @@
    (Cache-Control: max-age=600) and in-app browsers may ignore hard refresh,
    so dih still saw v0.21.12 after v0.22.0 shipped. Check version.json
    no-store on load; if it differs, reload once with a cache-busting ?v=. */
-window.ACME_VERSION='0.22.97';
+window.ACME_VERSION='0.22.98';
 (function(){try{
   if(sessionStorage.getItem('acmeVerTried')===window.ACME_VERSION)return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'})
@@ -360,7 +360,13 @@ document.addEventListener('DOMContentLoaded',function(){
   #tyFloor{position:absolute;inset:0;z-index:2} /* v0.21.12 canvas above 2D underlay */
   /* v0.21.9: 2D fallback classroom if 3D module/WebGL never comes up —
      never leave a blank blue gradient */
-  .ty-fallback{position:absolute;inset:0;z-index:1;overflow:hidden;background:#8fc3e8;pointer-events:none} /* v0.21.12 underlay BELOW canvas; only seen when canvas unproven/failed */
+  .ty-fallback{display:none!important} /* v0.22.98 NO 2D flat classroom ever (kign) */
+  #ty3dLoading{position:absolute;top:calc(196px + env(safe-area-inset-top));left:50%;
+    transform:translateX(-50%);z-index:6;background:rgba(6,16,38,.94);color:#ffe9a8;
+    font-weight:900;font-size:16px;padding:10px 18px;border-radius:999px;
+    border:3px solid #ffc400;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.45);
+    pointer-events:none;display:none}
+  #ty3dLoading.show{display:block}
   .ty-fallback.gone{display:none}
   .ty-fallback>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   /* v0.22.17: flat-mode banner bigger + below the goal panel so it is
@@ -1307,7 +1313,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="settings-row" id="accountRow" style="display:none"><span class="k">校長帳號</span><span class="v" id="accountName"></span></div>
     <button class="settings-row" id="versionSwitchBtn" type="button">
       <span class="k">版本<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">撳一下切換版本（測試版專用）</small></span>
-      <span class="gfx-pill">v0.22.97 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="gfx-pill">v0.22.98 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
     <div id="versionList" style="display:none;flex-direction:column;gap:8px;margin:2px 0 10px"></div>
     <script>
@@ -1321,7 +1327,8 @@ document.addEventListener('DOMContentLoaded',function(){
       if(!btn||!list)return;
       var root=location.pathname.replace(/versions\/v[^/]+\/(index\.html)?$/,'').replace(/index\.html$/,'');
       if(root.slice(-1)!=='/')root+='/';
-      var fallback=[{version:'0.22.97',label:'v0.22.97（最新測試版）',path:'./'},
+      var fallback=[{version:'0.22.98',label:'v0.22.98（最新測試版）',path:'./'},
+        {version:'0.22.97',label:'v0.22.97（測試版）',path:'versions/v0.22.97/'},
         {version:'0.22.96',label:'v0.22.96（測試版）',path:'versions/v0.22.96/'},
         {version:'0.22.95',label:'v0.22.95（測試版）',path:'versions/v0.22.95/'},
         {version:'0.22.94',label:'v0.22.94（測試版）',path:'versions/v0.22.94/'},
@@ -1487,6 +1494,8 @@ document.addEventListener('DOMContentLoaded',function(){
 window.ACME_WHATS_NEW={
   version:window.ACME_VERSION,
   changes:[
+    '🧊 補習社課室冇咗平面 2D 模式喇（YK 要求）：就算部機 lag、3D 載入慢，都照行真 3D／2.5D 課室，唔會再跌落平面課室。載入緊嗰陣會顯示「3D 課室載入緊」提示，系統會一直自動重試到 3D 出到為止。',
+    '⚛️ 修好「挑戰梁建0」撳完跳返課室嘅 bug：而家撳「挑戰梁建0」會先開到對白先閂學校畫面；萬一開唔到，會彈出錯誤訊息俾你截圖，唔會再靜靜雞跳返課室。',
     '🏢 參觀人哋補習社升級 2.5D：補習街撳人哋間補習社「👀 參觀課室」，而家成棟樓逐層疊起、斜面屋頂加側牆、枱櫈有前後景深，唔再係平面圖；上面有「全部樓層／1F／2F…」掣，睇晒所有樓層或者逐層睇都得（跟對方公開數據生成，唯讀）。',
     '🌳 唐子深紀念書院校園外面地面變真 3D 喇：入學校撳「校園空地」，成個校園立體晒——草地、中央行人路、3D 校舍外觀連校徽、圖書館／操場／小食部都係立體建築，唐子森同同學喺草地上面行嚟行去。拖動可以旋轉、雙指縮放，撳空地／建築照舊起樓升級搬拆，撳同學照舊介紹新同學嚟 Acme。',
     '🎓 新系統「校友導師」登場：第一屆畢業生返嚟做兼職導師，幫手睇住成間補習社！累積學生夠 100 位解鎖，去校簿「員工」頁下面「🎓 校友導師」請人，每位 $5,000 起（之後每位貴啲），每位學費 +3%，最多請 10 位合共 +30% 封頂。請咗幾多位會存檔，重新入 game 都喺度。',
@@ -1500,6 +1509,8 @@ window.ACME_WHATS_NEW={
     '🔬 正式劇情順序照舊：歌唱比賽→科學展覽（累積 $160,000／2,950 學生）→校慶日→…→正式考試週（累積 $600,000／10,000 學生）→正式放榜日（累積 $720,000／12,000 學生）→升學抉擇（累積 $850,000／14,500 學生）→新分校開幕（累積 $1,000,000／17,000 學生）→分校校長（累積 $1,200,000／20,500 學生）→第一屆畢業生（累積 $1,450,000／24,500 學生）→校友回校日（累積 $1,750,000／29,000 學生）→校友導師計劃（累積 $2,100,000／34,500 學生）→海外交流團（累積 $2,500,000／41,000 學生）→國際學校合作（累積 $3,000,000／49,000 學生）→全球課室（累積 $3,600,000／59,000 學生）→教育科技峰會（累積 $4,300,000／71,000 學生）→獎學金計劃（累積 $5,200,000／85,000 學生）→畢業生獎學金晚宴（累積 $6,300,000／102,000 學生）→社區學習中心（累積 $7,600,000／123,000 學生）→全港補習社大會（累積 $9,200,000／148,000 學生）→教育基金成立（累積 $11,000,000／178,000 學生）→教育基金頒獎禮（累積 $13,200,000／214,000 學生）→基金受惠學生分享會（累積 $15,800,000／257,000 學生）→教育基金擴展計劃（累積 $19,000,000／310,000 學生）→基金學校巡迴講座（累積 $23,000,000／375,000 學生）→基金導師培訓營（累積 $27,500,000／452,000 學生）→基金導師結業禮（累積 $33,000,000／545,000 學生）→基金導師首堂課（累積 $40,000,000／660,000 學生）→基金導師學員成果展（累積 $48,000,000／800,000 學生）→基金導師學員畢業典禮（累積 $58,000,000／970,000 學生）→基金導師校友會成立（累積 $70,000,000／1,170,000 學生）→基金導師校友首聚（累積 $84,000,000／1,410,000 學生）→基金導師校友義教日（累積 $100,000,000／1,700,000 學生）→基金導師校友義教分享會（累積 $120,000,000／2,050,000 學生）→基金導師校友社區課堂（累積 $145,000,000／2,450,000 學生）→基金導師校友社區成果展（累積 $175,000,000／2,950,000 學生）→基金導師校友社區嘉許禮（累積 $210,000,000／3,550,000 學生）→基金導師校友社區傳承日（累積 $255,000,000／4,300,000 學生）→基金導師校友社區周年晚會（累積 $310,000,000／5,200,000 學生）→基金導師校友社區新學年（累積 $375,000,000／6,300,000 學生）→基金導師校友社區開學禮（累積 $450,000,000／7,600,000 學生）→基金導師校友社區第一堂課（累積 $545,000,000／9,200,000 學生）→基金導師校友社區第一次小測（累積 $660,000,000／11,100,000 學生）→基金導師校友社區家長日（累積 $800,000,000／13,400,000 學生）→基金導師校友社區運動會（累積 $960,000,000／16,100,000 學生）→基金導師校友社區學校旅行（累積 $1,150,000,000／19,400,000 學生）→基金導師校友社區歌唱比賽（累積 $1,400,000,000／23,400,000 學生）→基金導師校友社區科學展覽（累積 $1,700,000,000／28,200,000 學生）→基金導師校友社區校慶日（累積 $2,050,000,000／34,000,000 學生）→基金導師校友社區暑假特訓營（累積 $2,450,000,000／41,000,000 學生）→基金導師校友社區開學典禮（累積 $2,940,000,000／49,000,000 學生），累積收入唔等於現金。'
   ],
   checklist:[
+    '入自己補習社課室：係咪直接係 3D／2.5D 課室，冇再出現平面課室模式橫額？就算 lag 都唔應該變平面。截圖貼返嚟 🙏',
+    '入唐子深紀念書院撳「挑戰梁建0」：係咪即刻出梁建0 對白（唔係跳返課室）？打到入武器選擇／戰鬥？如果彈錯誤訊息，截圖貼返嚟 🙏',
     '去補習街撳一間人哋補習社「👀 參觀課室」：係咪 2.5D 成棟樓疊起？「全部樓層」同逐層掣（1F／2F…）撳唔撳到、樓層數啱唔啱佢等級？截圖貼返嚟 🙏',
     '入唐子深紀念書院撳「校園空地」：外面地面係咪變咗真 3D（草地、路、校舍、建築立體）？拖動旋轉、雙指縮放順唔順？撳空地起建築、撳唐子森，係咪照舊有反應？手機 lag 唔 lag？截圖貼返嚟 🙏',
     '去校簿「員工」頁拉落去：有冇「🎓 校友導師」卡？未夠 100 位累積學生會顯示 🔒 進度；夠咗撳請一位，學費係咪即刻 +3%、重新入 game 人數仲喺度？截圖貼返嚟 🙏',
@@ -1508,7 +1519,7 @@ window.ACME_WHATS_NEW={
     '打贏之後去校簿「員工」頁：梁建0 有冇出現俾你請？請完課室有冇見到佢？',
     '開設定→劇情進度：預覽「基金導師校友社區開學典禮」，最後一句係咪完整寫住「細路，基金導師校友社區開學典禮正式開始啦——由 0 分到 100 分，今日 Acme 嘅機會會由校友親手傳入社區，陪下一批 0 分新生行落去。下一站，又會係邊度？呢一步，又邊個估到？」？睇到最後一句撳一下對話框，係咪自動關閉返去設定？已睇段數有冇變（預覽唔應該變）？截圖貼返嚟 🙏',
     '「今次改咗咩」popup 劇情項結尾係咪完整寫住「結尾留鈎：下一站又會係邊度？呢一步，又邊個估到？」？劇情進度清單係咪變咗 71 段、順序冇亂？',
-    '版本切換清單有冇 v0.22.97（最新測試版）同 v0.22.96 快照？'
+    '版本切換清單有冇 v0.22.98（最新測試版）同 v0.22.97 快照？'
   ]
 };
 window.acmeWhatsNewKey=function(v){return 'acmeWhatsNewSeen:'+v;};
@@ -1604,7 +1615,8 @@ window.acmeBugReportText=function(info){
 <section id="tycoon" aria-label="經營課室" aria-hidden="true">
   <div id="tyFloor"></div>
   <!-- v0.21.12: static 2D classroom UNDERLAY below the canvas; watchdog reveals it only after a grace period if 3D paint is never proven -->
-  <div class="ty-fallback" id="tyFallback"><img class="bg" src="assets/bg-classroom.webp" alt=""><div class="chip">平面課室模式（3D 顯示唔到，自動重試緊）</div><div class="seats"><div class="seat"><img class="stu" src="assets/char-student.webp" alt=""><img class="desk" src="assets/desk.webp" alt=""></div><div class="seat"><img class="stu" src="assets/student-girl1.webp" alt=""><img class="desk" src="assets/desk.webp" alt=""></div><div class="seat"><img class="stu" src="assets/student-boy2.webp" alt=""><img class="desk" src="assets/desk.webp" alt=""></div><div class="seat"><img class="stu" src="assets/student-girl2.webp" alt=""><img class="desk" src="assets/desk.webp" alt=""></div><div class="seat"><img class="stu" src="assets/char-student.webp" alt=""><img class="desk" src="assets/desk.webp" alt=""></div></div></div>
+  <div class="ty-fallback gone" id="tyFallback" aria-hidden="true"></div>
+  <div id="ty3dLoading" aria-hidden="true">🧊 3D 課室載入緊…自動重試中</div>
   <div class="ty-hud">
     <span class="ty-pill"><img src="assets/coins.webp?v=0.22.12" alt="" data-fb="🪙">$<span id="tyCoins">0</span></span>
     <span class="ty-pill">🎓 <span id="tyStudents">0</span><small>累計學生</small></span>
@@ -1958,11 +1970,11 @@ window.acmeBugReportText=function(info){
 <script src="active-core.js?v=0.17.0"></script>
 <script src="expansion-core.js?v=0.17.0"></script>
 <script src="daynight-core.js?v=0.20.0"></script>
-<script src="school.js?v=0.22.96"></script>
+<script src="school.js?v=0.22.98"></script>
 <script type="module" src="students.js?v=0.16.0"></script>
 <script type="module" src="school3d.js?v=0.22.12"></script>
 <script type="module" src="campus3d.js?v=0.22.96"></script>
-<script type="module" src="tycoon3d.js?v=0.22.93"></script>
+<script type="module" src="tycoon3d.js?v=0.22.98"></script>
 <script type="module" src="boss3d.js?v=0.22.93"></script>
 <script type="module" src="street.js?v=0.22.12"></script>
 <script type="module" src="auth.js?v=0.22.12"></script>
@@ -4579,46 +4591,28 @@ window.acmeBugReportText=function(info){
      real 2D classroom with the player's placed desks + students instead of
      the blank blue gradient (Hive v0.21.9 retest). 3D keeps retrying and
      replaces this when it loads. */
+  /* v0.22.98 (kign: "make no 2D even so lag"): the flat 2D classroom
+     is GONE. If 3D is slow/unproven we show a loading chip and keep
+     retrying the real 3D room — canvas stays visible (tycoon3d.js),
+     paintedOk is diagnostics only. */
   function showTyFallback(){
-    /* v0.21.12: 2D classroom is a permanent UNDERLAY, not a watchdog
-       afterthought. v0.21.9 retest: drawing-buffer pixel proof passed
-       yet the canvas never composited to screen, so watchdog was
-       satisfied and only blue gradient showed. Now the underlay is
-       inserted under the canvas on entry: a genuinely painted opaque
-       3D canvas covers it; a blank/non-compositing canvas reveals
-       bg + placed desks + students instead of blank blue. */
     var div=document.getElementById('tyFallback');
-    if(!div)return;
-    div.classList.remove('gone');
-    var placed=(ty.layout[tyCurrentFloor]||[]).slice(0,12);
-    if(!placed.length)placed=[1,2,3,4,5].map(function(){return{};});
-    var stuCount=placed.length;
-    try{
-      var d=window.AcmeTycoon&&window.AcmeTycoon.diagnostics?window.AcmeTycoon.diagnostics():null;
-      if(d&&typeof d.students==='number')stuCount=Math.min(placed.length,d.students);
-    }catch(e){}
-    var sig=placed.length+':'+stuCount+':'+tyCurrentFloor;
-    if(div.dataset.sig===sig)return;
-    var sprites=['assets/char-student.webp','assets/student-girl1.webp',
-      'assets/student-boy2.webp','assets/student-girl2.webp'];
-    var seats=placed.map(function(_,i){
-      return '<div class="seat">'+(i<stuCount?'<img class="stu" src="'+sprites[i%sprites.length]+
-        '" alt="">':'')+'<img class="desk" src="assets/desk.webp" alt=""></div>';
-    }).join('');
-    div.dataset.sig=sig;
-    div.innerHTML='<img class="bg" src="assets/bg-classroom.webp" alt="">'+
-      '<div class="chip">平面課室模式（3D 顯示唔到，自動重試緊）</div>'+
-      '<div class="seats">'+seats+'</div>';
+    if(div){div.classList.add('gone');div.innerHTML='';}
+    var chip=document.getElementById('ty3dLoading');
+    if(chip){chip.classList.add('show');chip.setAttribute('aria-hidden','false');}
   }
   function hideTyFallback(){
-    /* v0.21.12: underlay sits ABOVE canvas; hide only when watchdog
-       proves painted frame + desks in scene + live rAF. */
     var div=document.getElementById('tyFallback');
     if(div)div.classList.add('gone');
+    var chip=document.getElementById('ty3dLoading');
+    if(chip){chip.classList.remove('show');chip.setAttribute('aria-hidden','true');}
   }
   window.addEventListener('acme-tycoon-contextlost',function(){
     showTyFallback();
-    showToast('3D 畫面中斷咗，已切換平面課室');
+    showToast('3D 畫面中斷咗，自動重試緊 3D（唔會轉平面）');
+  });
+  window.addEventListener('acme-tycoon-contextrestored',function(){
+    hideTyFallback();
   });
   function startTycoon(skipChapter){
     if(!skipChapter&&!ty.chapter1){
@@ -4652,7 +4646,7 @@ window.acmeBugReportText=function(info){
        frame (pixel-verified) AND rAF is actually presenting, show the
        2D fallback classroom. Keeps checking; hides fallback the moment
        3D genuinely paints. */
-    var enteredAt=Date.now(),lastRafAt=0,paintVerified=false,fallbackToasted=false,failSince=0;
+    var enteredAt=Date.now(),lastRafAt=0,paintVerified=false,fallbackToasted=false,failSince=0,lastRetryAt=0;
     var PAINT_GRACE_MS=4000; // v0.21.12 give real 3D time to load/paint before flat fallback
     (function rafTick(){
       if(seq!==tyStartSeq||!tyEl.classList.contains('show'))return;
@@ -4679,43 +4673,58 @@ window.acmeBugReportText=function(info){
           showTyFallback(); // underlay refresh; canvas is opacity:0 while unproven
           if(paintVerified)paintVerified=false;
           if(!fallbackToasted){fallbackToasted=true;
-            showToast('3D 課室顯示唔到，已切換平面課室');}
+            showToast('3D 課室載入緊，自動重試中（唔會轉平面）');}
+          if(Date.now()-lastRetryAt>6000){lastRetryAt=Date.now();retryTycoon3d();}
         }
       }
     },500);
-    var tries=0;
-    (function wait3d(){
-      if(window.AcmeTycoon){
-        window.AcmeTycoon.start({
-          onPay:function(pos,floor,studentId,chairLv){
-            var stu=(window.AcmeStudents&&studentId>=0)?window.AcmeStudents.studentById(studentId):null;
-            var pay=Math.round(fee(floor)*(stu?stu.mult:1)*(1+0.15*((chairLv||1)-1)));
-            ty.coins+=pay; ty.earned+=pay; ty.served++;
-            if(stu)maybeCollectStudent(stu);
-            if(floor===undefined||floor===tyCurrentFloor)popText(pos.x,pos.y,'+$'+pay);
-            else popText(50,20,'+$'+pay+'（'+floorLabel(floor)+'）');
-            renderTy(); checkStory();
-          },
-          onTapStudent:function(pos,info){if(activeTapStudent(pos,info))return;popText(pos.x,pos.y,'加油！');}
-        }).then(function(){
-          if(seq!==tyStartSeq)return; // superseded by a newer entry
-          // fallback hides only when paint watchdog verifies a real frame
-          applyBuildingInterior();
-          window.AcmeTycoon.setBoardLevel(ty.board);
-          window.AcmeTycoon.setFlyer(ty.flyer);
-          Object.keys(ty.items).forEach(function(k){
-            if(ty.items[k])window.AcmeTycoon.showItem(k);
-          });
-          if(brokenDesk>=0)window.AcmeTycoon.setDeskBroken(brokenDesk,true);
-          spawnStudent();
-        }).catch(function(){
-          if(seq===tyStartSeq){showTyFallback();showToast('3D 課室載入唔到，已切換平面課室');}
+    var tries=0, startInFlight=false;
+    function retryTycoon3d(){
+      if(seq!==tyStartSeq||!tyEl.classList.contains('show'))return;
+      if(!window.AcmeTycoon){wait3d();return;}
+      if(startInFlight)return;
+      startInFlight=true;
+      window.AcmeTycoon.start({
+        onPay:function(pos,floor,studentId,chairLv){
+          var stu=(window.AcmeStudents&&studentId>=0)?window.AcmeStudents.studentById(studentId):null;
+          var pay=Math.round(fee(floor)*(stu?stu.mult:1)*(1+0.15*((chairLv||1)-1)));
+          ty.coins+=pay; ty.earned+=pay; ty.served++;
+          if(stu)maybeCollectStudent(stu);
+          if(floor===undefined||floor===tyCurrentFloor)popText(pos.x,pos.y,'+$'+pay);
+          else popText(50,20,'+$'+pay+'（'+floorLabel(floor)+'）');
+          renderTy(); checkStory();
+        },
+        onTapStudent:function(pos,info){if(activeTapStudent(pos,info))return;popText(pos.x,pos.y,'加油！');}
+      }).then(function(){
+        startInFlight=false;
+        if(seq!==tyStartSeq)return;
+        applyBuildingInterior();
+        window.AcmeTycoon.setBoardLevel(ty.board);
+        window.AcmeTycoon.setFlyer(ty.flyer);
+        Object.keys(ty.items).forEach(function(k){
+          if(ty.items[k])window.AcmeTycoon.showItem(k);
         });
-      }else if(++tries<200){
-        setTimeout(wait3d,150); // paint watchdog shows fallback at 2.5s
+        if(brokenDesk>=0)window.AcmeTycoon.setDeskBroken(brokenDesk,true);
+        spawnStudent();
+      }).catch(function(){
+        startInFlight=false;
+        if(seq!==tyStartSeq)return;
+        /* v0.22.98: never flat 2D — loading chip + keep retrying 3D */
+        showTyFallback();
+        showToast('3D 課室載入失敗，自動重試緊（唔會轉平面）');
+        setTimeout(retryTycoon3d,3000);
+      });
+    }
+    function wait3d(){
+      if(seq!==tyStartSeq)return;
+      if(window.AcmeTycoon){retryTycoon3d();}
+      else{
+        /* module/CDN slow: keep waiting forever, loading chip only */
+        if(++tries===27)showTyFallback();
+        setTimeout(wait3d,tries<200?150:1000);
       }
-      else{showTyFallback();showToast('3D 課室載入唔到，已切換平面課室');}
-    })();
+    }
+    wait3d();
   }
   function stopTycoon(){
     stopTycoonTimers();
@@ -4734,7 +4743,16 @@ window.acmeBugReportText=function(info){
           gateText:t.gateText,gateProgress:t.gateProgress()};},
       challengeLiang:function(){var t=staffType('liangjian0');
         if(!t.gate()){showToast('未解鎖：'+t.gateText+'，先可以挑戰梁建0（而家 '+t.gateProgress()+'）');return;}
-        window.AcmeSchool.close(); challengeBoss(t);}
+        /* v0.22.98 (dih: click instantly returned to classroom, no
+           dialogue): open the boss dialogue FIRST and verify it is
+           actually showing, only then close the school. Any throw
+           leaves the school open and shows a visible error instead
+           of silently bouncing back to the classroom. */
+        challengeBoss(t);
+        var dlgEl=document.getElementById('dialogue');
+        if(!dlgEl||!dlgEl.classList.contains('show'))
+          throw new Error('梁建0 對白開唔到');
+        try{window.AcmeSchool.close();}catch(e){}}
     });
     document.getElementById('tySchool').addEventListener('click',function(){
       window.AcmeSchool.open();

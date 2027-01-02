@@ -12,6 +12,8 @@
 
 ## Status
 
+v0.22.98 (staging) — 🧊 課室冇 2D 平面模式（kign "make no 2D even so lag"）：tycoon3d canvas 永遠可見（paintedOk 只做診斷），平面課室 fallback 完全移除，3D 慢／失敗只顯示「3D 課室載入緊」chip 並自動重試（watchdog 6 秒、start 失敗 3 秒、context restored 即刻重畫）；⚛️ 修「挑戰梁建0」撳完跳返課室：對白先開＋驗證顯示先閂學校，失敗彈可見錯誤、學校保持開啟可重試。Main stays v0.22.6 until YK/handteacher6 approve.
+
 v0.22.97 (staging) — 🏢 參觀人哋補習社 2.5D（YK）：補習街「👀 參觀課室」由平面圖改做逐層疊起嘅 iso dollhouse（斜面屋頂／側牆、枱櫈三排景深、老師逐層企），加「全部樓層／1F／2F…」樓層掣睇晒所有樓層；公開 profile 只有總數據、冇逐層佈置，所以畫面跟公開數據生成並註明唯讀。Main stays v0.22.6 until YK/handteacher6 approve.
 
 v0.22.96 (staging) — 🌳 校園外面地面真 3D（kign request "make the school outside ground is 3D too"，campus3d.js）：校園空地 tab 變 Three.js 場景——noise 草地、中央行人路連路緣、3D 校舍外觀（窗／藍屋頂／唐子深紀念書院招牌／校徽／旗）、6 格地起圖書館／操場／小食部立體建築（跟等級大細／細節，名牌連星）、唐子森同同學 billboard 喺路上面行，拖動旋轉＋雙指縮放，raycast 撳格仔／同學駁返現有起建築／升級／搬／拆同招生 UI，存檔格式不變；WebGL 失敗自動 fallback 返舊 2D 校園，日夜同畫質 toggle 跟返全域。Snapshot 檔案清單要加 campus3d.js。

@@ -740,10 +740,16 @@ async function initOnce() {
   renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false }); // v0.21.12 opaque canvas above the 2D underlay
   applyRenderer(renderer, 1.16, true); // ACES kept (was already on here)
   container.appendChild(renderer.domElement);
-  renderer.domElement.style.cssText = 'position:absolute;inset:0;z-index:2;width:100%;height:100%;display:block;touch-action:none;opacity:0'; // v0.21.12 above underlay, hidden until real room paint verified
+  renderer.domElement.style.cssText = 'position:absolute;inset:0;z-index:2;width:100%;height:100%;display:block;touch-action:none;opacity:1'; // v0.22.98 always visible, no 2D fallback
   renderer.domElement.addEventListener('webglcontextlost', (e) => {
     e.preventDefault(); paintedOk = false; paintFailStreak = 0; syncCanvasVisibility();
     window.dispatchEvent(new CustomEvent('acme-tycoon-contextlost'));
+  });
+  renderer.domElement.addEventListener('webglcontextrestored', () => {
+    // v0.22.98: force 3D back immediately, never sit in a flat mode
+    syncCanvasVisibility();
+    try { resize(); frameStep(); verifyPainted(); } catch (e) {}
+    window.dispatchEvent(new CustomEvent('acme-tycoon-contextrestored'));
   });
 
   scene = new THREE.Scene();
@@ -1214,11 +1220,12 @@ function animateStudent(st, dt) {
    compositor clears it): a blank/transparent/solid-sky canvas has ~1
    colour bucket; the real room has many. */
 function syncCanvasVisibility() {
-  // v0.21.12: opaque canvas sits ABOVE the 2D underlay (z2 vs z1) but
-  // stays opacity:0 until verifyPainted proves the real room painted;
-  // until then / if proof genuinely lapses, the 2D classroom shows.
+  // v0.22.98 (kign: "make no 2D even so lag / My friend only get 2D"):
+  // canvas is ALWAYS visible. paintedOk is now diagnostics only — a
+  // failed/slow paint proof must never hide the 3D room or reveal a
+  // flat 2D classroom. Lag is acceptable; 2D is not.
   if (renderer && renderer.domElement)
-    renderer.domElement.style.opacity = paintedOk ? '1' : '0';
+    renderer.domElement.style.opacity = '1';
 }
 function verifyPainted() {
   lastVerifyAt = performance.now();

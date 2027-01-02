@@ -561,7 +561,16 @@
     root.querySelector('#scTabBuilding').addEventListener('click', function () { setView('building'); });
     root.querySelector('#scTabCampus').addEventListener('click', function () { setView('campus'); });
     root.querySelector('#scLiang').addEventListener('click', function () {
-      if (bridge.challengeLiang) bridge.challengeLiang();
+      // v0.22.98 (dih retest FAIL: click silently returned to classroom):
+      // any failure must be VISIBLE and keep the school open for retry,
+      // never a silent bounce back to the classroom.
+      try {
+        if (!bridge.challengeLiang) throw new Error('challengeLiang 未接駁');
+        bridge.challengeLiang();
+      } catch (e) {
+        schoolToast('⚠️ 挑戰梁建0 開唔到：' + ((e && e.message) || e) +
+          '（截圖俾 Reze 睇，再撳多次試下）', 6000);
+      }
     });
     var lift = root.querySelector('#scLift');
     var allBtn = el('button', '', '全部');
