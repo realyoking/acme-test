@@ -14,6 +14,7 @@ let running = false, watchdog = null, lastFrameAt = 0; // rAF-stall watchdog
 let paintedOk = false, paintedAt = 0, lastVerifyAt = 0; // v0.21.9 real-paint proof
 let paintFailStreak = 0, paintSample = null; // v0.21.12 latch + diagnostics
 let contextLost = false, qualityTier = 0, rebuildCount = 0, listenersBound = false;
+let step = 'module'; // v0.22.103 debug: which stage is stuck
 let assetsLoading = false; // v0.22.100 rebuild-safe asset load
 let initGen = 0; // stale window listeners from dead renderers no-op
 let dnHemi = null, dnSun = null, dnFill = null, dnState = null; /* v0.20 day/night */
@@ -739,6 +740,7 @@ function init() {
   return initPromise;
 }
 async function initOnce() {
+  step = 'init:renderer';
   if (renderer) return;
   const gen = ++initGen;
   // v0.22.100 (dih v0.22.98 retest FAIL item9: blank blue gradient
@@ -747,8 +749,21 @@ async function initOnce() {
   // Now: capped pixel ratio up front (weak phones choked at DPR 2 +
   // 2048 shadow map), and rebuild() tears the renderer down and
   // recreates it at a lower quality tier. Still always real 3D.
-  renderer = new THREE.WebGLRenderer({ antialias: qualityTier < 2, alpha: false,
-    powerPreference: 'high-performance' });
+  // v0.22.103 Chrome/Google-app compat: context creation can throw
+  // there (GPU blocklist / high-performance request) while Safari
+  // accepts it. Fall back through plainer attributes before giving up.
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: qualityTier < 2, alpha: false,
+      powerPreference: 'high-performance' });
+  } catch (e1) {
+    step = 'init:renderer-fallback';
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false });
+    } catch (e2) {
+      renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false,
+        powerPreference: 'default', failIfMajorPerformanceCaveat: false });
+    }
+  }
   applyRenderer(renderer, 1.16, true); // ACES kept (was already on here)
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,
     qualityTier === 0 ? 1.5 : qualityTier === 1 ? 1.25 : 1));
@@ -793,10 +808,11 @@ async function initOnce() {
   // v0.21.7: render the room FIRST. Models/textures load in the background
   // with timeouts — a slow/hung asset must never leave a blank blue
   // classroom (v0.21.6 retest: gradient only, no desks/students for 30s+).
+  step = 'init:room';
   buildRoom();
   buildFurniture();
   buildEditHelpers();
-  ready = true;
+  ready = true; step = 'ready';
   setBuilding(buildingInfo);
   loadAssetsBackground();
 
@@ -1265,26 +1281,31 @@ function verifyPainted() {
     // middle band, so paintedOk stayed false forever, the canvas
     // stayed opacity:0 and the flat 2D classroom covered the real
     // 2.5D room on a working Android device (handteacher6 report).
-    const W = 64, H = Math.max(16, Math.min(128, Math.round(64 * src.height / src.width)));
-    const c = document.createElement('canvas'); c.width = W; c.height = H;
-    const g = c.getContext('2d', { willReadFrequently: true });
-    if (!g) throw new Error('no 2d ctx');
-    g.drawImage(src, 0, 0, W, H);
-    const d = g.getImageData(0, 0, W, H).data;
-    let opaque = 0, dominant = 0; const buckets = new Map();
-    for (let i = 0; i < d.length; i += 4) {
-      if (d[i + 3] > 200) {
+    // v0.22.103: read pixels straight from GL (same task, right after
+    // render). drawImage(WebGL canvas) without preserveDrawingBuffer
+    // returns blank on some GPUs/browsers even when the scene IS
+    // painting — proof never satisfied, loading chip stuck forever
+    // on a good phone (friend report). readPixels is the ground truth.
+    let buckets = new Map(), dominant = 0, opaque = 0, total = 0;
+    const gl = renderer.getContext();
+    const sw = Math.min(256, src.width), sh = Math.min(128, src.height);
+    const px = new Uint8Array(sw * sh * 4);
+    gl.readPixels(Math.floor((src.width - sw) / 2),
+      Math.floor((src.height - sh) / 2), sw, sh,
+      gl.RGBA, gl.UNSIGNED_BYTE, px);
+    for (let i = 0; i < px.length; i += 16) { // stride-sample
+      total++;
+      if (px[i + 3] > 200) {
         opaque++;
-        const k = ((d[i] >> 5) << 6) | ((d[i + 1] >> 5) << 3) | (d[i + 2] >> 5);
+        const k = ((px[i] >> 5) << 6) | ((px[i + 1] >> 5) << 3) | (px[i + 2] >> 5);
         const n = (buckets.get(k) || 0) + 1; buckets.set(k, n);
         if (n > dominant) dominant = n;
       }
     }
-    const total = W * H;
     // Real room: many colours and the sky is not ~everything.
     // Blank transparent: opaque ~0. Solid sky only: 1 bucket, dominant ~100%.
     const pass = opaque / total > 0.5 && buckets.size >= 12 && dominant / total < 0.92;
-    paintSample = { w: W, h: H, opaqueFrac: +(opaque / total).toFixed(3),
+    paintSample = { opaqueFrac: +(opaque / total).toFixed(3),
       buckets: buckets.size, dominantFrac: +(dominant / total).toFixed(3), pass };
     if (pass) {
       paintedOk = true; paintFailStreak = 0; paintedAt = performance.now();
@@ -1459,7 +1480,10 @@ window.AcmeTycoon = {
       canvas: renderer ? [renderer.domElement.width, renderer.domElement.height] : null,
       paintedOk, paintSample, paintedAgoMs: paintedAt ? Math.round(performance.now() - paintedAt) : null,
       lastFrameAgoMs: lastFrameAt ? Math.round(performance.now() - lastFrameAt) : null,
-      contextLost, qualityTier, rebuildCount,
+      contextLost, qualityTier, rebuildCount, step,
+      glVersion: (() => { try { const gl = renderer && renderer.getContext();
+        return gl ? String(gl.getParameter(gl.VERSION)).slice(0, 28) : null; }
+        catch (e) { return null; } })(),
       glLost: (() => { try { const gl = renderer && renderer.getContext(); return !!(gl && gl.isContextLost()); } catch (e) { return true; } })(),
       verifyAgoMs: lastVerifyAt ? Math.round(performance.now() - lastVerifyAt) : null,
       containerSize: [container.clientWidth, container.clientHeight],

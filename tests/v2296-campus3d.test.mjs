@@ -1,4 +1,4 @@
-// v0.22.102 staging: 唐子深紀念書院校園外面地面真 3D (kign request
+// v0.22.103 staging: 唐子深紀念書院校園外面地面真 3D (kign request
 // "make the school outside ground is 3D too").
 // Campus ground/path/school exterior/6 plots/classmates render in
 // campus3d.js (Three.js, orbit+pinch, raycast taps); school.js keeps all
@@ -9,14 +9,14 @@ const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
 const school = fs.readFileSync(new URL('school.js', root), 'utf8');
 const campus = fs.readFileSync(new URL('campus3d.js', root), 'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.102');
-assert.ok(html.includes("window.ACME_VERSION='0.22.102'"));
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.103');
+assert.ok(html.includes("window.ACME_VERSION='0.22.103'"));
 const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
-assert.equal(versions[0].version, '0.22.102'); assert.equal(versions[0].path, './');
+assert.equal(versions[0].version, '0.22.103'); assert.equal(versions[0].path, './');
 assert.ok(versions.some(v => v.version === '0.22.95' && v.path === 'versions/v0.22.95/'), 'v0.22.95 snapshot listed');
 // module loaded + cache-busted, school.js bumped
 assert.ok(html.includes('campus3d.js?v=0.22.96'), 'campus3d script');
-assert.ok(html.includes('school.js?v=0.22.102'), 'school.js cache bust');
+assert.ok(html.includes('school.js?v=0.22.103'), 'school.js cache bust');
 // school.js wiring: mount, fallback, taps into existing UI, 梁建0 preserved
 for (const t of ['scCampus3dWrap', 'startCampus3d', 'window.AcmeCampus3D.mount',
   'onPlot: function (idx) { tapPlot(idx); }', 'onClassmate',

@@ -11,7 +11,7 @@
    (Cache-Control: max-age=600) and in-app browsers may ignore hard refresh,
    so dih still saw v0.21.12 after v0.22.0 shipped. Check version.json
    no-store on load; if it differs, reload once with a cache-busting ?v=. */
-window.ACME_VERSION='0.22.102';
+window.ACME_VERSION='0.22.103';
 (function(){try{
   if(sessionStorage.getItem('acmeVerTried')===window.ACME_VERSION)return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'})
@@ -364,14 +364,18 @@ document.addEventListener('DOMContentLoaded',function(){
   /* v0.22.100: loading state is big, centred and IMMEDIATE on entry
      (dih v0.22.98: blank blue 10-20s, no loading hint at all). It has
      a real retry button; it is NOT a 2D classroom fallback. */
-  #ty3dLoading{position:absolute;top:44%;left:50%;
-    transform:translate(-50%,-50%);z-index:6;background:rgba(6,16,38,.95);color:#ffe9a8;
+  #ty3dLoading,#boss3dLoading{position:absolute;top:44%;left:50%;
+    transform:translate(-50%,-50%);z-index:50;background:rgba(6,16,38,.95);color:#ffe9a8;
     font-weight:900;font-size:17px;padding:16px 20px;border-radius:20px;text-align:center;
     border:3px solid #ffc400;box-shadow:0 6px 18px rgba(0,0,0,.45);
     display:none;max-width:88vw;line-height:1.5}
-  #ty3dLoading.show{display:block}
-  #ty3dLoading small{display:block;font-size:13px;color:#bcd2ff;font-weight:800;margin-top:4px}
-  #ty3dRetry{margin-top:10px;background:linear-gradient(180deg,#ffd34d,#ff9500);color:#3a2400;
+  #ty3dLoading.show,#boss3dLoading.show{display:block}
+  #ty3dLoading small,#boss3dLoading small{display:block;font-size:13px;color:#bcd2ff;font-weight:800;margin-top:4px}
+  #ty3dLoading.mini,#boss3dLoading.mini{top:auto;bottom:calc(190px + env(safe-area-inset-bottom));
+    font-size:12px;padding:8px 12px;opacity:.92}
+  #ty3dLoading.mini small,#boss3dLoading.mini small{display:none}
+  #ty3dDebug,#boss3dDebug{display:block;font-size:10px;color:#8fb7ff;font-weight:700;margin-top:6px;word-break:break-all;line-height:1.35}
+  #ty3dRetry,#boss3dRetry{margin-top:10px;background:linear-gradient(180deg,#ffd34d,#ff9500);color:#3a2400;
     border:3px solid #1c2340;border-radius:999px;font-weight:900;font-size:15px;
     padding:8px 20px;cursor:pointer;font-family:inherit;box-shadow:0 4px 0 #1c2340}
   .ty-fallback.gone{display:none}
@@ -1328,7 +1332,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="settings-row" id="accountRow" style="display:none"><span class="k">校長帳號</span><span class="v" id="accountName"></span></div>
     <button class="settings-row" id="versionSwitchBtn" type="button">
       <span class="k">版本<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">撳一下切換版本（測試版專用）</small></span>
-      <span class="gfx-pill">v0.22.102 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="gfx-pill">v0.22.103 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
     <div id="versionList" style="display:none;flex-direction:column;gap:8px;margin:2px 0 10px"></div>
     <script>
@@ -1342,7 +1346,8 @@ document.addEventListener('DOMContentLoaded',function(){
       if(!btn||!list)return;
       var root=location.pathname.replace(/versions\/v[^/]+\/(index\.html)?$/,'').replace(/index\.html$/,'');
       if(root.slice(-1)!=='/')root+='/';
-      var fallback=[{version:'0.22.102',label:'v0.22.102（最新測試版）',path:'./'},
+      var fallback=[{version:'0.22.103',label:'v0.22.103（最新測試版）',path:'./'},
+        {version:'0.22.102',label:'v0.22.102（測試版）',path:'versions/v0.22.102/'},
         {version:'0.22.101',label:'v0.22.101（測試版）',path:'versions/v0.22.101/'},
         {version:'0.22.100',label:'v0.22.100（測試版）',path:'versions/v0.22.100/'},
         {version:'0.22.99',label:'v0.22.99（測試版）',path:'versions/v0.22.99/'},
@@ -1513,6 +1518,7 @@ document.addEventListener('DOMContentLoaded',function(){
 window.ACME_WHATS_NEW={
   version:window.ACME_VERSION,
   changes:[
+    '🧊 課室藍屏／Boss 黑屏再修（dih 同朋友實測）：入課室即刻出「3D 課室載入緊」大提示連重試掣同 debug 資訊行，唔會再得藍色畫面冇提示；Boss 戰都有「Boss 戰 3D 載入緊」提示。之前有啲手機（尤其 Chrome／Google app）3D 畫面證明唔到已經畫好、或者載入圖片卡住，令 loading 無限 stuck，而家圖片載入有時限、畫面證明改用更可靠方法、唔同畫面之間會釋放唔用嘅 3D 資源，唔使轉 Safari 都玩到。永遠真 3D，唔會變平面課室。',
     '🎉 新劇情「基金導師校友社區頒獎禮」：基金導師校友社區模擬試放榜之後，社區課堂迎嚟頒獎禮喇——基金導師校友親手為社區課堂嘅街坊細路頒獎，頒獎台邊擺住獎狀、校友證同傳承簿，頒獎台前企滿第一次企定定上台攞獎狀嘅 0 分新生，唐子森企喺頒獎台邊陪大家慢慢嚟，Billy 提醒大家攞獎都要寫清楚 maths proof logic 步驟、唔好掙扎跳步驟，WindSon chill 住陪大家慶祝，0 分新生第一次上台、慢慢嚟——累積收入 $5,090,000,000／85,000,000 學生解鎖，唐子森、Billy 同 WindSon 一齊到場，結尾留鈎：下一站又會係邊度？呢一步，又邊個估到？',
     '🎉 新劇情「基金導師校友社區模擬試放榜」：基金導師校友社區模擬試週之後，社區課堂迎嚟模擬試放榜喇——基金導師校友親手為社區課堂嘅街坊細路貼成績表，課室門口貼住成績表、校友證同傳承簿，成績表前面企滿第一次企定定睇完成張成績表嘅 0 分新生，唐子森企喺成績表邊陪大家慢慢嚟，周老師守住紀律同聲譽，Mrs Lee 帶埋 0 分測驗卷提醒大家每個人都可能由 0 分開始，0 分新生第一次睇自己個分、慢慢嚟——累積收入 $4,240,000,000／71,000,000 學生解鎖，唐子森、周老師同 Mrs Lee 一齊到場，結尾留鈎：下一站又會係邊度？呢一步，又邊個估到？',
     '🧊 修好入課室得返藍色畫面嘅 bug：之前部機弱／3D 畫面中斷嗰陣，系統淨係不停叫「開始」但個 3D 畫面已經死咗，所以等幾耐都係藍色。而家入課室即刻會見到「3D 課室載入緊」大提示連「即刻重試 3D」掣，系統會自動重建 3D 畫面、逐步降低解像度同陰影嚟遷就弱機，但永遠照行真 3D／2.5D，唔會變平面課室。',
@@ -1533,6 +1539,9 @@ window.ACME_WHATS_NEW={
     '🔬 正式劇情順序照舊：歌唱比賽→科學展覽（累積 $160,000／2,950 學生）→校慶日→…→正式考試週（累積 $600,000／10,000 學生）→正式放榜日（累積 $720,000／12,000 學生）→升學抉擇（累積 $850,000／14,500 學生）→新分校開幕（累積 $1,000,000／17,000 學生）→分校校長（累積 $1,200,000／20,500 學生）→第一屆畢業生（累積 $1,450,000／24,500 學生）→校友回校日（累積 $1,750,000／29,000 學生）→校友導師計劃（累積 $2,100,000／34,500 學生）→海外交流團（累積 $2,500,000／41,000 學生）→國際學校合作（累積 $3,000,000／49,000 學生）→全球課室（累積 $3,600,000／59,000 學生）→教育科技峰會（累積 $4,300,000／71,000 學生）→獎學金計劃（累積 $5,200,000／85,000 學生）→畢業生獎學金晚宴（累積 $6,300,000／102,000 學生）→社區學習中心（累積 $7,600,000／123,000 學生）→全港補習社大會（累積 $9,200,000／148,000 學生）→教育基金成立（累積 $11,000,000／178,000 學生）→教育基金頒獎禮（累積 $13,200,000／214,000 學生）→基金受惠學生分享會（累積 $15,800,000／257,000 學生）→教育基金擴展計劃（累積 $19,000,000／310,000 學生）→基金學校巡迴講座（累積 $23,000,000／375,000 學生）→基金導師培訓營（累積 $27,500,000／452,000 學生）→基金導師結業禮（累積 $33,000,000／545,000 學生）→基金導師首堂課（累積 $40,000,000／660,000 學生）→基金導師學員成果展（累積 $48,000,000／800,000 學生）→基金導師學員畢業典禮（累積 $58,000,000／970,000 學生）→基金導師校友會成立（累積 $70,000,000／1,170,000 學生）→基金導師校友首聚（累積 $84,000,000／1,410,000 學生）→基金導師校友義教日（累積 $100,000,000／1,700,000 學生）→基金導師校友義教分享會（累積 $120,000,000／2,050,000 學生）→基金導師校友社區課堂（累積 $145,000,000／2,450,000 學生）→基金導師校友社區成果展（累積 $175,000,000／2,950,000 學生）→基金導師校友社區嘉許禮（累積 $210,000,000／3,550,000 學生）→基金導師校友社區傳承日（累積 $255,000,000／4,300,000 學生）→基金導師校友社區周年晚會（累積 $310,000,000／5,200,000 學生）→基金導師校友社區新學年（累積 $375,000,000／6,300,000 學生）→基金導師校友社區開學禮（累積 $450,000,000／7,600,000 學生）→基金導師校友社區第一堂課（累積 $545,000,000／9,200,000 學生）→基金導師校友社區第一次小測（累積 $660,000,000／11,100,000 學生）→基金導師校友社區家長日（累積 $800,000,000／13,400,000 學生）→基金導師校友社區運動會（累積 $960,000,000／16,100,000 學生）→基金導師校友社區學校旅行（累積 $1,150,000,000／19,400,000 學生）→基金導師校友社區歌唱比賽（累積 $1,400,000,000／23,400,000 學生）→基金導師校友社區科學展覽（累積 $1,700,000,000／28,200,000 學生）→基金導師校友社區校慶日（累積 $2,050,000,000／34,000,000 學生）→基金導師校友社區暑假特訓營（累積 $2,450,000,000／41,000,000 學生）→基金導師校友社區開學典禮（累積 $2,940,000,000／49,000,000 學生）→基金導師校友社區模擬試週（累積 $3,530,000,000／59,000,000 學生）→基金導師校友社區模擬試放榜（累積 $4,240,000,000／71,000,000 學生）→基金導師校友社區頒獎禮（累積 $5,090,000,000／85,000,000 學生），累積收入唔等於現金。'
   ],
   checklist:[
+    '入自己補習社課室（最重要，用 Chrome／Google app 試埋）：係咪見到真 3D／2.5D 課室（枱櫈、學生、老師）？如果載入慢，係咪即刻見到「3D 課室載入緊」大提示連「即刻重試 3D」掣同細字 debug 行（寫住 dbg v0.22.103 同瀏覽器名）？如果仲係藍色／卡住 loading，截圖要影到 debug 行貼返嚟 🙏',
+    '打一場 Boss 戰（Billy 或梁建0，用 Chrome／Google app 試埋）：入到去係咪見到 3D 競技場同老師？如果黑屏／卡住「Boss 戰 3D 載入緊」，截圖要影到 debug 行（dbg v0.22.103…）貼返嚟；打完返課室，課室係咪正常出返嚟？',
+    '入學校再返課室、去補習街再入返自己課室：課室係咪次次都出到 3D，唔會藍屏？',
     '入自己補習社課室（最重要）：係咪見到真 3D／2.5D 課室（枱櫈、學生、老師）？如果載入慢，係咪即刻見到「3D 課室載入緊」提示同「即刻重試 3D」掣，唔係得藍色畫面？等幾耐先出到課室？出唔出入多次都係咁？截圖貼返嚟 🙏',
     '去補習街參觀一間 Lv 高嘅補習社：樓層掣未揀嗰啲字清唔清楚？頂層招牌成個名睇唔睇得晒（唔截斷）？有冇斜屋頂、枱後面有冇椅？截圖貼返嚟 🙏',
     '入自己補習社課室：係咪直接係 3D／2.5D 課室，冇再出現平面課室模式橫額？就算 lag 都唔應該變平面。截圖貼返嚟 🙏',
@@ -1545,7 +1554,7 @@ window.ACME_WHATS_NEW={
     '打贏之後去校簿「員工」頁：梁建0 有冇出現俾你請？請完課室有冇見到佢？',
     '開設定→劇情進度：預覽「基金導師校友社區頒獎禮」，最後一句係咪完整寫住「細路，基金導師校友社區頒獎禮完啦——由 0 分到 100 分，今日 Acme 嘅機會會由校友親手傳入社區，陪下一批 0 分新生行落去。下一站，又會係邊度？呢一步，又邊個估到？」？睇到最後一句撳一下對話框，係咪自動關閉返去設定？已睇段數有冇變（預覽唔應該變）？截圖貼返嚟 🙏',
     '「今次改咗咩」popup 劇情項結尾係咪完整寫住「結尾留鈎：下一站又會係邊度？呢一步，又邊個估到？」？劇情進度清單係咪變咗 74 段、順序冇亂？',
-    '版本切換清單有冇 v0.22.102（最新測試版）同 v0.22.101 快照？'
+    '版本切換清單有冇 v0.22.103（最新測試版）同 v0.22.102 快照？'
   ]
 };
 window.acmeWhatsNewKey=function(v){return 'acmeWhatsNewSeen:'+v;};
@@ -1642,7 +1651,7 @@ window.acmeBugReportText=function(info){
   <div id="tyFloor"></div>
   <!-- v0.21.12: static 2D classroom UNDERLAY below the canvas; watchdog reveals it only after a grace period if 3D paint is never proven -->
   <div class="ty-fallback gone" id="tyFallback" aria-hidden="true"></div>
-  <div id="ty3dLoading" aria-hidden="true">🧊 3D 課室載入緊…<small id="ty3dLoadingSub">真 3D 課室準備中，唔會變平面，自動重試中</small><button id="ty3dRetry" type="button">🔄 即刻重試 3D</button></div>
+  <div id="ty3dLoading" aria-hidden="true">🧊 3D 課室載入緊…<small id="ty3dLoadingSub">真 3D 課室準備中，唔會變平面，自動重試中</small><span id="ty3dDebug"></span><button id="ty3dRetry" type="button">🔄 即刻重試 3D</button></div>
   <div class="ty-hud">
     <span class="ty-pill"><img src="assets/coins.webp?v=0.22.12" alt="" data-fb="🪙">$<span id="tyCoins">0</span></span>
     <span class="ty-pill">🎓 <span id="tyStudents">0</span><small>累計學生</small></span>
@@ -1942,6 +1951,7 @@ window.acmeBugReportText=function(info){
 
 <section id="boss" aria-label="Billy Au Boss 戰" aria-hidden="true">
   <div id="bossArena"></div>
+  <div id="boss3dLoading" aria-hidden="true">⚔️ Boss 戰 3D 載入緊…<small id="boss3dLoadingSub">真 3D 競技場準備中，自動重試中</small><span id="boss3dDebug"></span><button id="boss3dRetry" type="button">🔄 即刻重試 3D</button></div>
   <div id="hurtFlash"></div>
   <div class="boss-top">
     <div class="boss-name"><span id="bossTitle">⚔️ Billy Au · 數學助教</span><span class="phase" id="bossPhase"></span></div>
@@ -1996,12 +2006,12 @@ window.acmeBugReportText=function(info){
 <script src="active-core.js?v=0.17.0"></script>
 <script src="expansion-core.js?v=0.17.0"></script>
 <script src="daynight-core.js?v=0.20.0"></script>
-<script src="school.js?v=0.22.102"></script>
+<script src="school.js?v=0.22.103"></script>
 <script type="module" src="students.js?v=0.16.0"></script>
 <script type="module" src="school3d.js?v=0.22.12"></script>
 <script type="module" src="campus3d.js?v=0.22.96"></script>
-<script type="module" src="tycoon3d.js?v=0.22.102"></script>
-<script type="module" src="boss3d.js?v=0.22.93"></script>
+<script type="module" src="tycoon3d.js?v=0.22.103"></script>
+<script type="module" src="boss3d.js?v=0.22.103"></script>
 <script type="module" src="street.js?v=0.22.12"></script>
 <script type="module" src="auth.js?v=0.22.12"></script>
 <script>
@@ -4678,17 +4688,31 @@ window.acmeBugReportText=function(info){
      is GONE. If 3D is slow/unproven we show a loading chip and keep
      retrying the real 3D room — canvas stays visible (tycoon3d.js),
      paintedOk is diagnostics only. */
+  /* v0.22.103: works on Safari, stuck on Chrome/Google app (YK) —
+     debug line names the browser so a screenshot proves which. */
+  function browserTag(){
+    var ua=navigator.userAgent||'';
+    var m=ua.match(/(GSA|CriOS|Chrome|EdgiOS|FxiOS)\/([\d.]+)/);
+    if(m)return m[1]+'/'+m[2];
+    if(/Safari/.test(ua))return 'Safari';
+    return ua.slice(0,24);
+  }
   function showTyFallback(){
     var div=document.getElementById('tyFallback');
     if(div){div.classList.add('gone');div.innerHTML='';}
     var chip=document.getElementById('ty3dLoading');
-    if(chip){chip.classList.add('show');chip.setAttribute('aria-hidden','false');}
+    /* v0.22.103: inline display too — dih v0.22.100 saw NO chip at
+       all on a blank blue classroom, so visibility must not depend
+       on one class/CSS rule surviving. */
+    if(chip){chip.classList.add('show');chip.style.display='block';
+      chip.setAttribute('aria-hidden','false');}
   }
   function hideTyFallback(){
     var div=document.getElementById('tyFallback');
     if(div)div.classList.add('gone');
     var chip=document.getElementById('ty3dLoading');
-    if(chip){chip.classList.remove('show');chip.setAttribute('aria-hidden','true');}
+    if(chip){chip.classList.remove('show');chip.classList.remove('mini');
+      chip.style.display='';chip.setAttribute('aria-hidden','true');}
   }
   var ty3dRetryBtn=document.getElementById('ty3dRetry');
   if(ty3dRetryBtn)ty3dRetryBtn.addEventListener('click',function(){
@@ -4701,7 +4725,9 @@ window.acmeBugReportText=function(info){
     showToast('3D 畫面中斷咗，自動重試緊 3D（唔會轉平面）');
   });
   window.addEventListener('acme-tycoon-contextrestored',function(){
-    hideTyFallback();
+    /* v0.22.103: restored != painted. Keep the chip; the entry
+       watchdog hides it only after proven composited frames. */
+    if(tyEl.classList.contains('show'))showTyFallback();
   });
   function startTycoon(skipChapter){
     if(!skipChapter&&!ty.chapter1){
@@ -4710,7 +4736,15 @@ window.acmeBugReportText=function(info){
       return;
     }
     tyEl.classList.add('show'); tyEl.setAttribute('aria-hidden','false');
-    var seq=++tyStartSeq;
+    /* v0.22.103 (dih v0.22.100: blank blue, NO chip, NO retry, 20s+
+       no recovery, 3 entries): the chip was shown only AFTER
+       renderTy() — any throw in renderTy/applyBuildingInterior on
+       entry killed startTycoon before the chip AND before the
+       watchdog interval existed, leaving static HUD over blue
+       forever. Chip now shows FIRST, unconditionally, and every
+       entry step below is isolated so the watchdog always arms. */
+    showTyFallback();
+    var seq=++tyStartSeq, tyEntryErr='';
     if(sessionEarnedStart===null){sessionEarnedStart=ty.earned;storyGateSince=Date.now();}
     /* v0.22.27 backfill: a beat already ready when entering (old save past
        threshold, or flagged-but-unseen) must not wait out the $60/50s gate
@@ -4720,13 +4754,14 @@ window.acmeBugReportText=function(info){
     clearInterval(storyTimer);
     storyTimer=setInterval(function(){if(tyEl.classList.contains('show'))checkStory();},10000);
     setTimeout(function(){if(tyEl.classList.contains('show'))checkStory();},2500);
-    renderTy(); showTyFallback(); applyBuildingInterior(); // v0.22.100 loading chip from second 0 until 3D paint is proven (never blank, never 2D)
+    try{renderTy();}catch(e){tyEntryErr='renderTy:'+(e&&e.message||e);}
+    try{applyBuildingInterior();}catch(e){tyEntryErr='interior:'+(e&&e.message||e);}
     clearTimeout(streetUnlockTimer); streetUnlockTimer=null; maybeScheduleStreetUnlock(2600);
     /* v0.21.9: spawner/events must not depend on 3D start() resolving —
        if WebGL/canvas fails, students still spawn (economy + 派功課 keep
        working behind the 2D fallback) once the module is ready. */
-    armSpawner(); spawnStudent();
-    [900,1800,3500].forEach(function(ms){setTimeout(function(){if(seq===tyStartSeq)spawnStudent();},ms);});
+    try{armSpawner(); spawnStudent();}catch(e){tyEntryErr='spawn:'+(e&&e.message||e);}
+    [900,1800,3500].forEach(function(ms){setTimeout(function(){if(seq===tyStartSeq)try{spawnStudent();}catch(e){}},ms);});
     clearInterval(eventTimer); eventTimer=setInterval(randomEvent,42000);
     /* v0.21.9 unconditional paint watchdog: the old fallback timer only
        ran while the 3D module was missing, so a loaded-but-blank canvas
@@ -4735,7 +4770,7 @@ window.acmeBugReportText=function(info){
        frame (pixel-verified) AND rAF is actually presenting, show the
        2D fallback classroom. Keeps checking; hides fallback the moment
        3D genuinely paints. */
-    var enteredAt=Date.now(),lastRafAt=0,paintVerified=false,fallbackToasted=false,failSince=0,lastRetryAt=0;
+    var enteredAt=Date.now(),lastRafAt=0,paintVerified=false,fallbackToasted=false,failSince=0,lastRetryAt=0,okStreak=0;
     var PAINT_GRACE_MS=4000; // v0.21.12 give real 3D time to load/paint before flat fallback
     (function rafTick(){
       if(seq!==tyStartSeq||!tyEl.classList.contains('show'))return;
@@ -4745,13 +4780,27 @@ window.acmeBugReportText=function(info){
       if(seq!==tyStartSeq||!tyEl.classList.contains('show')){clearInterval(paintWatch);return;}
       var d=null;
       try{d=window.AcmeTycoon&&window.AcmeTycoon.diagnostics?window.AcmeTycoon.diagnostics():null;}catch(e){}
-      var ok=!!(d&&d.ready&&d.running&&d.paintedOk&&!d.contextLost&&d.canvasInDom!==false&&
-        d.paintedAgoMs!==null&&d.paintedAgoMs<4000&&d.canvas&&d.canvas[0]>0&&d.canvas[1]>0&&
+      var ok=!!(d&&d.ready&&d.running&&d.paintedOk&&!d.contextLost&&!d.glLost&&d.canvasInDom!==false&&
+        d.paintedAgoMs!==null&&d.paintedAgoMs<2500&&d.canvas&&d.canvas[0]>0&&d.canvas[1]>0&&
+        d.clientSize&&d.clientSize[0]>0&&d.clientSize[1]>0&&
         Date.now()-lastRafAt<1200&&d.lastFrameAgoMs!==null&&d.lastFrameAgoMs<1500);
+      /* v0.22.103 debug line: a dih screenshot of a blue screen now
+         says exactly which stage died (module/renderer/context/rAF/
+         paint/tier/canvas size/entry error). */
+      var dbg=document.getElementById('ty3dDebug');
+      if(dbg)dbg.textContent='dbg v0.22.103 '+browserTag()+' '+(d?
+        ('step='+(d.step||'-')+' gl='+(d.glVersion||'-')+' ready='+(d.ready?1:0)+' run='+(d.running?1:0)+' ctx='+(d.contextLost||d.glLost?'LOST':'ok')+
+         ' paint='+(d.paintedOk?d.paintedAgoMs+'ms':'NO')+' frame='+(d.lastFrameAgoMs===null?'-':d.lastFrameAgoMs+'ms')+
+         ' raf='+(lastRafAt?Date.now()-lastRafAt+'ms':'-')+' tier='+d.qualityTier+' rebuild='+d.rebuildCount+
+         ' canvas='+(d.canvas?d.canvas.join('x'):'-')+' client='+(d.clientSize?d.clientSize.join('x'):'-')+
+         ' box='+(d.containerSize?d.containerSize.join('x'):'-')+' desks='+d.desks)
+        :'module=未載入')+(tyEntryErr?' err='+tyEntryErr:'');
       if(ok){
         failSince=0;
-        if(!paintVerified){paintVerified=true;hideTyFallback();}
+        /* two consecutive proven ticks before hiding the chip */
+        if(!paintVerified&&++okStreak>=2){paintVerified=true;hideTyFallback();}
       }else{
+        okStreak=0;
         if(!failSince)failSince=Date.now();
         /* v0.21.12: flat fallback ONLY on genuine sustained failure —
            after the entry grace period if 3D never proved paint, or
@@ -4760,6 +4809,10 @@ window.acmeBugReportText=function(info){
         var graceOver=paintVerified?(Date.now()-failSince>6000)
                                    :(Date.now()-enteredAt>PAINT_GRACE_MS);
         showTyFallback(); // v0.22.100 chip stays until paint proven
+        var chipEl=document.getElementById('ty3dLoading');
+        if(chipEl)chipEl.classList.toggle('mini',
+          Date.now()-enteredAt>15000&&!!(d&&d.running&&!d.contextLost&&!d.glLost&&
+            d.lastFrameAgoMs!==null&&d.lastFrameAgoMs<1500));
         var sub=document.getElementById('ty3dLoadingSub');
         if(sub)sub.textContent='真 3D 課室準備中（已等 '+Math.round((Date.now()-enteredAt)/1000)+
           ' 秒），唔會變平面，自動重試中'+(d&&d.qualityTier?' · 已降畫質重試 x'+d.qualityTier:'');
@@ -4841,6 +4894,11 @@ window.acmeBugReportText=function(info){
       getTy:function(){return ty;},
       save:saveTy, render:renderTy, toast:showToast,
       dialogue:startDialogue, armSpawner:armSpawner,
+      onClose:function(){
+        /* v0.22.103 school -> classroom: re-run entry (chip+watchdog).
+           No-op when school closed into dialogue/boss (tycoon hidden). */
+        if(tyEl.classList.contains('show'))startTycoon(true);
+      },
       liangState:function(){var t=staffType('liangjian0');
         return {beaten:beaten('liangjian0'),gate:t.gate(),
           gateText:t.gateText,gateProgress:t.gateProgress()};},
@@ -5226,13 +5284,93 @@ window.acmeBugReportText=function(info){
         team.map(function(x){return x.short;}).join(' + ')
       :'揀一把主武器，同 '+t.name+' 決一死戰';
   }
+  var bossWatch=null,bossEnteredAt=0;
+  function showBossLoading(){
+    var chip=document.getElementById('boss3dLoading');
+    if(chip){chip.classList.add('show');chip.style.display='block';
+      chip.setAttribute('aria-hidden','false');}
+  }
+  function hideBossLoading(){
+    var chip=document.getElementById('boss3dLoading');
+    if(chip){chip.classList.remove('show');chip.classList.remove('mini');
+      chip.style.display='';chip.setAttribute('aria-hidden','true');}
+  }
+  function stopBossWatch(){if(bossWatch){clearInterval(bossWatch);bossWatch=null;}}
+  /* v0.22.103 (friend: boss black screen, UI present): unconditional
+     loading overlay + independent watchdog, same as classroom. Hides
+     only after 2 consecutive proven-paint ticks; rebuilds a dead
+     context at a lower tier; debug line for screenshots. */
+  function armBossWatch(){
+    stopBossWatch(); bossEnteredAt=Date.now();
+    var okStreak=0,lastRetryAt=0,lastRafAt=0;
+    (function rafTick(){
+      if(!bossEl.classList.contains('show'))return;
+      lastRafAt=Date.now(); requestAnimationFrame(rafTick);
+    })();
+    bossWatch=setInterval(function(){
+      if(!bossEl.classList.contains('show')||
+         document.getElementById('loadout').classList.contains('show')){
+        if(!bossEl.classList.contains('show'))stopBossWatch();
+        return;
+      }
+      var d=null;
+      try{d=window.AcmeBoss&&window.AcmeBoss.diagnostics?window.AcmeBoss.diagnostics():null;}catch(e){}
+      var ok=!!(d&&d.ready&&d.running&&d.paintedOk&&!d.contextLost&&!d.glLost&&
+        d.canvasInDom!==false&&d.paintedAgoMs!==null&&d.paintedAgoMs<2500&&
+        d.canvas&&d.canvas[0]>0&&d.canvas[1]>0&&
+        d.clientSize&&d.clientSize[0]>0&&d.clientSize[1]>0&&
+        Date.now()-lastRafAt<1200&&d.lastFrameAgoMs!==null&&d.lastFrameAgoMs<1500);
+      var dbg=document.getElementById('boss3dDebug');
+      if(dbg)dbg.textContent='dbg v0.22.103 '+browserTag()+' '+(d?
+        ('step='+(d.step||'-')+' gl='+(d.glVersion||'-')+' ready='+(d.ready?1:0)+' run='+(d.running?1:0)+' ctx='+(d.contextLost||d.glLost?'LOST':'ok')+
+         ' paint='+(d.paintedOk?d.paintedAgoMs+'ms':'NO')+' frame='+(d.lastFrameAgoMs===null?'-':d.lastFrameAgoMs+'ms')+
+         ' raf='+(lastRafAt?Date.now()-lastRafAt+'ms':'-')+' tier='+d.qualityTier+' rebuild='+d.rebuildCount+
+         ' canvas='+(d.canvas?d.canvas.join('x'):'-')+' client='+(d.clientSize?d.clientSize.join('x'):'-'))
+        :'module=未載入');
+      if(ok){
+        if(++okStreak>=2)hideBossLoading();
+        return;
+      }
+      okStreak=0; showBossLoading();
+      var bChip=document.getElementById('boss3dLoading');
+      if(bChip)bChip.classList.toggle('mini',
+        Date.now()-bossEnteredAt>15000&&!!(d&&d.running&&!d.contextLost&&!d.glLost&&
+          d.lastFrameAgoMs!==null&&d.lastFrameAgoMs<1500));
+      var sub=document.getElementById('boss3dLoadingSub');
+      if(sub)sub.textContent='真 3D 競技場準備中（已等 '+
+        Math.round((Date.now()-bossEnteredAt)/1000)+' 秒），自動重試中'+
+        (d&&d.qualityTier?' · 已降畫質重試 x'+d.qualityTier:'');
+      if(Date.now()-bossEnteredAt>6000&&Date.now()-lastRetryAt>6000){
+        lastRetryAt=Date.now();
+        if(window.AcmeBoss&&window.AcmeBoss.rebuild)
+          window.AcmeBoss.rebuild().catch(function(){});
+      }
+    },500);
+  }
+  var bossRetryBtn=document.getElementById('boss3dRetry');
+  if(bossRetryBtn)bossRetryBtn.addEventListener('click',function(){
+    showToast('重試緊 Boss 戰 3D（降畫質都照行真 3D）');
+    if(window.AcmeBoss&&window.AcmeBoss.rebuild)
+      window.AcmeBoss.rebuild().catch(function(){});
+  });
+  window.addEventListener('acme-boss-contextlost',function(){
+    if(bossEl.classList.contains('show')){
+      showBossLoading();
+      showToast('Boss 戰 3D 畫面中斷咗，自動重試緊');
+    }
+  });
   function startBossFight(){
     var t=currentBoss;
     bossCount=Math.min(bossCount,maxBossCount(t));
     var team=bossTeam(t,bossCount),scale=BOSS_MODE_SCALE[team.length];
     var playerHp=(t.playerHp||100)+scale.playerHp;
     stopTycoonTimers();
+    /* v0.22.103: free the classroom GL context while fighting —
+       five live renderers is what gets contexts killed on weak
+       phones. Classroom re-inits on return (startTycoon). */
+    try{if(window.AcmeTycoon&&window.AcmeTycoon.release)window.AcmeTycoon.release();}catch(e){}
     bossEl.classList.add('show'); bossEl.setAttribute('aria-hidden','false');
+    showBossLoading(); armBossWatch();
     document.getElementById('bossTitle').textContent=team.length>1
       ?'⚔️ 1 打 '+team.length+'：'+team.map(function(x){return x.short;}).join(' + ')
       :'⚔️ '+t.name+' · '+t.subject+'老師';
@@ -5294,6 +5432,8 @@ window.acmeBugReportText=function(info){
             }
           },
           onWin:function(){
+            stopBossWatch(); hideBossLoading();
+            try{if(window.AcmeBoss&&window.AcmeBoss.release)window.AcmeBoss.release();}catch(e){}
             bossEl.classList.remove('show'); bossEl.setAttribute('aria-hidden','true');
             setTimeout(function(){
             var first=!beaten(t.id);
@@ -5313,11 +5453,18 @@ window.acmeBugReportText=function(info){
             },450); /* v0.22.12: boss fade (.4s) finishes before dialogue */
           },
           onLose:function(){
+            stopBossWatch(); hideBossLoading();
+            try{if(window.AcmeBoss&&window.AcmeBoss.release)window.AcmeBoss.release();}catch(e){}
             bossEl.classList.remove('show'); bossEl.setAttribute('aria-hidden','true');
             setTimeout(function(){
               startDialogue(bossLoseScript(t),'返去經營',function(){startTycoon(true);});
             },450); /* v0.22.12: no boss/dialogue overlap on defeat */
           }
+        }).catch(function(e){
+          /* v0.22.103: start() rejection used to be unhandled =
+             black screen forever. Keep overlay + watchdog retry. */
+          showBossLoading();
+          showToast('Boss 戰 3D 載入失敗，自動重試緊');
         });
       }else if(++tries<40){setTimeout(waitBoss,150);}
       else{showToast('Boss 戰載入唔到，check 下網絡');bossEl.classList.remove('show');startTycoon(true);}

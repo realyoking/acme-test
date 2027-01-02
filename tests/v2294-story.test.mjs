@@ -1,15 +1,15 @@
-// v0.22.102 staging: handteacher6 more 劇情 — 「基金導師校友社區開學典禮」
+// v0.22.103 staging: handteacher6 more 劇情 — 「基金導師校友社區開學典禮」
 // Fund mentors' alumni hold a community opening ceremony after
 // 「基金導師校友社區暑假特訓營」, same checkStory system (seen stamped at dialogue
 // end, old saves past the threshold backfill sequentially).
 import fs from 'node:fs'; import assert from 'node:assert'; import vm from 'node:vm';
 const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.102');
-assert.ok(html.includes("window.ACME_VERSION='0.22.102'"));
-assert.ok(html.includes('v0.22.102 切換'), 'settings version pill');
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.103');
+assert.ok(html.includes("window.ACME_VERSION='0.22.103'"));
+assert.ok(html.includes('v0.22.103 切換'), 'settings version pill');
 const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
-assert.equal(versions[0].version, '0.22.102'); assert.equal(versions[0].path, './');
+assert.equal(versions[0].version, '0.22.103'); assert.equal(versions[0].path, './');
 assert.ok(versions.some(v => v.version === '0.22.93' && v.path === 'versions/v0.22.93/'), 'v0.22.93 snapshot listed');
 assert.ok(html.includes("{version:'0.22.93',label:'v0.22.93（測試版）',path:'versions/v0.22.93/'}"), 'fallback lists snapshot');
 // wiring: flag, threshold, dispatch, order

@@ -20,6 +20,7 @@ let renderer, scene, camera, clock, raf = null, ready = false;
 let running = false, contextLost = false, qualityTier = 0, rebuildCount = 0;
 let paintedOk = false, paintedAt = 0, lastVerifyAt = 0, paintFailStreak = 0;
 let paintSample = null, lastFrameAt = 0, listenersBound = false;
+let step = 'module', rebuildPromise = null; // v0.22.103 debug + no stacked rebuilds
 let billy, billySprite, billyPos = new THREE.Vector3(0, 0, -9);
 let billyTarget = new THREE.Vector3(0, 0, -9);
 /* v0.22.21 multi-teacher: bosses[] is the fight; billy/billyPos/boss stay as
@@ -78,9 +79,21 @@ function canvasTexture(w, h, draw) {
 }
 
 async function init() {
+  step = 'init:renderer';
   if (renderer) return;
-  renderer = new THREE.WebGLRenderer({ antialias: qualityTier < 2,
-    powerPreference: 'high-performance' });
+  // v0.22.103 Chrome/Google-app compat fallback ladder (see tycoon3d)
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: qualityTier < 2,
+      powerPreference: 'high-performance' });
+  } catch (e1) {
+    step = 'init:renderer-fallback';
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: false });
+    } catch (e2) {
+      renderer = new THREE.WebGLRenderer({ antialias: false,
+        powerPreference: 'default', failIfMajorPerformanceCaveat: false });
+    }
+  }
   applyRenderer(renderer, 1.14, true); // ACES kept (was already on here)
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,
     qualityTier === 0 ? 1.5 : qualityTier === 1 ? 1.25 : 1));
@@ -117,6 +130,7 @@ async function init() {
   redGlow.position.set(0, 4.5, -11.6);
   scene.add(redGlow);
 
+  step = 'init:arena';
   buildArena();
   await buildBilly();
   buildGun();
@@ -124,7 +138,7 @@ async function init() {
   resize();
   if (!listenersBound) { listenersBound = true;
     window.addEventListener('resize', resize); }
-  ready = true;
+  ready = true; step = 'ready';
 }
 /* v0.22.102 pixel paint proof, same method as tycoon3d: sample the
    drawing buffer right after render; solid black/sky fails. */
@@ -133,22 +147,27 @@ function verifyPainted() {
   try {
     const src = renderer && renderer.domElement;
     if (!src || !src.width || !src.height) throw new Error('no canvas');
-    const W = 64, H = Math.max(16, Math.min(128, Math.round(64 * src.height / src.width)));
-    const c = document.createElement('canvas'); c.width = W; c.height = H;
-    const g = c.getContext('2d', { willReadFrequently: true });
-    if (!g) throw new Error('no 2d ctx');
-    g.drawImage(src, 0, 0, W, H);
-    const d = g.getImageData(0, 0, W, H).data;
-    let opaque = 0, dominant = 0; const buckets = new Map();
-    for (let i = 0; i < d.length; i += 4) {
-      if (d[i + 3] > 200) {
+    // v0.22.103: read pixels straight from GL (same task, right after
+    // render). drawImage(WebGL canvas) without preserveDrawingBuffer
+    // returns blank on some GPUs/browsers even when the scene IS
+    // painting — proof never satisfied, loading chip stuck forever
+    // on a good phone (friend report). readPixels is the ground truth.
+    let buckets = new Map(), dominant = 0, opaque = 0, total = 0;
+    const gl = renderer.getContext();
+    const sw = Math.min(256, src.width), sh = Math.min(128, src.height);
+    const px = new Uint8Array(sw * sh * 4);
+    gl.readPixels(Math.floor((src.width - sw) / 2),
+      Math.floor((src.height - sh) / 2), sw, sh,
+      gl.RGBA, gl.UNSIGNED_BYTE, px);
+    for (let i = 0; i < px.length; i += 16) { // stride-sample
+      total++;
+      if (px[i + 3] > 200) {
         opaque++;
-        const k = ((d[i] >> 5) << 6) | ((d[i + 1] >> 5) << 3) | (d[i + 2] >> 5);
+        const k = ((px[i] >> 5) << 6) | ((px[i + 1] >> 5) << 3) | (px[i + 2] >> 5);
         const n = (buckets.get(k) || 0) + 1; buckets.set(k, n);
         if (n > dominant) dominant = n;
       }
     }
-    const total = W * H;
     const pass = opaque / total > 0.5 && buckets.size >= 10 && dominant / total < 0.92;
     paintSample = { buckets: buckets.size,
       dominantFrac: +(dominant / total).toFixed(3), pass };
@@ -185,6 +204,12 @@ function release() {
   teardown();
 }
 async function rebuild() {
+  if (rebuildPromise) return rebuildPromise;
+  rebuildPromise = rebuildOnce().finally(() => { rebuildPromise = null; });
+  return rebuildPromise;
+}
+async function rebuildOnce() {
+  step = 'rebuild';
   qualityTier = Math.min(2, qualityTier + 1);
   rebuildCount++;
   const wasRunning = teardown();
@@ -210,9 +235,18 @@ function makeBoardTexture() {
     g.fillText(bossCfg.boardFoot, w / 2, 320);
   });
 }
+/* v0.22.103: every asset await in the start path has a timeout —
+   a hung texture request left start() unresolved forever (black
+   arena + loading stuck on a good phone). Placeholder stays. */
+function withTimeout(promise, ms) {
+  return Promise.race([promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error('asset timeout')), ms))]);
+}
 async function setSprite(sprite, url) {
   if (!sprite || !url) return;
-  const tex = await new THREE.TextureLoader().loadAsync(url).catch(() => null);
+  step = 'sprite:' + url.split('/').pop();
+  const tex = await withTimeout(new THREE.TextureLoader().loadAsync(url), 4000)
+    .catch(() => null);
   if (!tex) return;
   tex.colorSpace = THREE.SRGBColorSpace;
   const aspect = tex.image.width / tex.image.height;
@@ -338,7 +372,8 @@ function buildArena() {
 
 async function buildBilly() {
   const texLoader = new THREE.TextureLoader();
-  const tex = await texLoader.loadAsync('assets/char-billy.webp?v=0.16.1').catch(() => null);
+  step = 'init:billy-tex';
+  const tex = await withTimeout(texLoader.loadAsync('assets/char-billy.webp?v=0.16.1'), 4000).catch(() => null);
   billy = new THREE.Group();
   if (tex) {
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -1058,7 +1093,10 @@ window.AcmeBoss = {
       paintedAgoMs: paintedAt ? Math.round(performance.now() - paintedAt) : null,
       lastFrameAgoMs: lastFrameAt ? Math.round(performance.now() - lastFrameAt) : null,
       verifyAgoMs: lastVerifyAt ? Math.round(performance.now() - lastVerifyAt) : null,
-      contextLost, qualityTier, rebuildCount,
+      contextLost, qualityTier, rebuildCount, step,
+      glVersion: (() => { try { const gl = renderer && renderer.getContext();
+        return gl ? String(gl.getParameter(gl.VERSION)).slice(0, 28) : null; }
+        catch (e) { return null; } })(),
       glLost: (() => { try { const gl = renderer && renderer.getContext(); return !!(gl && gl.isContextLost()); } catch (e) { return true; } })(),
       containerSize: [container.clientWidth, container.clientHeight],
       canvasInDom: !!(renderer && renderer.domElement.isConnected),
