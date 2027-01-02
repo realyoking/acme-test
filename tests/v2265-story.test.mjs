@@ -1,0 +1,94 @@
+// v0.22.65 staging: handteacher6 more 劇情 — 「基金受惠學生分享會」
+// Fund beneficiaries share back after 「教育基金頒獎禮」, same checkStory
+// system (seen stamped at dialogue end, old saves past the threshold
+// backfill sequentially).
+import fs from 'node:fs'; import assert from 'node:assert'; import vm from 'node:vm';
+const root = new URL('../', import.meta.url);
+const html = fs.readFileSync(new URL('index.html', root), 'utf8');
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.65');
+assert.ok(html.includes("window.ACME_VERSION='0.22.65'"));
+assert.ok(html.includes('v0.22.65 切換'), 'settings version pill');
+const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
+assert.equal(versions[0].version, '0.22.65'); assert.equal(versions[0].path, './');
+assert.ok(versions.some(v => v.version === '0.22.64' && v.path === 'versions/v0.22.64/'), 'v0.22.64 snapshot listed');
+assert.ok(html.includes("{version:'0.22.64',label:'v0.22.64（測試版）',path:'versions/v0.22.64/'}"), 'fallback lists snapshot');
+// wiring: flag, threshold, dispatch, order
+for (const t of ['FUND_SHARING','fundSharingVisit:false',
+  "['fundsharing','fundSharingVisit',15800000,257000]","case 'fundsharing':return [FUND_SHARING,'返去經營'];",
+  "fundsharing:'基金受惠學生分享會'"])
+  assert.ok(html.includes(t), 'story wiring: ' + t);
+assert.ok(html.indexOf("'edufundaward','eduFundAwardVisit'") < html.indexOf("'fundsharing','fundSharingVisit'"),
+  'fund sharing after fund awards');
+// content: tangzisen + windson + zhou speak, choice, clean end, known lines
+const block = html.slice(html.indexOf('var FUND_SHARING'), html.indexOf('];', html.indexOf('var FUND_SHARING')));
+assert.ok(block.includes('choices:['), 'FUND_SHARING has a choice');
+assert.ok(block.includes('end:true'), 'FUND_SHARING ends cleanly');
+for (const who of ["who:'tangzisen'","who:'windson'","who:'zhou'"])
+  assert.ok(block.includes(who), 'fund sharing speaker ' + who);
+for (const t of ['基金受惠學生分享會','教育基金頒獎禮','受惠學生','基層學生','0 分新生','義工教師','捐返入基金','Bio','Phy','Chem','聲譽','馬鞍山','爆旋陀螺','自大','由 0 分到 100 分','下一站','正式開始','細路，基金受惠學生分享會正式開始啦——由 0 分到 100 分'])
+  assert.ok(block.includes(t), 'story content: ' + t);
+const wn = html.slice(html.indexOf('window.ACME_WHATS_NEW='), html.indexOf('window.acmeWhatsNewKey'));
+for (const needle of ['基金受惠學生分享會','$15,800,000','43 段','劇情進度','科學展覽','$160,000','教育基金頒獎禮','$13,200,000','累積收入','結尾留鈎：下一站又會係邊度？呢一步，又邊個估到？'])
+  assert.ok(wn.includes(needle), 'whats-new: ' + needle);
+
+// --- run the REAL story code: old save past threshold backfills ---
+const segA = html.slice(html.indexOf('  var STORY_BEATS=['), html.indexOf('  function normalizeTy(){'));
+const segB = html.slice(html.indexOf('  function checkStory(){'), html.indexOf('  var CHAPTER1=['));
+function harness(ty) {
+  const fired = []; let now = 1_700_000_000_000;
+  const sb = {
+    ty, _modal: false, _classroom: true,
+    tyEl: { classList: { contains: () => sb._classroom } },
+    modalBusy: () => sb._modal,
+    sessionEarnedStart: null, storyCooldownUntil: 0, storyGateSince: 0,
+    saveTy() {}, stopTycoonTimers() {}, startTycoon() {},
+    startDialogue(script, label, endFn) { fired.push({ script, label, endFn }); },
+    GOAL_SCRIPT: 'goal', BILLY_VISIT: 'billy', MRS_CALL: 'mrs',
+    WINDSON_VISIT: 'windson', ZHOU_VISIT: 'zhou', TANGZISEN_VISIT: 'tangzisen',
+    TEACHERS_GATHER: 'gather', EXAM_EVE: 'exameve', EXAM_DAY: 'examday',
+    RESULTS_DAY: 'resultsday', GRADUATION: 'graduation', NEW_YEAR: 'newyear',
+    FIRST_QUIZ: 'firstquiz', PARENTS_DAY: 'parentsday', SPORTS_DAY: 'sportsday', SCHOOL_TRIP: 'schooltrip', SINGING_CONTEST: 'singingcontest', SCIENCE_FAIR: 'sciencefair', SCHOOL_ANNIVERSARY: 'schoolanniversary', SUMMER_CAMP: 'summercamp', OPENING_CEREMONY: 'openingceremony', MOCK_EXAM_WEEK: 'mockexamweek', MOCK_EXAM_RESULTS: 'mockexamresults', FINAL_SPRINT: 'finalsprint', FORMAL_EXAM_WEEK: 'formalexamweek', FORMAL_RESULTS_DAY: 'formalresultsday', FURTHER_STUDIES: 'furtherstudies', NEW_BRANCH: 'newbranch', BRANCH_PRINCIPAL: 'branchprincipal', FIRST_GRADUATES: 'firstgraduates', ALUMNI_DAY: 'alumniday', ALUMNI_MENTOR: 'alumnimentor', OVERSEAS_TRIP: 'overseastrip', INTL_SCHOOL: 'intlschool', GLOBAL_CLASSROOM: 'globalclassroom', EDUTECH_SUMMIT: 'edutechsummit', SCHOLARSHIP_PLAN: 'scholarship', SCHOLARSHIP_DINNER: 'scholarshipdinner', COMMUNITY_CENTER: 'communitycenter', TUTOR_CONGRESS: 'tutorcongress', EDUCATION_FUND: 'edufund', EDUCATION_FUND_AWARDS: 'edufundaward', FUND_SHARING: 'fundsharing',
+    Date: { now: () => now },
+  };
+  vm.createContext(sb); vm.runInContext(segA + segB, sb);
+  return { sb, fired, advance: ms => { now += ms; },
+    check: () => vm.runInContext('checkStory()', sb),
+    migrate: () => vm.runInContext('normalizeStorySave()', sb),
+    enterClassroom: () => vm.runInContext(
+      `if(sessionEarnedStart===null){sessionEarnedStart=ty.earned;storyGateSince=Date.now();}
+       if(nextStoryBeat())storyGateSince=Math.min(storyGateSince||Date.now(),Date.now()-50000);`, sb) };
+}
+const seenAllButSharing = { goal:1, billy:1, mrs:1, windson:1, zhou:1, tangzisen:1,
+  gather:1, exameve:1, examday:1, resultsday:1, graduation:1, newyear:1, firstquiz:1, parentsday:1, sportsday:1, schooltrip:1, singingcontest:1, sciencefair:1, schoolanniversary:1, summercamp:1, openingceremony:1, mockexamweek:1, mockexamresults:1, finalsprint:1, formalexamweek:1, formalresultsday:1, furtherstudies:1, newbranch:1, branchprincipal:1, firstgraduates:1, alumniday:1, alumnimentor:1, overseastrip:1, intlschool:1, globalclassroom:1, edutechsummit:1, scholarship:1, scholarshipdinner:1, communitycenter:1, tutorcongress:1, edufund:1, edufundaward:1 };
+// old save way past threshold, 教育基金頒獎禮 seen: 基金受惠學生分享會 backfills
+{
+  const h = harness({ coins: 16000000, earned: 16000000, served: 260000,
+    storySeenMigrated: 1, storySeen: { ...seenAllButSharing } });
+  h.migrate(); h.enterClassroom(); h.check();
+  assert.deepEqual(h.fired.map(f => f.script), ['fundsharing'], '基金受惠學生分享會 fires on entry backfill');
+  assert.equal(h.fired[0].label, '返去經營', 'end button returns to classroom');
+  assert.equal(h.sb.ty.storySeen.fundsharing, undefined, 'not seen until dialogue ends');
+  h.fired[0].endFn();
+  assert.equal(h.sb.ty.storySeen.fundsharing, 1, 'seen after end button');
+  h.advance(600000); h.enterClassroom(); h.check();
+  assert.equal(h.fired.length, 1, 'no replay once seen');
+}
+// 教育基金頒獎禮 unseen queues before 基金受惠學生分享會 (sequential, no skipping)
+{
+  const seen = { ...seenAllButSharing }; delete seen.edufundaward;
+  const h = harness({ coins: 16000000, earned: 16000000, served: 260000,
+    storySeenMigrated: 1, storySeen: seen });
+  h.migrate(); h.enterClassroom(); h.check();
+  assert.deepEqual(h.fired.map(f => f.script), ['edufundaward'], 'fund awards first');
+  h.fired[0].endFn(); h.advance(91000); h.check();
+  assert.deepEqual(h.fired.map(f => f.script), ['edufundaward', 'fundsharing'],
+    'fund sharing after fund awards + cooldown');
+}
+// below threshold: quiet
+{
+  const h = harness({ coins: 15500000, earned: 15500000, served: 250000,
+    storySeenMigrated: 1, storySeen: { ...seenAllButSharing } });
+  h.migrate(); h.enterClassroom(); h.check();
+  assert.deepEqual(h.fired, [], 'below $15,800,000/257,000: nothing');
+}
+console.log('v2265 story ok');
