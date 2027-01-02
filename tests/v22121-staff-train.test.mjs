@@ -1,12 +1,12 @@
-// v0.22.121 staging: oofsharkcat 員工一鍵培訓到特定等級 + 一鍵升級全部
+// v0.22.122 staging: oofsharkcat 員工一鍵培訓到特定等級 + 一鍵升級全部
 import fs from 'node:fs'; import assert from 'node:assert';
 const root=new URL('../',import.meta.url);
 const html=fs.readFileSync(new URL('index.html',root),'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('version.json',root),'utf8')).version,'0.22.121');
-assert.ok(html.includes("window.ACME_VERSION='0.22.121'"));
-assert.ok(html.includes('v0.22.121 切換'));
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json',root),'utf8')).version,'0.22.122');
+assert.ok(html.includes("window.ACME_VERSION='0.22.122'"));
+assert.ok(html.includes('v0.22.122 切換'));
 const versions=JSON.parse(fs.readFileSync(new URL('versions.json',root),'utf8')).versions;
-assert.equal(versions[0].version,'0.22.121'); assert.equal(versions[0].path,'./');
+assert.equal(versions[0].version,'0.22.122'); assert.equal(versions[0].path,'./');
 assert.ok(versions.some(v=>v.version==='0.22.120'&&v.path==='versions/v0.22.120/'),'v0.22.120 snapshot listed');
 assert.ok(html.includes("{version:'0.22.120',label:'v0.22.120（測試版）',path:'versions/v0.22.120/'}"),'fallback lists snapshot');
 // cumulative cost: every intermediate level at normal rate, no discount
@@ -39,6 +39,6 @@ assert.ok(html.includes('data-act="train"'),'single train kept');
 // whats-new complete
 const wn=html.slice(html.indexOf('window.ACME_WHATS_NEW='),html.indexOf('window.acmeWhatsNewKey'));
 for(const t of ['一鍵培訓','一鍵升級全部員工','+5／+10／+20','冇免費級',
-  '確認框','唔夠錢','v0.22.121（最新測試版）同 v0.22.120 快照'])
+  '確認框','唔夠錢','v0.22.122（最新測試版）同 v0.22.121 快照'])
   assert.ok(wn.includes(t),'whats-new: '+t);
 console.log('v22121 staff one-click train ok, Billy Lv1+5=$'+range(3000,1,5));

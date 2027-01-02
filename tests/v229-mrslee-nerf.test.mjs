@@ -3,7 +3,7 @@ import fs from 'node:fs'; import assert from 'node:assert';
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const boss=fs.readFileSync(new URL('../boss3d.js',import.meta.url),'utf8');
 assert.equal(JSON.parse(fs.readFileSync(new URL('../version.json',import.meta.url),'utf8')).version,'0.22.21');
-assert.ok(html.includes("window.ACME_VERSION='0.22.121'"));
+assert.ok(html.includes("window.ACME_VERSION='0.22.122'"));
 assert.ok(html.includes('hp:1400,throwDmg:14,rageDmg:20,moveSpeed:4.4,rageSpeed:6.0,throwMs:1300,rageThrowMs:850'),'mrslee nerfed stats');
 assert.ok(!html.includes('hp:1900'),'old mrslee HP gone');
 // other bosses unchanged
