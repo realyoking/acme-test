@@ -9,7 +9,7 @@ assert.ok(html.includes('v0.22.12'), 'version bumped');
 for (const f of ['school.js','tycoon3d.js','auth.js'])
   assert.ok(html.includes(f + '?v=0.22.12'), f + ' cache-busted');
 assert.ok(tycoon.includes('touch-action:none;opacity:0'), 'canvas hidden initially');
-assert.ok(tycoon.includes("renderer.domElement.style.opacity = '1'"), 'v0.22.101 canvas always visible, no 2D');
+assert.ok(tycoon.includes("renderer.domElement.style.opacity = '1'"), 'v0.22.102 canvas always visible, no 2D');
 assert.ok((tycoon.match(/syncCanvasVisibility\(\)/g) || []).length >= 5, 'synced on every verify path + stop');
 assert.ok(html.includes('.ty-fallback{position:absolute;inset:0;z-index:1'), 'underlay below canvas (v0.21.12)');
 console.log('v2111 retest ok');

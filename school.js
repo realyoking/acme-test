@@ -1004,6 +1004,11 @@
     root.classList.remove('show');
     root.setAttribute('aria-hidden', 'true');
     if (bridge.render) bridge.render();
+    /* v0.22.102: returning to the classroom must re-run its entry
+       hook (loading overlay + paint watchdog). School overlays the
+       classroom without stopping it, and the school/campus contexts
+       can get the classroom context killed while hidden. */
+    if (bridge.onClose) { try { bridge.onClose(); } catch (e) {} }
   }
   function isOpen() { return !!(root && root.classList.contains('show')); }
 

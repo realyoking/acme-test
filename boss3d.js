@@ -12,6 +12,14 @@ import {GFX_ON, applyRenderer, softSun, groundMaps, contactShadow, aoStrip, glow
 
 const container = document.getElementById('bossArena');
 let renderer, scene, camera, clock, raf = null, ready = false;
+/* v0.22.102 (friend: boss fight black screen, UI present): same class
+   as classroom blue — dead GL context reused forever (init returned
+   early), no contextlost handling, no paint proof, DPR 2 + shadows.
+   Now: capped pixel ratio by tier, context events, pixel paint proof,
+   diagnostics/rebuild/release like tycoon3d. */
+let running = false, contextLost = false, qualityTier = 0, rebuildCount = 0;
+let paintedOk = false, paintedAt = 0, lastVerifyAt = 0, paintFailStreak = 0;
+let paintSample = null, lastFrameAt = 0, listenersBound = false;
 let billy, billySprite, billyPos = new THREE.Vector3(0, 0, -9);
 let billyTarget = new THREE.Vector3(0, 0, -9);
 /* v0.22.21 multi-teacher: bosses[] is the fight; billy/billyPos/boss stay as
@@ -71,10 +79,23 @@ function canvasTexture(w, h, draw) {
 
 async function init() {
   if (renderer) return;
-  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer = new THREE.WebGLRenderer({ antialias: qualityTier < 2,
+    powerPreference: 'high-performance' });
   applyRenderer(renderer, 1.14, true); // ACES kept (was already on here)
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,
+    qualityTier === 0 ? 1.5 : qualityTier === 1 ? 1.25 : 1));
+  if (qualityTier >= 2) renderer.shadowMap.enabled = false;
   container.appendChild(renderer.domElement);
   renderer.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none';
+  renderer.domElement.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault(); contextLost = true; paintedOk = false;
+    window.dispatchEvent(new CustomEvent('acme-boss-contextlost'));
+    if (running) setTimeout(() => { if (running && contextLost) rebuild().catch(() => {}); }, 700);
+  });
+  renderer.domElement.addEventListener('webglcontextrestored', () => {
+    contextLost = false;
+    window.dispatchEvent(new CustomEvent('acme-boss-contextrestored'));
+  });
 
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0x1a2440);
@@ -101,8 +122,79 @@ async function init() {
   buildGun();
   bindControls();
   resize();
-  window.addEventListener('resize', resize);
+  if (!listenersBound) { listenersBound = true;
+    window.addEventListener('resize', resize); }
   ready = true;
+}
+/* v0.22.102 pixel paint proof, same method as tycoon3d: sample the
+   drawing buffer right after render; solid black/sky fails. */
+function verifyPainted() {
+  lastVerifyAt = performance.now();
+  try {
+    const src = renderer && renderer.domElement;
+    if (!src || !src.width || !src.height) throw new Error('no canvas');
+    const W = 64, H = Math.max(16, Math.min(128, Math.round(64 * src.height / src.width)));
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    if (!g) throw new Error('no 2d ctx');
+    g.drawImage(src, 0, 0, W, H);
+    const d = g.getImageData(0, 0, W, H).data;
+    let opaque = 0, dominant = 0; const buckets = new Map();
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] > 200) {
+        opaque++;
+        const k = ((d[i] >> 5) << 6) | ((d[i + 1] >> 5) << 3) | (d[i + 2] >> 5);
+        const n = (buckets.get(k) || 0) + 1; buckets.set(k, n);
+        if (n > dominant) dominant = n;
+      }
+    }
+    const total = W * H;
+    const pass = opaque / total > 0.5 && buckets.size >= 10 && dominant / total < 0.92;
+    paintSample = { buckets: buckets.size,
+      dominantFrac: +(dominant / total).toFixed(3), pass };
+    if (pass) { paintedOk = true; paintFailStreak = 0; paintedAt = performance.now(); }
+    else if (!(paintedOk && ++paintFailStreak < 2)) paintedOk = false;
+    return paintedOk;
+  } catch (e) {
+    if (!(paintedOk && ++paintFailStreak < 2)) paintedOk = false;
+    return paintedOk;
+  }
+}
+function teardown() {
+  const wasRunning = running;
+  stopLoop();
+  if (renderer) {
+    try { renderer.dispose(); } catch (e) {}
+    try { renderer.forceContextLoss(); } catch (e) {}
+    if (renderer.domElement) renderer.domElement.remove();
+  }
+  renderer = null; scene = null; camera = null; clock = null;
+  ready = false; contextLost = false;
+  paintedOk = false; paintFailStreak = 0; paintedAt = 0;
+  bosses = []; extraBosses = []; billy = null; billySprite = null;
+  boardFaceMesh = null; gunGroup = null; muzzleFlash = null;
+  bossHalo = null; telegraphRing = null; shockRing = null;
+  projectiles = []; tracers = [];
+  return wasRunning;
+}
+/* Free the boss GL context while back in the classroom (see tycoon3d
+   release). Fight state is rebuilt by start()/resetFight(). */
+function release() {
+  if (!renderer) return;
+  running = false;
+  teardown();
+}
+async function rebuild() {
+  qualityTier = Math.min(2, qualityTier + 1);
+  rebuildCount++;
+  const wasRunning = teardown();
+  await init();
+  ensureExtraBosses(bossCfgs ? bossCfgs.length : 1);
+  if (billySprite && bossCfg.spriteUrl)
+    await setBossSprite(bossCfg.spriteUrl).catch(() => {});
+  resize(); resetFight();
+  if (wasRunning) { running = true; if (clock) clock.start(); if (!raf) loop(); }
+  return ready;
 }
 
 function makeBoardTexture() {
@@ -658,6 +750,18 @@ function stopLoop() {
 
 function loop() {
   raf = requestAnimationFrame(loop);
+  if (!renderer || !scene || !camera) return;
+  if (contextLost) return;
+  try {
+    const gl = renderer.getContext();
+    if (gl && gl.isContextLost()) {
+      contextLost = true; paintedOk = false;
+      window.dispatchEvent(new CustomEvent('acme-boss-contextlost'));
+      if (running) setTimeout(() => { if (running && contextLost) rebuild().catch(() => {}); }, 700);
+      return;
+    }
+  } catch (e) {}
+  lastFrameAt = performance.now();
   const dt = Math.min(clock.getDelta(), 0.05);
   const t = clock.elapsedTime;
 
@@ -849,6 +953,9 @@ function loop() {
   });
 
   renderer.render(scene, camera);
+  const nowMs = performance.now();
+  if ((!paintedOk && nowMs - lastVerifyAt > 500) ||
+      (paintedOk && nowMs - paintedAt > 2000)) verifyPainted();
 }
 
 // Full per-fight reset. Root cause of "shoot dead on retry": start() called
@@ -913,6 +1020,15 @@ window.AcmeBoss = {
     bossCfgs = (opts && opts.bosses && opts.bosses.length)
       ? opts.bosses.map((c) => Object.assign({}, bossCfg, c)) : null;
     if (bossCfgs) bossCfg = Object.assign({}, bossCfg, bossCfgs[0]);
+    let glLost = false;
+    try { const gl = renderer && renderer.getContext(); glLost = !!(gl && gl.isContextLost()); } catch (e) {}
+    if (renderer && (contextLost || glLost || !renderer.domElement.isConnected ||
+        !renderer.domElement.width || !renderer.domElement.height)) {
+      running = true;
+      await rebuild();
+      bossHud({ playerHp: player.hp, playerMax: bossCfg.playerHp || 100, ammo, mag: weapon.mag, reloading: false });
+      return ready;
+    }
     await init();
     if (boardFaceMesh) {
       boardFaceMesh.material.map = makeBoardTexture();
@@ -928,10 +1044,26 @@ window.AcmeBoss = {
     resetFight();
     bossHud({ playerHp: player.hp, playerMax: bossCfg.playerHp || 100, ammo, mag: weapon.mag, reloading: false });
     clock.start(); // elapsedTime -> 0; lastShot already reset in resetFight()
+    running = true;
     if (!raf) loop();
     return ready;
   },
-  stop: stopLoop,
+  stop() { running = false; paintedOk = false; stopLoop(); },
+  rebuild,
+  release,
+  diagnostics() {
+    return { ready, running,
+      canvas: renderer ? [renderer.domElement.width, renderer.domElement.height] : null,
+      paintedOk, paintSample,
+      paintedAgoMs: paintedAt ? Math.round(performance.now() - paintedAt) : null,
+      lastFrameAgoMs: lastFrameAt ? Math.round(performance.now() - lastFrameAt) : null,
+      verifyAgoMs: lastVerifyAt ? Math.round(performance.now() - lastVerifyAt) : null,
+      contextLost, qualityTier, rebuildCount,
+      glLost: (() => { try { const gl = renderer && renderer.getContext(); return !!(gl && gl.isContextLost()); } catch (e) { return true; } })(),
+      containerSize: [container.clientWidth, container.clientHeight],
+      canvasInDom: !!(renderer && renderer.domElement.isConnected),
+      clientSize: renderer ? [renderer.domElement.clientWidth, renderer.domElement.clientHeight] : null };
+  },
   // regression-test hook (lose -> restart -> shoot must fire)
   _test: {
     shoot: (t) => shoot(t), jump: () => jump(),

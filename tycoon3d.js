@@ -1288,22 +1288,34 @@ function verifyPainted() {
       buckets: buckets.size, dominantFrac: +(dominant / total).toFixed(3), pass };
     if (pass) {
       paintedOk = true; paintFailStreak = 0; paintedAt = performance.now();
-    } else if (paintedOk && ++paintFailStreak < 3) {
-      // Latch: one bad re-check (resize, tab switch, momentary stall)
-      // must not drop a working 3D classroom back to flat 2D.
-      paintedAt = performance.now();
+    } else if (paintedOk && ++paintFailStreak < 2) {
+      // v0.22.102: tolerate ONE bad re-check, but NEVER refresh
+      // paintedAt on failure — the old latch stamped a failed verify
+      // as fresh paint, so a blank blue canvas kept a valid-looking
+      // proof (and no loading chip / no retry) for ~16-24s.
     } else {
       paintedOk = false;
     }
     syncCanvasVisibility();
     return paintedOk;
   } catch (e) {
-    if (!(paintedOk && ++paintFailStreak < 3)) paintedOk = false;
+    if (!(paintedOk && ++paintFailStreak < 2)) paintedOk = false;
     syncCanvasVisibility(); return paintedOk;
   }
 }
 function frameStep() {
   if (!renderer || !scene || !camera || contextLost) return;
+  // v0.22.102: some phones kill the GL context without firing
+  // webglcontextlost (too many live contexts). Poll isContextLost so
+  // the entry watchdog sees the truth and rebuilds.
+  try {
+    const gl = renderer.getContext();
+    if (gl && gl.isContextLost()) {
+      contextLost = true; paintedOk = false;
+      window.dispatchEvent(new CustomEvent('acme-tycoon-contextlost'));
+      return;
+    }
+  } catch (e) {}
   lastFrameAt = performance.now();
   const dt = Math.min(clock.getDelta(), 0.5);
   const t = clock.elapsedTime;
@@ -1344,7 +1356,7 @@ function frameStep() {
   tickGfx(t); // window caustic shimmer
   renderer.render(scene, camera);
   const nowMs = performance.now();
-  if ((!paintedOk && nowMs - lastVerifyAt > 500) || (paintedOk && nowMs - paintedAt > 8000)) verifyPainted();
+  if ((!paintedOk && nowMs - lastVerifyAt > 500) || (paintedOk && nowMs - paintedAt > 2000)) verifyPainted(); // v0.22.102 stale proof expires fast
 }
 function loop() {
   raf = requestAnimationFrame(loop);
@@ -1367,9 +1379,7 @@ function setDayNight(t) {
    dead context resolved happily and painted nothing forever. Layout,
    building and teacher list survive (module state, not scene state);
    desks/teachers rebuild from them in setBuilding/renderTeachers. */
-async function rebuild() {
-  qualityTier = Math.min(2, qualityTier + 1);
-  rebuildCount++;
+function teardown() {
   const wasRunning = running;
   if (raf) cancelAnimationFrame(raf); raf = null;
   if (renderer) {
@@ -1384,6 +1394,23 @@ async function rebuild() {
   teacherFigures = []; teacherSprite = null; billyTeacher = null;
   boardStars = null; boardFace = null; trimMats = []; posterMesh = null;
   gridHelper = null; selectRing = null; busySeats.clear();
+  return wasRunning;
+}
+/* v0.22.102: free this scene's WebGL context entirely while another
+   3D scene (boss) is on screen. Five live renderers (classroom, boss,
+   school, campus, street) at DPR 2 is what gets contexts killed on
+   weak phones. Module state (layout/building/teachers) survives;
+   start() re-inits on return. */
+function release() {
+  if (!renderer) return;
+  running = false;
+  if (watchdog) { clearInterval(watchdog); watchdog = null; }
+  teardown();
+}
+async function rebuild() {
+  qualityTier = Math.min(2, qualityTier + 1);
+  rebuildCount++;
+  const wasRunning = teardown();
   await init();
   if (dnState) setDayNight(dnState);
   resize(); frameStep(); verifyPainted();
@@ -1393,10 +1420,13 @@ async function rebuild() {
 window.AcmeTycoon = {
   setDayNight,
   rebuild,
+  release,
   async start(opts) {
     callbacks = Object.assign(callbacks, opts || {});
     // v0.22.100: re-entering must heal a dead canvas, not reuse it
-    if (renderer && (contextLost || !renderer.domElement.isConnected ||
+    let glLost = false;
+    try { const gl = renderer && renderer.getContext(); glLost = !!(gl && gl.isContextLost()); } catch (e) {}
+    if (renderer && (contextLost || glLost || !renderer.domElement.isConnected ||
         !renderer.domElement.width || !renderer.domElement.height)) {
       running = true;
       await rebuild();
@@ -1430,6 +1460,9 @@ window.AcmeTycoon = {
       paintedOk, paintSample, paintedAgoMs: paintedAt ? Math.round(performance.now() - paintedAt) : null,
       lastFrameAgoMs: lastFrameAt ? Math.round(performance.now() - lastFrameAt) : null,
       contextLost, qualityTier, rebuildCount,
+      glLost: (() => { try { const gl = renderer && renderer.getContext(); return !!(gl && gl.isContextLost()); } catch (e) { return true; } })(),
+      verifyAgoMs: lastVerifyAt ? Math.round(performance.now() - lastVerifyAt) : null,
+      containerSize: [container.clientWidth, container.clientHeight],
       canvasInDom: !!(renderer && renderer.domElement.isConnected),
       clientSize: renderer ? [renderer.domElement.clientWidth, renderer.domElement.clientHeight] : null };
   },
