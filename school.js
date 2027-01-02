@@ -1,4 +1,8 @@
-/* 《補習社帝國 Acme Empire》v0.22.4 — 唐子深紀念書院真 3D 七層大樓 + 校園地圖
+/* 《補習社帝國 Acme Empire》— 唐子深紀念書院真 3D 七層大樓 + 真 3D 校園外面地面
+   Campus outside ground is true 3D too (campus3d.js, kign 2027-01-02):
+   grass/path/3D school exterior/6 plot structures/classmate billboards,
+   orbit+pinch, raycast taps into the same build UI below. The flat 2D
+   campus stays as WebGL-failure fallback.
    Building view (school3d.js): 7 floors x 4 named rooms, lift selector,
    tap a room for a small activity/reward (per-room cooldown). Campus view
    keeps the v0.18 SimCity-like-but-easy 6 plots （圖書館/操場/小食部 Lv1-5,
@@ -232,6 +236,7 @@
   var dnState = null; /* v0.20 day/night */
   var walkers = [], rafId = null, lastTick = 0, incomeTimer = null;
   var view = 'building', curFloor = -1, threeOk = false; /* v0.22.0 */
+  var campus3dOk = false; /* v0.22.95 3D campus ground */
   var lineIdx = {};
 
   function ty() { return bridge.getTy(); }
@@ -455,6 +460,7 @@
     'padding:7px 11px;color:#10234d;background:url(assets/label-cream.webp) center/100% 100% no-repeat #fff8e6;box-shadow:0 4px 0 rgba(16,35,77,.55)}',
     '.sc-tab.on{background-image:url(assets/label-gold.webp);transform:translateY(2px);box-shadow:0 2px 0 rgba(16,35,77,.55)}',
     '.sc-3dwrap{position:absolute;inset:0;z-index:2}',
+    '.sc-campushint{position:absolute;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));background:rgba(10,28,64,.82);color:#fff;border-radius:999px;padding:7px 14px;font-weight:800;font-size:12.5px;white-space:nowrap;pointer-events:none}',
     /* v0.22.1: lift is a compact horizontal row under the tabs, not a huge
        right-hand column covering the outer rooms. */
     '.sc-lift{position:absolute;z-index:6;left:10px;top:calc(104px + env(safe-area-inset-top));display:flex;flex-direction:row;gap:4px;max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none;',
@@ -515,6 +521,8 @@
     root.innerHTML =
       '<div class="sc-stars" aria-hidden="true"></div>' +
       '<div class="sc-3dwrap" id="sc3dWrap" style="display:none"><div id="sc3d" style="position:absolute;inset:0"></div></div>' +
+      '<div class="sc-3dwrap" id="scCampus3dWrap" style="display:none"><div id="scCampus3d" style="position:absolute;inset:0"></div></div>' +
+      '<div class="sc-campushint" id="scCampusHint" style="display:none">🌳 拖動旋轉 · 雙指縮放 · 撳空地起建築</div>' +
       '<div class="sc-campus" id="scCampus">' +
       '<div class="sc-path"></div>' +
       '<div class="sc-main">' + mainBuildingSvg() + '<img class="sc-main-logo" src="assets/school-logo-shield.webp?v=0.22.12" alt="" data-fb="🏫"></div>' +
@@ -659,7 +667,6 @@
     if (!root) return;
     var building = v === 'building';
     root.classList.toggle('sc-building', building);
-    root.querySelector('#scCampus').style.display = building ? 'none' : '';
     root.querySelector('#sc3dWrap').style.display = building ? '' : 'none';
     root.querySelector('#scLift').style.display = building ? '' : 'none';
     root.querySelector('#scChips').style.display = building ? '' : 'none';
@@ -667,9 +674,44 @@
     root.querySelector('#scTabBuilding').classList.toggle('on', building);
     root.querySelector('#scTabCampus').classList.toggle('on', !building);
     hideSheet();
-    if (building) start3d();
-    else if (window.AcmeSchool3D) window.AcmeSchool3D.stop();
+    if (building) {
+      if (window.AcmeCampus3D) window.AcmeCampus3D.stop();
+      root.querySelector('#scCampus').style.display = 'none';
+      root.querySelector('#scCampus3dWrap').style.display = 'none';
+      root.querySelector('#scCampusHint').style.display = 'none';
+      start3d();
+    } else {
+      if (window.AcmeSchool3D) window.AcmeSchool3D.stop();
+      startCampus3d();
+    }
     renderMap();
+  }
+  /* v0.22.95: campus outside ground in true 3D (campus3d.js). Falls back
+     to the flat 2D campus if WebGL/module unavailable — never blank. */
+  function startCampus3d() {
+    campus3dOk = false;
+    /* show the wrap BEFORE mount so the canvas gets a real size */
+    root.querySelector('#scCampus').style.display = 'none';
+    root.querySelector('#scCampus3dWrap').style.display = '';
+    if (window.AcmeCampus3D) {
+      campus3dOk = window.AcmeCampus3D.mount(root.querySelector('#scCampus3d'), {
+        classmates: CLASSMATES,
+        onPlot: function (idx) { tapPlot(idx); },
+        onClassmate: function (id) {
+          var c = CLASSMATES.filter(function (x) { return x.id === id; })[0];
+          if (c) tapClassmate(c);
+        }
+      });
+      if (campus3dOk) {
+        var t = ty(); normalize(t);
+        window.AcmeCampus3D.update(t.school.plots, moveFrom);
+        if (dnState) window.AcmeCampus3D.setDayNight(dnState);
+      }
+    }
+    root.querySelector('#scCampus').style.display = campus3dOk ? 'none' : '';
+    root.querySelector('#scCampus3dWrap').style.display = campus3dOk ? '' : 'none';
+    root.querySelector('#scCampusHint').style.display = campus3dOk ? '' : 'none';
+    if (!campus3dOk && window.AcmeCampus3D) window.AcmeCampus3D.stop();
   }
   function start3d() {
     if (!window.AcmeSchool3D) { threeOk = false; }
@@ -691,8 +733,8 @@
       schoolToast('3D 大樓載入唔到，先睇住校園空地啦 🌳');
       view = 'campus';
       root.classList.remove('sc-building');
-      root.querySelector('#scCampus').style.display = '';
       root.querySelector('#sc3dWrap').style.display = 'none';
+      startCampus3d();
       root.querySelector('#scLift').style.display = 'none';
       root.querySelector('#scChips').style.display = 'none';
       root.querySelector('#scFloorName').style.display = 'none';
@@ -809,6 +851,7 @@
       b.addEventListener('click', function () { tapPlot(idx); });
       wrap.appendChild(b);
     });
+    if (window.AcmeCampus3D) window.AcmeCampus3D.update(t.school.plots, moveFrom);
   }
 
   function tapPlot(idx) {
@@ -948,6 +991,7 @@
     hideSheet();
     moveFrom = -1;
     if (window.AcmeSchool3D) window.AcmeSchool3D.stop();
+    if (window.AcmeCampus3D) window.AcmeCampus3D.stop();
     root.classList.remove('show');
     root.setAttribute('aria-hidden', 'true');
     if (bridge.render) bridge.render();
@@ -979,6 +1023,7 @@
   function setDayNight(t) {
     dnState = t;
     if (window.AcmeSchool3D && t) window.AcmeSchool3D.setDayNight(t);
+    if (window.AcmeCampus3D && t) window.AcmeCampus3D.setDayNight(t);
     if (!root || !t) return;
     function css(c) { return 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')'; }
     var sky = css(t.sky);

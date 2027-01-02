@@ -12,6 +12,8 @@
 
 ## Status
 
+v0.22.96 (staging) — 🌳 校園外面地面真 3D（kign request "make the school outside ground is 3D too"，campus3d.js）：校園空地 tab 變 Three.js 場景——noise 草地、中央行人路連路緣、3D 校舍外觀（窗／藍屋頂／唐子深紀念書院招牌／校徽／旗）、6 格地起圖書館／操場／小食部立體建築（跟等級大細／細節，名牌連星）、唐子森同同學 billboard 喺路上面行，拖動旋轉＋雙指縮放，raycast 撳格仔／同學駁返現有起建築／升級／搬／拆同招生 UI，存檔格式不變；WebGL 失敗自動 fallback 返舊 2D 校園，日夜同畫質 toggle 跟返全域。Snapshot 檔案清單要加 campus3d.js。
+
 v0.22.95 (staging) — 🎓 校友導師 Alumni Mentors（dih idea）：累積學生夠 100 位解鎖，校簿員工頁請畢業校友做兼職導師（$5,000 起 ×1.8／位，最多 10 位），每位學費 +3%、合共 +30% 封頂，人數存檔（ty.alumniMentors，舊存檔預設 0）。Main stays v0.22.6 until YK/handteacher6 approve.
 
 v0.22.93 (staging) — 新老師 Boss「梁建0」：唐子深紀念書院學校物理老師（唔係 Acme 老師），學校畫面「挑戰梁建0」入口（累積賺夠 $8,000 解鎖），FPS Boss 大招「作用力與反作用力！」，打贏後可喺校簿員工頁聘請教物理（學費 +$55、人工 $110／分鐘、可重複請）。Main stays v0.22.6 until YK/handteacher6 approve.
