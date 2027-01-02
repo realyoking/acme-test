@@ -8,11 +8,11 @@ const html = fs.readFileSync(new URL('index.html', root), 'utf8');
 const school = fs.readFileSync(new URL('school.js', root), 'utf8');
 const boss = fs.readFileSync(new URL('boss3d.js', root), 'utf8');
 const tycoon = fs.readFileSync(new URL('tycoon3d.js', root), 'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.93');
-assert.ok(html.includes("window.ACME_VERSION='0.22.93'"));
-assert.ok(html.includes('v0.22.93 切換'), 'settings version pill');
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.95');
+assert.ok(html.includes("window.ACME_VERSION='0.22.95'"));
+assert.ok(html.includes('v0.22.95 切換'), 'settings version pill');
 const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
-assert.equal(versions[0].version, '0.22.93'); assert.equal(versions[0].path, './');
+assert.equal(versions[0].version, '0.22.95'); assert.equal(versions[0].path, './');
 assert.ok(versions.some(v => v.version === '0.22.92' && v.path === 'versions/v0.22.92/'), 'v0.22.92 snapshot listed');
 assert.ok(html.includes("{version:'0.22.92',label:'v0.22.92（測試版）',path:'versions/v0.22.92/'}"), 'fallback lists snapshot');
 // cache-bust for changed modules
