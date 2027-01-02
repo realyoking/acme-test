@@ -1,7 +1,7 @@
 import fs from 'node:fs'; import assert from 'node:assert';
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 assert.equal(JSON.parse(fs.readFileSync(new URL('../version.json',import.meta.url),'utf8')).version,'0.22.21');
-assert.ok(html.includes("window.ACME_VERSION='0.22.108'"));
+assert.ok(html.includes("window.ACME_VERSION='0.22.109'"));
 for(const [id,base,fee] of [['onlinecourse',8000,25],['examcamp',18000,45],['franchise',40000,90],['aiplatform',90000,220]]){
  assert.ok(html.includes(`upCost(${base},'${id}')`),id); assert.ok(html.includes(`lv('${id}')*${fee}`),id+' fee');}
 assert.ok(html.includes('id="casinoScreen"')&&html.includes('function casinoSpin'));
