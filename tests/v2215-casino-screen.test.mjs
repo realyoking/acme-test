@@ -5,7 +5,7 @@ import fs from 'node:fs'; import assert from 'node:assert';
 const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
 assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.21');
-assert.ok(html.includes("window.ACME_VERSION='0.22.122'"));
+assert.ok(html.includes("window.ACME_VERSION='0.22.123'"));
 // big sticker button kept, opens casino screen not shop
 assert.ok(html.includes('<button id="tyCasinoBtn" type="button" aria-label="開幸運輪盤 Casino">'), 'sticker button kept');
 assert.ok(html.includes("getElementById('tyCasinoBtn').addEventListener('click',openCasino)"), 'button -> openCasino');
