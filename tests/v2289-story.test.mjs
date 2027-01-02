@@ -5,11 +5,11 @@
 import fs from 'node:fs'; import assert from 'node:assert'; import vm from 'node:vm';
 const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.91');
-assert.ok(html.includes("window.ACME_VERSION='0.22.91'"));
-assert.ok(html.includes('v0.22.91 切換'), 'settings version pill');
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.93');
+assert.ok(html.includes("window.ACME_VERSION='0.22.93'"));
+assert.ok(html.includes('v0.22.93 切換'), 'settings version pill');
 const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
-assert.equal(versions[0].version, '0.22.91'); assert.equal(versions[0].path, './');
+assert.equal(versions[0].version, '0.22.93'); assert.equal(versions[0].path, './');
 assert.ok(versions.some(v => v.version === '0.22.88' && v.path === 'versions/v0.22.88/'), 'v0.22.88 snapshot listed');
 assert.ok(html.includes("{version:'0.22.88',label:'v0.22.88（測試版）',path:'versions/v0.22.88/'}"), 'fallback lists snapshot');
 // wiring: flag, threshold, dispatch, order
@@ -28,7 +28,7 @@ for (const who of ["who:'tangzisen'","who:'windson'","who:'zhou'"])
 for (const t of ['基金導師校友社區歌唱比賽','基金導師校友社區學校旅行','歌唱比賽','咪高峰','社區','免費','校友','校友證','傳承簿','0 分新生','第一步','Bio','Phy','Chem','自大','聲譽','去馬鞍山轉爆旋陀螺','留邊個堂','由 0 分到 100 分','下一站','正式開始','細路，基金導師校友社區歌唱比賽正式開始啦——由 0 分到 100 分，今日 Acme 嘅機會會由校友親手傳入社區，陪下一批 0 分新生行落去。下一站，又會係邊度？呢一步，又邊個估到？'])
   assert.ok(block.includes(t), 'story content: ' + t);
 const wn = html.slice(html.indexOf('window.ACME_WHATS_NEW='), html.indexOf('window.acmeWhatsNewKey'));
-for (const needle of ['基金導師校友社區歌唱比賽','$1,400,000,000','69 段','劇情進度','科學展覽','$160,000','基金導師校友社區學校旅行','$1,150,000,000','累積收入','結尾留鈎：下一站又會係邊度？呢一步，又邊個估到？'])
+for (const needle of ['基金導師校友社區歌唱比賽','$1,400,000,000','70 段','劇情進度','科學展覽','$160,000','基金導師校友社區學校旅行','$1,150,000,000','累積收入','結尾留鈎：下一站又會係邊度？呢一步，又邊個估到？'])
   assert.ok(wn.includes(needle), 'whats-new: ' + needle);
 
 // --- run the REAL story code: old save past threshold backfills ---

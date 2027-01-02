@@ -11,7 +11,7 @@
    (Cache-Control: max-age=600) and in-app browsers may ignore hard refresh,
    so dih still saw v0.21.12 after v0.22.0 shipped. Check version.json
    no-store on load; if it differs, reload once with a cache-busting ?v=. */
-window.ACME_VERSION='0.22.92';
+window.ACME_VERSION='0.22.93';
 (function(){try{
   if(sessionStorage.getItem('acmeVerTried')===window.ACME_VERSION)return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'})
@@ -1272,7 +1272,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="settings-row" id="accountRow" style="display:none"><span class="k">校長帳號</span><span class="v" id="accountName"></span></div>
     <button class="settings-row" id="versionSwitchBtn" type="button">
       <span class="k">版本<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">撳一下切換版本（測試版專用）</small></span>
-      <span class="gfx-pill">v0.22.92 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="gfx-pill">v0.22.93 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
     <div id="versionList" style="display:none;flex-direction:column;gap:8px;margin:2px 0 10px"></div>
     <script>
@@ -1286,7 +1286,8 @@ document.addEventListener('DOMContentLoaded',function(){
       if(!btn||!list)return;
       var root=location.pathname.replace(/versions\/v[^/]+\/(index\.html)?$/,'').replace(/index\.html$/,'');
       if(root.slice(-1)!=='/')root+='/';
-      var fallback=[{version:'0.22.92',label:'v0.22.92（最新測試版）',path:'./'},
+      var fallback=[{version:'0.22.93',label:'v0.22.93（最新測試版）',path:'./'},
+        {version:'0.22.92',label:'v0.22.92（測試版）',path:'versions/v0.22.92/'},
         {version:'0.22.91',label:'v0.22.91（測試版）',path:'versions/v0.22.91/'},
         {version:'0.22.90',label:'v0.22.90（測試版）',path:'versions/v0.22.90/'},
         {version:'0.22.89',label:'v0.22.89（測試版）',path:'versions/v0.22.89/'},
@@ -1447,16 +1448,20 @@ document.addEventListener('DOMContentLoaded',function(){
 window.ACME_WHATS_NEW={
   version:window.ACME_VERSION,
   changes:[
-    '🎉 新劇情「基金導師校友社區暑假特訓營」：基金導師校友社區校慶日之後，社區課堂迎嚟暑假特訓營喇——基金導師校友親手為社區課堂嘅街坊細路搞暑假特訓營，特訓營課室邊擺住校友證、傳承簿同校慶日嘅相，特訓營課室入面坐滿第一次參加特訓嘅 0 分新生，唐子森企喺課室邊同大家講返細路點樣由 0 分新生行到今日，Billy 用 maths proof logic 講特訓都要一步一步嚟、唔好跳步驟，Mrs Lee 守住紀律同步驟，校友陪住細路一齊做特訓練習、慢慢嚟——累積收入 $2,450,000,000／41,000,000 學生解鎖，唐子森、Billy 同 Mrs Lee 一齊到場，結尾留鈎：下一站又會係邊度？呢一步，又邊個估到？',
+    '⚛️ 新老師 Boss「梁建0」登場：佢唔係 Acme 老師，係唐子深紀念書院嘅學校物理老師！入學校畫面，撳上面「挑戰梁建0」就打得（累積賺夠 $8,000 解鎖）。佢會指住你挑戰、拎住物理書掟測驗卷，大招「作用力與反作用力！」50%／20% 血量觸發，1.1 秒前搖俾你走位。',
+    '🎓 打贏梁建0 之後可以請佢返 Acme 教物理：校簿「員工」頁請人，學費 +$55、溫書快啲，人工 $110／分鐘，可以重複請、派樓層、睇心情，同其他老師一樣。未打贏之前，佢唔會出現喺請人名單。',
+    '↩️ 其他照舊：劇情進度清單 70 段、預覽退出自動返設定、版本切換快照都保留。',
+'🎉 新劇情「基金導師校友社區暑假特訓營」：基金導師校友社區校慶日之後，社區課堂迎嚟暑假特訓營喇——基金導師校友親手為社區課堂嘅街坊細路搞暑假特訓營，特訓營課室邊擺住校友證、傳承簿同校慶日嘅相，特訓營課室入面坐滿第一次參加特訓嘅 0 分新生，唐子森企喺課室邊同大家講返細路點樣由 0 分新生行到今日，Billy 用 maths proof logic 講特訓都要一步一步嚟、唔好跳步驟，Mrs Lee 守住紀律同步驟，校友陪住細路一齊做特訓練習、慢慢嚟——累積收入 $2,450,000,000／41,000,000 學生解鎖，唐子森、Billy 同 Mrs Lee 一齊到場，結尾留鈎：下一站又會係邊度？呢一步，又邊個估到？',
 
     '↩️ 預覽退出照舊（dih v0.22.48 retest PASS）：設定「劇情進度」預覽／跳去呢段，睇到最後一句撳一下對話框就會自動關閉、自動返去設定，唔使再撳「返去設定」綠色掣。',
     '🎬 設定「劇情進度」Debug 清單全部 70 段：撳「預覽」即刻睇任何一段對白，唔會改已睇記錄；撳「跳去呢段」會先彈確認，之前嗰啲段會標記做已睇。',
     '🔬 正式劇情順序照舊：歌唱比賽→科學展覽（累積 $160,000／2,950 學生）→校慶日→…→正式考試週（累積 $600,000／10,000 學生）→正式放榜日（累積 $720,000／12,000 學生）→升學抉擇（累積 $850,000／14,500 學生）→新分校開幕（累積 $1,000,000／17,000 學生）→分校校長（累積 $1,200,000／20,500 學生）→第一屆畢業生（累積 $1,450,000／24,500 學生）→校友回校日（累積 $1,750,000／29,000 學生）→校友導師計劃（累積 $2,100,000／34,500 學生）→海外交流團（累積 $2,500,000／41,000 學生）→國際學校合作（累積 $3,000,000／49,000 學生）→全球課室（累積 $3,600,000／59,000 學生）→教育科技峰會（累積 $4,300,000／71,000 學生）→獎學金計劃（累積 $5,200,000／85,000 學生）→畢業生獎學金晚宴（累積 $6,300,000／102,000 學生）→社區學習中心（累積 $7,600,000／123,000 學生）→全港補習社大會（累積 $9,200,000／148,000 學生）→教育基金成立（累積 $11,000,000／178,000 學生）→教育基金頒獎禮（累積 $13,200,000／214,000 學生）→基金受惠學生分享會（累積 $15,800,000／257,000 學生）→教育基金擴展計劃（累積 $19,000,000／310,000 學生）→基金學校巡迴講座（累積 $23,000,000／375,000 學生）→基金導師培訓營（累積 $27,500,000／452,000 學生）→基金導師結業禮（累積 $33,000,000／545,000 學生）→基金導師首堂課（累積 $40,000,000／660,000 學生）→基金導師學員成果展（累積 $48,000,000／800,000 學生）→基金導師學員畢業典禮（累積 $58,000,000／970,000 學生）→基金導師校友會成立（累積 $70,000,000／1,170,000 學生）→基金導師校友首聚（累積 $84,000,000／1,410,000 學生）→基金導師校友義教日（累積 $100,000,000／1,700,000 學生）→基金導師校友義教分享會（累積 $120,000,000／2,050,000 學生）→基金導師校友社區課堂（累積 $145,000,000／2,450,000 學生）→基金導師校友社區成果展（累積 $175,000,000／2,950,000 學生）→基金導師校友社區嘉許禮（累積 $210,000,000／3,550,000 學生）→基金導師校友社區傳承日（累積 $255,000,000／4,300,000 學生）→基金導師校友社區周年晚會（累積 $310,000,000／5,200,000 學生）→基金導師校友社區新學年（累積 $375,000,000／6,300,000 學生）→基金導師校友社區開學禮（累積 $450,000,000／7,600,000 學生）→基金導師校友社區第一堂課（累積 $545,000,000／9,200,000 學生）→基金導師校友社區第一次小測（累積 $660,000,000／11,100,000 學生）→基金導師校友社區家長日（累積 $800,000,000／13,400,000 學生）→基金導師校友社區運動會（累積 $960,000,000／16,100,000 學生）→基金導師校友社區學校旅行（累積 $1,150,000,000／19,400,000 學生）→基金導師校友社區歌唱比賽（累積 $1,400,000,000／23,400,000 學生）→基金導師校友社區科學展覽（累積 $1,700,000,000／28,200,000 學生）→基金導師校友社區校慶日（累積 $2,050,000,000／34,000,000 學生）→基金導師校友社區暑假特訓營（累積 $2,450,000,000／41,000,000 學生），累積收入唔等於現金。'
   ],
   checklist:[
-    '開設定→劇情進度：預覽「基金導師校友社區暑假特訓營」，最後一句係咪完整寫住「細路，基金導師校友社區暑假特訓營正式開始啦——由 0 分到 100 分，今日 Acme 嘅機會會由校友親手傳入社區，陪下一批 0 分新生行落去。下一站，又會係邊度？呢一步，又邊個估到？」？睇到最後一句撳一下對話框，係咪自動關閉返去設定？已睇段數有冇變（預覽唔應該變）？截圖貼返嚟 🙏',
-    '「今次改咗咩」popup 第一項結尾係咪完整寫住「結尾留鈎：下一站又會係邊度？呢一步，又邊個估到？」？劇情進度清單係咪變咗 70 段、順序冇亂？',
-    '版本切換清單有冇 v0.22.92（最新測試版）同 v0.22.91 快照？'
+    '入唐子深紀念書院：上面有冇「挑戰梁建0」掣連佢個樣？撳入去有冇學校物理老師對白？截圖貼返嚟 🙏',
+    '打梁建0：難唔難？大招「作用力與反作用力！」前搖夠唔夠時間走位？佢個樣喺手機清唔清楚？',
+    '打贏之後去校簿「員工」頁：梁建0 有冇出現俾你請？請完課室有冇見到佢？',
+    '版本切換清單有冇 v0.22.93（最新測試版）同 v0.22.92 快照？'
   ]
 };
 window.acmeWhatsNewKey=function(v){return 'acmeWhatsNewSeen:'+v;};
@@ -1904,11 +1909,11 @@ window.acmeBugReportText=function(info){
 <script src="active-core.js?v=0.17.0"></script>
 <script src="expansion-core.js?v=0.17.0"></script>
 <script src="daynight-core.js?v=0.20.0"></script>
-<script src="school.js?v=0.22.12"></script>
+<script src="school.js?v=0.22.93"></script>
 <script type="module" src="students.js?v=0.16.0"></script>
 <script type="module" src="school3d.js?v=0.22.12"></script>
-<script type="module" src="tycoon3d.js?v=0.22.12"></script>
-<script type="module" src="boss3d.js?v=0.22.23"></script>
+<script type="module" src="tycoon3d.js?v=0.22.93"></script>
+<script type="module" src="boss3d.js?v=0.22.93"></script>
 <script type="module" src="street.js?v=0.22.12"></script>
 <script type="module" src="auth.js?v=0.22.12"></script>
 <script>
@@ -1919,7 +1924,7 @@ window.acmeBugReportText=function(info){
     ratio<=1.5?'assets/poster-ipad.webp':'assets/poster-pc.webp';
   var homeSrc=ratio<=0.6?'assets/home-phone.webp':ratio<=1?'assets/home-square.webp':
     ratio<=1.5?'assets/home-ipad.webp':'assets/home-pc.webp';
-  var assets=[{src:posterSrc,name:'海報'},{src:homeSrc,name:'主畫面'},{src:'assets/pencil-bar.webp',name:'鉛筆'},{src:'assets/logo.webp',name:'遊戲標誌'},{src:'assets/byykstudio.webp',name:'工作室標誌'},{src:'assets/yk-icon.webp',name:'工作室標誌'},{src:'assets/char-mrslee.webp',name:'Mrs Lee'},{src:'assets/char-billy.webp?v=0.16.1',name:'Billy Au'},{src:'assets/char-windson.webp?v=0.16.1',name:'WindSon'},{src:'assets/char-chow.webp',name:'周老師'},{src:'assets/char-student.webp',name:'主角'},{src:'assets/char-mrslee-paper.webp',name:'Mrs Lee'},{src:'assets/char-billy-glasses.webp?v=0.16.1',name:'Billy Au'},{src:'assets/char-billy-pen.webp?v=0.16.1',name:'Billy Au'},{src:'assets/char-student-shocked.webp',name:'主角'},{src:'assets/bg-classroom.webp',name:'課室'},{src:'assets/bg-street.webp',name:'街道'},{src:'assets/bg-starter.webp',name:'新課室'},{src:'assets/char-student-run.webp',name:'主角'},{src:'assets/char-mrslee-chase.webp',name:'Mrs Lee'},{src:'assets/char-billy-write.webp?v=0.16.1',name:'Billy Au'},{src:'assets/char-student-idea.webp',name:'主角'},{src:'assets/desk.webp',name:'枱櫈'},{src:'assets/coins.webp?v=0.22.12',name:'金幣'},{src:'assets/paper.webp',name:'校簿'},{src:'assets/icon-book.webp?v=0.22.12',name:'校簿'},{src:'assets/icon-homework.webp?v=0.22.12',name:'派功課'},{src:'assets/icon-quiz.webp?v=0.22.12',name:'小測'},{src:'assets/icon-recruit.webp?v=0.22.12',name:'招生'},{src:'assets/icon-boss.webp?v=0.22.12',name:'挑戰'},{src:'assets/icon-fix.webp?v=0.22.12',name:'維修'},{src:'assets/school-logo-shield.webp?v=0.22.12',name:'學校'},{src:'assets/label-gold.webp',name:'校簿'},{src:'assets/student-girl1.webp',name:'小晴'},{src:'assets/student-boy2.webp',name:'阿軒'},{src:'assets/student-girl2.webp',name:'Mia'},{src:'assets/char-tangzisen.webp',name:'唐子森'}];
+  var assets=[{src:posterSrc,name:'海報'},{src:homeSrc,name:'主畫面'},{src:'assets/pencil-bar.webp',name:'鉛筆'},{src:'assets/logo.webp',name:'遊戲標誌'},{src:'assets/byykstudio.webp',name:'工作室標誌'},{src:'assets/yk-icon.webp',name:'工作室標誌'},{src:'assets/char-mrslee.webp',name:'Mrs Lee'},{src:'assets/char-billy.webp?v=0.16.1',name:'Billy Au'},{src:'assets/char-windson.webp?v=0.16.1',name:'WindSon'},{src:'assets/char-chow.webp',name:'周老師'},{src:'assets/char-student.webp',name:'主角'},{src:'assets/char-mrslee-paper.webp',name:'Mrs Lee'},{src:'assets/char-billy-glasses.webp?v=0.16.1',name:'Billy Au'},{src:'assets/char-billy-pen.webp?v=0.16.1',name:'Billy Au'},{src:'assets/char-student-shocked.webp',name:'主角'},{src:'assets/bg-classroom.webp',name:'課室'},{src:'assets/bg-street.webp',name:'街道'},{src:'assets/bg-starter.webp',name:'新課室'},{src:'assets/char-student-run.webp',name:'主角'},{src:'assets/char-mrslee-chase.webp',name:'Mrs Lee'},{src:'assets/char-billy-write.webp?v=0.16.1',name:'Billy Au'},{src:'assets/char-student-idea.webp',name:'主角'},{src:'assets/desk.webp',name:'枱櫈'},{src:'assets/coins.webp?v=0.22.12',name:'金幣'},{src:'assets/paper.webp',name:'校簿'},{src:'assets/icon-book.webp?v=0.22.12',name:'校簿'},{src:'assets/icon-homework.webp?v=0.22.12',name:'派功課'},{src:'assets/icon-quiz.webp?v=0.22.12',name:'小測'},{src:'assets/icon-recruit.webp?v=0.22.12',name:'招生'},{src:'assets/icon-boss.webp?v=0.22.12',name:'挑戰'},{src:'assets/icon-fix.webp?v=0.22.12',name:'維修'},{src:'assets/school-logo-shield.webp?v=0.22.12',name:'學校'},{src:'assets/label-gold.webp',name:'校簿'},{src:'assets/student-girl1.webp',name:'小晴'},{src:'assets/student-boy2.webp',name:'阿軒'},{src:'assets/student-girl2.webp',name:'Mia'},{src:'assets/char-tangzisen.webp',name:'唐子森'},{src:'assets/char-liangjian0.webp?v=0.22.93',name:'梁建0'}];
   var loaded=0, failed=[], ready=false, shown=0, start=0, splashDone=false;
   var fill=document.getElementById('barFill'), pct=document.getElementById('loadPct'),
       status=document.getElementById('loadStatus'), bar=document.getElementById('bar');
@@ -2008,6 +2013,7 @@ window.acmeBugReportText=function(info){
     student:{name:'主角',img:'assets/char-student.webp'},
     girl1:{name:'小晴',img:'assets/student-girl1.webp'},
     tangzisen:{name:'唐子森',img:'assets/char-tangzisen.webp'},
+    liangjian0:{name:'梁建0',img:'assets/char-liangjian0.webp?v=0.22.93'},
     boy2:{name:'阿軒',img:'assets/student-boy2.webp'},
     girl2:{name:'Mia',img:'assets/student-girl2.webp'},
     narrator:{name:'旁白',img:''}
@@ -2592,7 +2598,7 @@ window.acmeBugReportText=function(info){
     Object.keys(ty.itemLv||{}).forEach(function(k){ty.itemLv[k]=Math.min(10,Math.max(0,ty.itemLv[k]||0));});
     if(!ty.teachers||typeof ty.teachers!=='object')ty.teachers={};
     // v0.14.0: all named teachers hireable multiple times -> counts (true -> 1)
-    ['windson','zhou','mrslee'].forEach(function(id){
+    ['windson','zhou','mrslee','liangjian0'].forEach(function(id){
       var v=ty.teachers[id];
       ty.teachers[id]=(v===true)?1:(typeof v==='number'&&v>0?Math.floor(v):0);
     });
@@ -2661,6 +2667,15 @@ window.acmeBugReportText=function(info){
      reward:12000,rematchReward:3600,boardTitle:'MRS LEE',boardSub:'數學測驗 · 0 分嘅回憶',
      boardFoot:'先除後乘 · 一步一步嚟',ultKind:'paperRain',ultName:'0 分測驗卷雨',ultLine:'0 分！測驗卷雨嚟喇！',
      lines:['0 分！','企住！','你溫咗書未？','測驗卷嚟喇！','唔好走！']},
+    {id:'liangjian0',name:'梁建0',short:'梁建0',icon:'⚛️',subject:'物理',origin:'學校物理老師',price:22000,
+     salary:110,fee:55,study:0.6,trainBase:6000,prefFloor:3,seed:944,
+     expr:'happy',hair:'short',accessory:'none',img:'assets/char-liangjian0.webp?v=0.22.93',
+     gate:function(){return ty.earned>=8000;},gateText:'累積賺夠 $8,000',
+     gateProgress:function(){return '$'+Math.min(ty.earned,8000)+'/$8,000';},
+     hp:1250,throwDmg:13,rageDmg:18,moveSpeed:4.2,rageSpeed:5.8,throwMs:1400,rageThrowMs:900,
+     reward:6000,rematchReward:2400,boardTitle:'梁建0',boardSub:'唐子深紀念書院 · 學校物理老師',
+     boardFoot:'F = ma · 作用力與反作用力 · 能量守恆',ultKind:'actionReaction',ultName:'作用力與反作用力！',ultLine:'作用力嚟喇——反作用力返嚟喇！',
+     lines:['物理嚟講，唔好驚！','F 等於 ma，記住呀！','作用力與反作用力！','能量唔會消失㗎！','嚟，俾我睇下你嘅力！']},
     {id:'assistant',name:'助教',short:'助教',icon:'🧑‍🏫',subject:'綜合',price:800,
      salary:15,fee:6,study:0.08,trainBase:600,prefFloor:0,seed:950,
      expr:'focused',hair:'short',accessory:'none'}
@@ -2684,7 +2699,7 @@ window.acmeBugReportText=function(info){
   function syncStaffCounts(){
     ty.billyCount=staffCount('billy'); ty.billyHired=ty.billyCount>0;
     if(!ty.teachers||typeof ty.teachers!=='object')ty.teachers={};
-    ['windson','zhou','mrslee'].forEach(function(id){ty.teachers[id]=staffCount(id);});
+    ['windson','zhou','mrslee','liangjian0'].forEach(function(id){ty.teachers[id]=staffCount(id);});
     ty.assistants=staffCount('assistant');
     var billys=(ty.staff||[]).filter(function(s){return s.type==='billy';});
     ty.billyLv=billys.length?Math.max.apply(null,billys.map(function(s){return s.level;})):1;
@@ -2696,14 +2711,14 @@ window.acmeBugReportText=function(info){
     if(ty.bossWon)ty.beatenTeachers.billy=true;
     // grandfather: already hired in old version = must have beaten / unlocked them
     if((ty.billyCount||0)>0)ty.beatenTeachers.billy=true;
-    ['windson','zhou','mrslee'].forEach(function(id){
+    ['windson','zhou','mrslee','liangjian0'].forEach(function(id){
       if(ty.teachers&&ty.teachers[id]>0)ty.beatenTeachers[id]=true;});
     if(!Array.isArray(ty.staff)){
       ty.staff=[];
       for(var i=0;i<(ty.billyCount||0);i++)
         ty.staff.push(newStaffInst('billy',{level:ty.billyLv||1,
           mood:ty.billyMorale!==undefined?ty.billyMorale:70}));
-      ['windson','zhou','mrslee'].forEach(function(id){
+      ['windson','zhou','mrslee','liangjian0'].forEach(function(id){
         var n=(ty.teachers&&ty.teachers[id])||0;
         for(var j=0;j<n;j++)ty.staff.push(newStaffInst(id,{}));
       });
@@ -3202,7 +3217,7 @@ window.acmeBugReportText=function(info){
     document.getElementById('tyBossName').textContent=nb?'挑戰 '+nb.short:'再戰老師';
     document.getElementById('tyBossInfo').textContent=nb?
       (nb.gate()?'可以挑戰喇！贏咗請得佢':'🔒 '+nb.gateText+'（'+nb.gateProgress()+'）'):
-      '四位老師打贏晒 ✓';
+      '五位老師打贏晒 ✓';
     document.getElementById('tyBoss').classList.toggle('cant',!!nb&&!nb.gate());
     document.getElementById('tyFixInfo').textContent=
       brokenDesk>=0?'有張枱壞咗！$120':'一切正常';
@@ -4602,7 +4617,13 @@ window.acmeBugReportText=function(info){
     window.AcmeSchool.init({
       getTy:function(){return ty;},
       save:saveTy, render:renderTy, toast:showToast,
-      dialogue:startDialogue, armSpawner:armSpawner
+      dialogue:startDialogue, armSpawner:armSpawner,
+      liangState:function(){var t=staffType('liangjian0');
+        return {beaten:beaten('liangjian0'),gate:t.gate(),
+          gateText:t.gateText,gateProgress:t.gateProgress()};},
+      challengeLiang:function(){var t=staffType('liangjian0');
+        if(!t.gate()){showToast('未解鎖：'+t.gateText+'，先可以挑戰梁建0（而家 '+t.gateProgress()+'）');return;}
+        window.AcmeSchool.close(); challengeBoss(t);}
     });
     document.getElementById('tySchool').addEventListener('click',function(){
       window.AcmeSchool.open();
@@ -4855,11 +4876,12 @@ window.acmeBugReportText=function(info){
     var intro={
       windson:'Yo，聽講你開咗補習社喎。嚟，俾我睇下你有幾勁先，唔使咁緊張嘅～',
       zhou:'企好！聽講你開補習社收學生？你唔在乎你嘅成績，我都在乎我嘅聲譽！',
-      mrslee:'聽講你間補習社越做越大。好，今日就俾我考下你，仲係唔係 0 分嗰個學生。'
+      mrslee:'聽講你間補習社越做越大。好，今日就俾我考下你，仲係唔係 0 分嗰個學生。',
+      liangjian0:'哈哈，你就係嗰個開補習社嘅學生？我係唐子深紀念書院嘅物理老師梁建0，唔係 Acme 嗰邊嘅。嚟，俾我用物理考下你，唔好驚！'
     }[t.id];
     return [
       {who:'narrator',bg:'assets/bg-starter.webp',bgAnim:'kenburns',fade:true,
-       text:'放學時間。補習社門口，企住一個熟悉嘅身影——'+t.name+'。'},
+       text:t.id==='liangjian0'?'唐子深紀念書院物理實驗室門口，學校物理老師梁建0 笑住指住你，另一隻手拎住本物理書。':'放學時間。補習社門口，企住一個熟悉嘅身影——'+t.name+'。'},
       {who:t.id,enter:'left',img:img,text:intro,choices:[
         {label:'放馬過嚟！',reply:[{who:t.id,img:img,text:t.lines[0]}]},
         {label:'我等咗好耐喇',reply:[{who:t.id,img:img,text:t.lines[1]}]}
@@ -4888,7 +4910,8 @@ window.acmeBugReportText=function(info){
       billy:'如是者……又輸俾你。掙扎啦，我認輸。',
       windson:'哇，你真係勁喎。好啦好啦，我嚟你度教科學，chill 住教～',
       zhou:'哼……算你有啲本事。去馬鞍山轉爆旋陀螺之前，先嚟你度教中文啦。',
-      mrslee:'……你已經唔係 0 分嗰個學生喇。好，我嚟你間補習社坐鎮。'
+      mrslee:'……你已經唔係 0 分嗰個學生喇。好，我嚟你間補習社坐鎮。',
+      liangjian0:'哈哈，勁喎！作用力大過我嘅反作用力。好，我放學嚟你間 Acme 幫手教物理啦！'
     }[t.id];
     return [
       {who:'narrator',bg:'assets/bg-starter.webp',fade:true,text:t.name+' 倒下喇……慢慢企返起身。'},
@@ -4904,7 +4927,8 @@ window.acmeBugReportText=function(info){
     var line={
       windson:'唔使灰心嘅，返去練下先啦，下次再嚟～',
       zhou:'自大！咁嘅程度都想請我？留人堂，練好先再嚟！',
-      mrslee:'仲未夠班。返去經營好間課室，再嚟挑戰我。'
+      mrslee:'仲未夠班。返去經營好間課室，再嚟挑戰我。',
+      liangjian0:'唔好灰心，物理係慢慢嚟嘅。返去練下走位，記住作用力與反作用力，下次再嚟挑戰我啦！'
     }[t.id];
     return [
       {who:'narrator',bg:'assets/bg-starter.webp',fade:true,text:'測驗卷鋪天蓋地……你倒下咗。'},
@@ -5087,7 +5111,7 @@ window.acmeBugReportText=function(info){
       return;
     }
     // all beaten: rematch select
-    showEvent('⚔️ <b>再戰老師</b><br>四位老師都打贏晒，揀一位做主將，入到去仲可以揀一次打幾多位！'+
+    showEvent('⚔️ <b>再戰老師</b><br>五位老師都打贏晒，揀一位做主將，入到去仲可以揀一次打幾多位！'+
       '<div class="ty-quiz-opts">'+NAMED_TEACHERS.map(function(x){
         return '<button data-boss="'+x.id+'">'+x.icon+' '+x.short+'</button>';}).join('')+'</div>');
     tyEvent.querySelectorAll('[data-boss]').forEach(function(b){
@@ -5428,7 +5452,7 @@ window.acmeBugReportText=function(info){
       c.className='weapon-card rar-legend'+(count>0?' sel':'');
       c.innerHTML='<div class="ico">'+t.icon+'</div><b>請 '+t.name+
         (count>0?'（已請 ×'+count+'）':'')+'</b><small>'+
-        t.subject+' · 學費 +$'+t.fee+' · 人工 $'+t.salary+'／分鐘<br>'+
+        t.subject+'老師'+(t.origin?' · '+t.origin:'')+' · 學費 +$'+t.fee+' · 人工 $'+t.salary+'／分鐘<br>'+
         (full?'人手滿晒，升級大廈先請到更多':
           (count>0?'再請一位 ':'')+'🪙 $'+price+
           (ty.teacherLead&&(t.id==='windson'||t.id==='zhou')?'（老師介紹八折）':''))+

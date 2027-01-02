@@ -711,7 +711,8 @@ function loadAssetsBackground() {
     if (mrsLeeTex) mrsLeeTex.colorSpace = THREE.SRGBColorSpace;
     teacherTexById = { billy: billyTexGlobal, mrslee: mrsLeeTex };
     for (const [id, src] of [['windson', 'assets/char-windson.webp?v=0.16.1'],
-                             ['zhou', 'assets/char-chow.webp']]) {
+                             ['zhou', 'assets/char-chow.webp'],
+                             ['liangjian0', 'assets/char-liangjian0.webp?v=0.22.93']]) {
       const t = await loadTex(src);
       if (t) { t.colorSpace = THREE.SRGBColorSpace; teacherTexById[id] = t; }
     }

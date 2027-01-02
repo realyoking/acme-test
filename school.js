@@ -446,7 +446,11 @@
     'transform:translateX(-50%);background:linear-gradient(180deg,#ffd34d,#ff9500);color:#3a2400;',
     'border:3px solid #8a5a00;border-radius:999px;padding:9px 18px;font-weight:900;font-size:15px;cursor:pointer}',
 
-    '.sc-viewtabs{position:absolute;z-index:6;top:calc(58px + env(safe-area-inset-top));left:10px;display:flex;gap:7px}',
+    '.sc-viewtabs{position:absolute;z-index:6;top:calc(58px + env(safe-area-inset-top));left:10px;display:flex;gap:7px;flex-wrap:wrap;max-width:calc(100vw - 20px)}',
+    '.sc-liang{display:inline-flex;align-items:center;gap:6px;border:3px solid #7a1f1f;border-radius:12px;cursor:pointer;font-family:inherit;font-weight:900;font-size:14px;padding:3px 10px 3px 4px;color:#fff;background:linear-gradient(180deg,#e8452c,#b02a14);box-shadow:0 4px 0 rgba(90,10,10,.6);text-align:left;line-height:1.15}',
+    '.sc-liang img{height:34px;width:auto;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}',
+    '.sc-liang small{display:block;font-size:10.5px;color:#ffe9a8;font-weight:800}',
+    '.sc-liang:active{transform:translateY(2px)}',
     '.sc-tab{border:3px solid #10234d;border-radius:12px;cursor:pointer;font-family:inherit;font-weight:900;font-size:14px;',
     'padding:7px 11px;color:#10234d;background:url(assets/label-cream.webp) center/100% 100% no-repeat #fff8e6;box-shadow:0 4px 0 rgba(16,35,77,.55)}',
     '.sc-tab.on{background-image:url(assets/label-gold.webp);transform:translateY(2px);box-shadow:0 2px 0 rgba(16,35,77,.55)}',
@@ -529,7 +533,8 @@
       '</div>' +
       '<div class="sc-bonus" id="scBonus"></div>' +
       '<div class="sc-viewtabs"><button class="sc-tab" id="scTabBuilding">🏫 七層大樓</button>' +
-      '<button class="sc-tab" id="scTabCampus">🌳 校園空地</button></div>' +
+      '<button class="sc-tab" id="scTabCampus">🌳 校園空地</button>' +
+      '<button class="sc-liang" id="scLiang" aria-label="挑戰梁建0 學校物理老師"><img src="assets/char-liangjian0.webp?v=0.22.93" alt=""><span>挑戰梁建0<small id="scLiangSub">學校物理老師</small></span></button></div>' +
       '<div class="sc-floorname" id="scFloorName" style="display:none"></div>' +
       '<div class="sc-lift" id="scLift" style="display:none"><b>升降機</b></div>' +
       '<div class="sc-chips" id="scChips" style="display:none"></div>' +
@@ -547,6 +552,9 @@
     });
     root.querySelector('#scTabBuilding').addEventListener('click', function () { setView('building'); });
     root.querySelector('#scTabCampus').addEventListener('click', function () { setView('campus'); });
+    root.querySelector('#scLiang').addEventListener('click', function () {
+      if (bridge.challengeLiang) bridge.challengeLiang();
+    });
     var lift = root.querySelector('#scLift');
     var allBtn = el('button', '', '全部');
     allBtn.setAttribute('data-floor', '-1');
@@ -771,6 +779,13 @@
     normalize(t);
     root.querySelector('#scCoins').textContent = t.coins;
     root.querySelector('#scBonus').textContent = bonusText();
+    var liangSub = root.querySelector('#scLiangSub');
+    if (liangSub && bridge.liangState) {
+      var ls = bridge.liangState();
+      liangSub.textContent = ls.beaten ? '學校物理老師 · 已打贏，可再戰／聘請'
+        : ls.gate ? '學校物理老師 · 可以挑戰喇！'
+        : '學校物理老師 · 🔒 ' + ls.gateText + '（' + ls.gateProgress + '）';
+    }
     var banner = root.querySelector('#scMoveBanner');
     if (moveFrom >= 0) {
       var p = t.school.plots[moveFrom];

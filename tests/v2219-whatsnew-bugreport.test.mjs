@@ -5,10 +5,10 @@ import fs from 'node:fs'; import assert from 'node:assert'; import vm from 'node
 const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
 assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.21');
-assert.ok(html.includes("window.ACME_VERSION='0.22.21'"));
-assert.ok(html.includes('v0.22.21 切換'), 'settings version pill');
+assert.ok(html.includes("window.ACME_VERSION='0.22.93'"));
+assert.ok(html.includes('v0.22.93 切換'), 'settings version pill');
 const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
-assert.equal(versions[0].version, '0.22.21'); assert.equal(versions[0].path, './');
+assert.equal(versions[0].version, '0.22.93'); assert.equal(versions[0].path, './');
 assert.ok(versions.some(v => v.version === '0.22.18' && v.path === 'versions/v0.22.18/'), 'v0.22.18 snapshot listed');
 assert.ok(html.includes("{version:'0.22.18',label:'v0.22.18（測試版）',path:'versions/v0.22.18/'}"), 'fallback lists snapshot');
 

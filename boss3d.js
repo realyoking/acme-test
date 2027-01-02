@@ -605,6 +605,11 @@ function fireUlt(b) {
       later(i * 110, () => throwPaper(b, -0.38 + i * 0.11, 1.02, { tint: 0xd8f3dc }));
   } else if (kind === 'top') {
     [-0.22, 0, 0.22].forEach((a, i) => later(i * 260, () => throwTop(b, a)));
+  } else if (kind === 'actionReaction') {
+    // 梁建0 作用力與反作用力：作用力扇形卷先到，反作用力鏡像卷彈返嚟
+    [-0.36, -0.18, 0, 0.18, 0.36].forEach((a) => throwPaper(b, a, 0.96, { tint: 0xd6f0ff }));
+    later(700, () => [0.30, 0.15, 0, -0.15, -0.30]
+      .forEach((a) => throwPaper(b, a, 1.0, { tint: 0xffe9a8 })));
   } else if (kind === 'paperRain') {
     const wave = () => [-0.42, -0.28, -0.14, 0.14, 0.28, 0.42]
       .forEach((a) => throwPaper(b, a, 0.94, { tint: 0xffe3e3 }));
