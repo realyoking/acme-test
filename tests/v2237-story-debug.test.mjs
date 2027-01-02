@@ -8,11 +8,11 @@
 import fs from 'node:fs'; import assert from 'node:assert'; import vm from 'node:vm';
 const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.78');
-assert.ok(html.includes("window.ACME_VERSION='0.22.78'"));
-assert.ok(html.includes('v0.22.78 切換'), 'settings version pill');
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.79');
+assert.ok(html.includes("window.ACME_VERSION='0.22.79'"));
+assert.ok(html.includes('v0.22.79 切換'), 'settings version pill');
 const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
-assert.equal(versions[0].version, '0.22.78'); assert.equal(versions[0].path, './');
+assert.equal(versions[0].version, '0.22.79'); assert.equal(versions[0].path, './');
 assert.ok(versions.some(v => v.version === '0.22.36' && v.path === 'versions/v0.22.36/'), 'v0.22.36 snapshot listed');
 assert.ok(html.includes("{version:'0.22.36',label:'v0.22.36（測試版）',path:'versions/v0.22.36/'}"), 'fallback lists snapshot');
 // wiring
@@ -38,7 +38,7 @@ function harness(ty) {
 const seenUpTo = (last) => {
   const ids = ['goal','billy','mrs','windson','zhou','tangzisen','gather','exameve',
     'examday','resultsday','graduation','newyear','firstquiz','parentsday',
-    'sportsday','schooltrip','singingcontest','sciencefair','schoolanniversary','summercamp','openingceremony','mockexamweek','mockexamresults','finalsprint','formalexamweek','formalresultsday','furtherstudies','newbranch','branchprincipal','firstgraduates','alumniday','alumnimentor','overseastrip','intlschool','globalclassroom','edutechsummit','scholarship','scholarshipdinner','communitycenter','tutorcongress','edufund','edufundaward','fundsharing','fundexpansion','fundtour','fundtraining','fundgraduation','fundfirstclass','fundshowcase','fundstudentgrad','fundalumni','fundalumnireunion','fundalumniteaching','fundalumnisharing','fundalumnicommunity','fundalumnicommunityshowcase'];
+    'sportsday','schooltrip','singingcontest','sciencefair','schoolanniversary','summercamp','openingceremony','mockexamweek','mockexamresults','finalsprint','formalexamweek','formalresultsday','furtherstudies','newbranch','branchprincipal','firstgraduates','alumniday','alumnimentor','overseastrip','intlschool','globalclassroom','edutechsummit','scholarship','scholarshipdinner','communitycenter','tutorcongress','edufund','edufundaward','fundsharing','fundexpansion','fundtour','fundtraining','fundgraduation','fundfirstclass','fundshowcase','fundstudentgrad','fundalumni','fundalumnireunion','fundalumniteaching','fundalumnisharing','fundalumnicommunity','fundalumnicommunityshowcase','fundalumnicommunityawards'];
   const o = {}; for (const id of ids) { o[id] = 1; if (id === last) break; } return o;
 };
 // dih case: cash 116k, served 7168, earned unknown-but-below singing gate
@@ -65,7 +65,7 @@ const seenUpTo = (last) => {
 // all seen
 {
   const h = harness({ coins: 1, earned: 999999, served: 9999,
-    storySeenMigrated: 1, storySeen: seenUpTo('fundalumnicommunityshowcase') });
+    storySeenMigrated: 1, storySeen: seenUpTo('fundalumnicommunityawards') });
   assert.equal(h.info().next, null);
   assert.ok(h.text().includes('全部睇完'));
 }
