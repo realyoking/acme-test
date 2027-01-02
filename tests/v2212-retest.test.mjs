@@ -9,7 +9,7 @@ const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
 const boss = fs.readFileSync(new URL('boss3d.js', root), 'utf8');
 assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.21');
-assert.ok(html.includes("window.ACME_VERSION='0.22.106'"));
+assert.ok(html.includes("window.ACME_VERSION='0.22.108'"));
 // Billy: starter pencil (dmg14) vs 420HP = 30 hits; throw 8 vs player 150HP
 assert.ok(html.includes('playerHp:150,hp:420,throwDmg:8,rageDmg:12,moveSpeed:3.2,rageSpeed:4.4,throwMs:2100,rageThrowMs:1500'), 'billy nerfed');
 assert.ok(boss.includes('hp: 420, throwDmg: 8'), 'boss3d default billy matches');
