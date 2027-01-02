@@ -4,11 +4,11 @@
 import fs from 'node:fs'; import assert from 'node:assert'; import vm from 'node:vm';
 const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.65');
-assert.ok(html.includes("window.ACME_VERSION='0.22.65'"));
-assert.ok(html.includes('v0.22.65 切換'), 'settings version pill');
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.66');
+assert.ok(html.includes("window.ACME_VERSION='0.22.66'"));
+assert.ok(html.includes('v0.22.66 切換'), 'settings version pill');
 const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
-assert.equal(versions[0].version, '0.22.65'); assert.equal(versions[0].path, './');
+assert.equal(versions[0].version, '0.22.66'); assert.equal(versions[0].path, './');
 assert.ok(versions.some(v => v.version === '0.22.56' && v.path === 'versions/v0.22.56/'), 'v0.22.56 snapshot listed');
 assert.ok(html.includes("{version:'0.22.56',label:'v0.22.56（測試版）',path:'versions/v0.22.56/'}"), 'fallback lists snapshot');
 // wiring: flag, threshold above global classroom, dispatch, order
@@ -27,7 +27,7 @@ for (const who of ["who:'tangzisen'","who:'billy'","who:'mrslee'"])
 for (const t of ['教育科技峰會','全球課室','峰會','分享','示範','0 分新生','如是者','掙扎','罰抄','先除後乘','三次','0 分測驗卷','由 0 分到 100 分','下一站'])
   assert.ok(block.includes(t), 'story content: ' + t);
 const wn = html.slice(html.indexOf('window.ACME_WHATS_NEW='), html.indexOf('window.acmeWhatsNewKey'));
-for (const needle of ['教育科技峰會','$4,300,000','43 段','劇情進度','科學展覽','$160,000','全球課室','$3,600,000','累積收入'])
+for (const needle of ['教育科技峰會','$4,300,000','44 段','劇情進度','科學展覽','$160,000','全球課室','$3,600,000','累積收入'])
   assert.ok(wn.includes(needle), 'whats-new: ' + needle);
 
 // --- run the REAL story code: old save past threshold backfills ---

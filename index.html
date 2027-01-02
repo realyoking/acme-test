@@ -11,7 +11,7 @@
    (Cache-Control: max-age=600) and in-app browsers may ignore hard refresh,
    so dih still saw v0.21.12 after v0.22.0 shipped. Check version.json
    no-store on load; if it differs, reload once with a cache-busting ?v=. */
-window.ACME_VERSION='0.22.65';
+window.ACME_VERSION='0.22.66';
 (function(){try{
   if(sessionStorage.getItem('acmeVerTried')===window.ACME_VERSION)return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'})
@@ -1272,7 +1272,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="settings-row" id="accountRow" style="display:none"><span class="k">校長帳號</span><span class="v" id="accountName"></span></div>
     <button class="settings-row" id="versionSwitchBtn" type="button">
       <span class="k">版本<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">撳一下切換版本（測試版專用）</small></span>
-      <span class="gfx-pill">v0.22.65 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="gfx-pill">v0.22.66 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
     <div id="versionList" style="display:none;flex-direction:column;gap:8px;margin:2px 0 10px"></div>
     <script>
@@ -1286,7 +1286,8 @@ document.addEventListener('DOMContentLoaded',function(){
       if(!btn||!list)return;
       var root=location.pathname.replace(/versions\/v[^/]+\/(index\.html)?$/,'').replace(/index\.html$/,'');
       if(root.slice(-1)!=='/')root+='/';
-      var fallback=[{version:'0.22.65',label:'v0.22.65（最新測試版）',path:'./'},
+      var fallback=[{version:'0.22.66',label:'v0.22.66（最新測試版）',path:'./'},
+        {version:'0.22.65',label:'v0.22.65（測試版）',path:'versions/v0.22.65/'},
         {version:'0.22.64',label:'v0.22.64（測試版）',path:'versions/v0.22.64/'},
         {version:'0.22.63',label:'v0.22.63（測試版）',path:'versions/v0.22.63/'},
         {version:'0.22.62',label:'v0.22.62（測試版）',path:'versions/v0.22.62/'},
@@ -1420,15 +1421,15 @@ document.addEventListener('DOMContentLoaded',function(){
 window.ACME_WHATS_NEW={
   version:window.ACME_VERSION,
   changes:[
-    '🎤 新劇情「基金受惠學生分享會」：教育基金頒獎禮之後，受惠學生第一次企上台分享——當年嗰個 0 分新生話自己受過基金幫忙，今日返嚟做義工教師，陪下一批基層學生溫書，仲約定第時捐返入基金幫人——唐子森做主持，WindSon 講學習生態點樣循環，周老師守住聲譽唔准自大——累積收入 $15,800,000／257,000 學生解鎖，唐子森、WindSon 同周老師一齊到場，結尾留鈎：下一站又會係邊度？呢一步，又邊個估到？',
+    '🗺️ 新劇情「教育基金擴展計劃」：基金受惠學生分享會之後，教育基金唔再只幫一個社區——擴展計劃將資助帶去更多地區，陪更多基層學生由 0 分行到 100 分，當年嗰個 0 分新生仲主動請纓去新地區做義工教師——唐子森攞住地圖做主持，Billy 講先除後乘點樣一步步擴展，Mrs Lee 守住步驟唔准亂嚟——累積收入 $19,000,000／310,000 學生解鎖，唐子森、Billy 同 Mrs Lee 一齊到場，結尾留鈎：下一站又會係邊度？呢一步，又邊個估到？',
     '↩️ 預覽退出照舊（dih v0.22.48 retest PASS）：設定「劇情進度」預覽／跳去呢段，睇到最後一句撳一下對話框就會自動關閉、自動返去設定，唔使再撳「返去設定」綠色掣。',
-    '🎬 設定「劇情進度」Debug 清單全部 43 段：撳「預覽」即刻睇任何一段對白，唔會改已睇記錄；撳「跳去呢段」會先彈確認，之前嗰啲段會標記做已睇。',
-    '🔬 正式劇情順序照舊：歌唱比賽→科學展覽（累積 $160,000／2,950 學生）→校慶日→…→正式考試週（累積 $600,000／10,000 學生）→正式放榜日（累積 $720,000／12,000 學生）→升學抉擇（累積 $850,000／14,500 學生）→新分校開幕（累積 $1,000,000／17,000 學生）→分校校長（累積 $1,200,000／20,500 學生）→第一屆畢業生（累積 $1,450,000／24,500 學生）→校友回校日（累積 $1,750,000／29,000 學生）→校友導師計劃（累積 $2,100,000／34,500 學生）→海外交流團（累積 $2,500,000／41,000 學生）→國際學校合作（累積 $3,000,000／49,000 學生）→全球課室（累積 $3,600,000／59,000 學生）→教育科技峰會（累積 $4,300,000／71,000 學生）→獎學金計劃（累積 $5,200,000／85,000 學生）→畢業生獎學金晚宴（累積 $6,300,000／102,000 學生）→社區學習中心（累積 $7,600,000／123,000 學生）→全港補習社大會（累積 $9,200,000／148,000 學生）→教育基金成立（累積 $11,000,000／178,000 學生）→教育基金頒獎禮（累積 $13,200,000／214,000 學生）→基金受惠學生分享會（累積 $15,800,000／257,000 學生），累積收入唔等於現金。'
+    '🎬 設定「劇情進度」Debug 清單全部 44 段：撳「預覽」即刻睇任何一段對白，唔會改已睇記錄；撳「跳去呢段」會先彈確認，之前嗰啲段會標記做已睇。',
+    '🔬 正式劇情順序照舊：歌唱比賽→科學展覽（累積 $160,000／2,950 學生）→校慶日→…→正式考試週（累積 $600,000／10,000 學生）→正式放榜日（累積 $720,000／12,000 學生）→升學抉擇（累積 $850,000／14,500 學生）→新分校開幕（累積 $1,000,000／17,000 學生）→分校校長（累積 $1,200,000／20,500 學生）→第一屆畢業生（累積 $1,450,000／24,500 學生）→校友回校日（累積 $1,750,000／29,000 學生）→校友導師計劃（累積 $2,100,000／34,500 學生）→海外交流團（累積 $2,500,000／41,000 學生）→國際學校合作（累積 $3,000,000／49,000 學生）→全球課室（累積 $3,600,000／59,000 學生）→教育科技峰會（累積 $4,300,000／71,000 學生）→獎學金計劃（累積 $5,200,000／85,000 學生）→畢業生獎學金晚宴（累積 $6,300,000／102,000 學生）→社區學習中心（累積 $7,600,000／123,000 學生）→全港補習社大會（累積 $9,200,000／148,000 學生）→教育基金成立（累積 $11,000,000／178,000 學生）→教育基金頒獎禮（累積 $13,200,000／214,000 學生）→基金受惠學生分享會（累積 $15,800,000／257,000 學生）→教育基金擴展計劃（累積 $19,000,000／310,000 學生），累積收入唔等於現金。'
   ],
   checklist:[
-    '開設定→劇情進度：預覽「基金受惠學生分享會」，最後一句係咪完整寫住「細路，基金受惠學生分享會正式開始啦——由 0 分到 100 分」？睇到最後一句撳一下對話框，係咪自動關閉返去設定？已睇段數有冇變（預覽唔應該變）？截圖貼返嚟 🙏',
-    '「今次改咗咩」popup 第一項結尾係咪完整寫住「結尾留鈎：下一站又會係邊度？呢一步，又邊個估到？」？劇情進度清單係咪變咗 43 段、順序冇亂？',
-    '版本切換清單有冇 v0.22.65（最新測試版）同 v0.22.64 快照？'
+    '開設定→劇情進度：預覽「教育基金擴展計劃」，最後一句係咪完整寫住「細路，教育基金擴展計劃正式開始啦——由 0 分到 100 分」？睇到最後一句撳一下對話框，係咪自動關閉返去設定？已睇段數有冇變（預覽唔應該變）？截圖貼返嚟 🙏',
+    '「今次改咗咩」popup 第一項結尾係咪完整寫住「結尾留鈎：下一站又會係邊度？呢一步，又邊個估到？」？劇情進度清單係咪變咗 44 段、順序冇亂？',
+    '版本切換清單有冇 v0.22.66（最新測試版）同 v0.22.65 快照？'
   ]
 };
 window.acmeWhatsNewKey=function(v){return 'acmeWhatsNewSeen:'+v;};
@@ -2144,7 +2145,7 @@ window.acmeBugReportText=function(info){
   /* ---------- tycoon v2: 2.5D 經營課室 ---------- */
   function defaultTy(){return {coins:30,earned:0,desks:2,board:1,flyer:0,served:0,items:{},buildingLv:1,
           chapter1:false,billyVisit:false,mrsCall:false,windsonVisit:false,zhouVisit:false,
-          tangzisenVisit:false,teachersGatherVisit:false,examEveVisit:false,examDayVisit:false,resultsDayVisit:false,graduationVisit:false,newYearVisit:false,firstQuizVisit:false,parentsDayVisit:false,sportsDayVisit:false,schoolTripVisit:false,singingContestVisit:false,scienceFairVisit:false,schoolAnniversaryVisit:false,summerCampVisit:false,openingCeremonyVisit:false,mockExamWeekVisit:false,mockExamResultsVisit:false,finalSprintVisit:false,formalExamWeekVisit:false,formalResultsDayVisit:false,furtherStudiesVisit:false,newBranchVisit:false,branchPrincipalVisit:false,firstGraduatesVisit:false,alumniDayVisit:false,alumniMentorVisit:false,overseasTripVisit:false,intlSchoolVisit:false,globalClassroomVisit:false,edutechSummitVisit:false,scholarshipVisit:false,scholarshipDinnerVisit:false,communityCenterVisit:false,tutorCongressVisit:false,eduFundVisit:false,eduFundAwardVisit:false,fundSharingVisit:false,goalDone:false,streetUnlocked:false,storySeen:{},storySeenMigrated:0,
+          tangzisenVisit:false,teachersGatherVisit:false,examEveVisit:false,examDayVisit:false,resultsDayVisit:false,graduationVisit:false,newYearVisit:false,firstQuizVisit:false,parentsDayVisit:false,sportsDayVisit:false,schoolTripVisit:false,singingContestVisit:false,scienceFairVisit:false,schoolAnniversaryVisit:false,summerCampVisit:false,openingCeremonyVisit:false,mockExamWeekVisit:false,mockExamResultsVisit:false,finalSprintVisit:false,formalExamWeekVisit:false,formalResultsDayVisit:false,furtherStudiesVisit:false,newBranchVisit:false,branchPrincipalVisit:false,firstGraduatesVisit:false,alumniDayVisit:false,alumniMentorVisit:false,overseasTripVisit:false,intlSchoolVisit:false,globalClassroomVisit:false,edutechSummitVisit:false,scholarshipVisit:false,scholarshipDinnerVisit:false,communityCenterVisit:false,tutorCongressVisit:false,eduFundVisit:false,eduFundAwardVisit:false,fundSharingVisit:false,fundExpansionVisit:false,goalDone:false,streetUnlocked:false,storySeen:{},storySeenMigrated:0,
           studentsCollected:[],repBonus:0};}
   var ty=defaultTy();
   var hadSave=false;
@@ -2261,7 +2262,8 @@ window.acmeBugReportText=function(info){
     ['tutorcongress','tutorCongressVisit',9200000,148000],
     ['edufund','eduFundVisit',11000000,178000],
     ['edufundaward','eduFundAwardVisit',13200000,214000],
-    ['fundsharing','fundSharingVisit',15800000,257000]];
+    ['fundsharing','fundSharingVisit',15800000,257000],
+    ['fundexpansion','fundExpansionVisit',19000000,310000]];
   function normalizeStorySave(){
     /* numeric self-heal: a NaN/missing earned (bad cloud merge) made every
        threshold comparison false forever while coins/served looked fine */
@@ -2311,7 +2313,8 @@ window.acmeBugReportText=function(info){
     tutorcongress:'全港補習社大會',
     edufund:'教育基金成立',
     edufundaward:'教育基金頒獎禮',
-    fundsharing:'基金受惠學生分享會'};
+    fundsharing:'基金受惠學生分享會',
+    fundexpansion:'教育基金擴展計劃'};
   function fmtNum(n){return Number(n||0).toLocaleString('en-US');}
   function storyDebugInfo(){
     normalizeStorySave();
@@ -2406,6 +2409,7 @@ window.acmeBugReportText=function(info){
       case 'edufund':return [EDUCATION_FUND,'返去經營'];
       case 'edufundaward':return [EDUCATION_FUND_AWARDS,'返去經營'];
       case 'fundsharing':return [FUND_SHARING,'返去經營'];
+      case 'fundexpansion':return [FUND_EXPANSION,'返去經營'];
     }
     return null;
   }
@@ -3890,6 +3894,23 @@ window.acmeBugReportText=function(info){
     {who:'tangzisen',text:'分享完喇！嗰個 0 分新生即場登記做義工教師，仲話第時賺到錢，第一筆捐款就捐返入教育基金，幫下一位基層學生……喂，呢個已經唔係當年嗰個 0 分新生，係企喺基金受惠學生分享會台上回饋社會嘅榜樣喇！'},
     {who:'zhou',img:'assets/char-chow.webp',text:'哼，仲有進步空間。不過肯坐定定搞完成場基金受惠學生分享會，算係有膽色——唔使留人堂，返去排好義工教師時間表啦，唔好俾我捉到你哋自大。'},
     {who:'student',img:'assets/char-student-idea.webp',text:'唐子森、WindSon、周老師，多謝你哋。細路，基金受惠學生分享會正式開始啦——由 0 分到 100 分，今日 Acme 嘅機會由受惠學生親手傳俾下一位細路。下一站，又會係邊度？呢一步，又邊個估到？',end:true}
+  ];
+  /* v0.22.66 new story beat (handteacher6: more 劇情) — the education
+     fund expands beyond one community after 「基金受惠學生分享會」:
+     the 0-mark newcomer volunteers in new districts; Billy 先除後乘,
+     Mrs Lee guards the steps. */
+  var FUND_EXPANSION=[
+    {who:'narrator',bg:'assets/bg-classroom.webp',bgAnim:'kenburns',fade:true,text:'教育基金擴展計劃。基金受惠學生分享會之後，教育基金收到嚟自各區嘅申請：唔止一個社區有基層學生等緊機會。今日社區學習中心掛起一幅大地圖，唐子森企喺台前，當年嗰個 0 分新生坐喺第一排——今次要決定嘅，係基金下一步行去邊度。'},
+    {who:'tangzisen',enter:'left',text:'喂，教育基金擴展計劃正式開始喇！我攞住地圖做主持——基金唔再只幫一個社區，擴展計劃會將資助帶去更多地區，陪更多基層學生溫書。第一批新地區名單喺度，嗰個 0 分新生仲話要親自去做義工教師！'},
+    {who:'student',text:'教育基金擴展計劃唔係將錢散出去就完，係要陪每個新地區嘅細路由 0 分行到 100 分。當年我 0 分嗰陣，有人陪我行第一步；今日我想先去最遠嗰區探路，定係留喺度培訓新一批義工教師？',choices:[
+      {label:'先去最遠嗰區探路',reply:[{who:'tangzisen',text:'好，我圈起地圖最遠嗰點——我哋一齊去探路，見吓嗰邊嘅細路！'}]},
+      {label:'留低培訓新一批義工教師',reply:[{who:'tangzisen',text:'都啱，人手夠先行得遠。我開班表，你做培訓導師！'}]}
+    ]},
+    {who:'billy',enter:'left',img:'assets/char-billy-glasses.webp?v=0.16.1',text:'如是者，教育基金擴展計劃。記住先除後乘：先掙扎、後成長，先企穩一個社區、後擴展去下一個。當年罰抄數學證明 logic 三次都捱得過，擴展去新地區都唔使驚——一步一步證明，唔好跳步。'},
+    {who:'mrslee',enter:'left',img:'assets/char-mrslee-paper.webp',text:'……呢張 0 分測驗卷，我今日帶埋嚟教育基金擴展計劃嘅會議，擺喺地圖隔籬。唔係笑邊個，係提醒大家：每個新地區都有細路由 0 分開始。冇步驟、冇耐性，擴展得幾快都係亂。'},
+    {who:'tangzisen',text:'定咗喇！教育基金擴展計劃第一批新地區全部落實，嗰個 0 分新生即場報名去新地區做義工教師，仲話要陪嗰邊嘅細路行返自己行過嘅路……喂，呢個已經唔係當年嗰個 0 分新生，係將機會帶去更多地區嘅榜樣喇！'},
+    {who:'mrslee',img:'assets/char-mrslee-paper.webp',text:'哼，仲有進步空間。不過肯坐定定搞完成個教育基金擴展計劃，算係有膽色——唔使留堂，返去排好新地區嘅學生名單啦。'},
+    {who:'student',img:'assets/char-student-idea.webp',text:'唐子森、Billy、Mrs Lee，多謝你哋。細路，教育基金擴展計劃正式開始啦——由 0 分到 100 分，今日 Acme 嘅機會會行去更多地區，陪更多細路行落去。下一站，又會係邊度？呢一步，又邊個估到？',end:true}
   ];
   var GOAL_SCRIPT=[
     {who:'narrator',bg:'assets/bg-starter.webp',bgAnim:'kenburns',fade:true,text:'目標達成：累積賺夠 $500！'},
