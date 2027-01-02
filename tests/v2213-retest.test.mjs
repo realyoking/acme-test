@@ -6,7 +6,7 @@ import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:ass
 const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
 assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.21');
-assert.ok(html.includes("window.ACME_VERSION='0.22.105'"));
+assert.ok(html.includes("window.ACME_VERSION='0.22.106'"));
 const pill = html.match(/<span class="gfx-pill">v0\.22\.21 [\s\S]*?<\/span>/);
 assert.ok(pill, 'version pill present');
 assert.ok(pill[0].includes('<svg'), 'chevron is SVG');

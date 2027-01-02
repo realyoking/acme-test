@@ -3,7 +3,7 @@ import fs from 'node:fs'; import assert from 'node:assert';
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const school = fs.readFileSync(new URL('../school.js', import.meta.url), 'utf8');
 assert.equal(JSON.parse(fs.readFileSync(new URL('../version.json', import.meta.url), 'utf8')).version, '0.22.21');
-assert.ok(html.includes("window.ACME_VERSION='0.22.105'"));
+assert.ok(html.includes("window.ACME_VERSION='0.22.106'"));
 assert.ok(html.includes('id="versionSwitchBtn"'), 'version button in 設定');
 assert.ok(html.includes('id="versionList"'), 'version list container');
 assert.ok(html.includes('acmeVersionSwitcher'), 'switcher script');
