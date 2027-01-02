@@ -1,14 +1,14 @@
-// v0.22.61 staging: handteacher6 more 劇情 — 「國際學校合作」 international
+// v0.22.63 staging: handteacher6 more 劇情 — 「國際學校合作」 international
 // school partnership after 「海外交流團」, same checkStory system (seen stamped at
 // dialogue end, old saves past the threshold backfill sequentially).
 import fs from 'node:fs'; import assert from 'node:assert'; import vm from 'node:vm';
 const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.61');
-assert.ok(html.includes("window.ACME_VERSION='0.22.61'"));
-assert.ok(html.includes('v0.22.61 切換'), 'settings version pill');
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.63');
+assert.ok(html.includes("window.ACME_VERSION='0.22.63'"));
+assert.ok(html.includes('v0.22.63 切換'), 'settings version pill');
 const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
-assert.equal(versions[0].version, '0.22.61'); assert.equal(versions[0].path, './');
+assert.equal(versions[0].version, '0.22.63'); assert.equal(versions[0].path, './');
 assert.ok(versions.some(v => v.version === '0.22.54' && v.path === 'versions/v0.22.54/'), 'v0.22.54 snapshot listed');
 assert.ok(html.includes("{version:'0.22.54',label:'v0.22.54（測試版）',path:'versions/v0.22.54/'}"), 'fallback lists snapshot');
 // wiring: flag, threshold above overseas trip, dispatch, order
@@ -27,7 +27,7 @@ for (const who of ["who:'tangzisen'","who:'billy'","who:'mrslee'"])
 for (const t of ['國際學校合作','海外交流團','0 分新生','如是者','掙扎','罰抄','先除後乘','三次','由 0 分到 100 分','全球課室','下一站'])
   assert.ok(block.includes(t), 'story content: ' + t);
 const wn = html.slice(html.indexOf('window.ACME_WHATS_NEW='), html.indexOf('window.acmeWhatsNewKey'));
-for (const needle of ['國際學校合作','$3,000,000','39 段','劇情進度','科學展覽','$160,000','海外交流團','$2,500,000','累積收入'])
+for (const needle of ['國際學校合作','$3,000,000','41 段','劇情進度','科學展覽','$160,000','海外交流團','$2,500,000','累積收入'])
   assert.ok(wn.includes(needle), 'whats-new: ' + needle);
 
 // --- run the REAL story code: old save past threshold backfills ---
