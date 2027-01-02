@@ -6,14 +6,14 @@ const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
 const tycoon = fs.readFileSync(new URL('tycoon3d.js', root), 'utf8');
 const school = fs.readFileSync(new URL('school.js', root), 'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.112');
-assert.ok(html.includes("window.ACME_VERSION='0.22.112'"));
-assert.ok(html.includes('v0.22.112 切換'), 'settings version pill');
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.113');
+assert.ok(html.includes("window.ACME_VERSION='0.22.113'"));
+assert.ok(html.includes('v0.22.113 切換'), 'settings version pill');
 const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
-assert.equal(versions[0].version, '0.22.112'); assert.equal(versions[0].path, './');
+assert.equal(versions[0].version, '0.22.113'); assert.equal(versions[0].path, './');
 assert.ok(versions.some(v => v.version === '0.22.97' && v.path === 'versions/v0.22.97/'), 'v0.22.97 snapshot listed');
 assert.ok(html.includes("{version:'0.22.97',label:'v0.22.97（測試版）',path:'versions/v0.22.97/'}"), 'fallback lists snapshot');
-for (const t of ['school.js?v=0.22.112', 'tycoon3d.js?v=0.22.112'])
+for (const t of ['school.js?v=0.22.113', 'tycoon3d.js?v=0.22.113'])
   assert.ok(html.includes(t), 'cache bust ' + t);
 
 // --- no 2D: canvas always visible, flat fallback gone, retry loop ---

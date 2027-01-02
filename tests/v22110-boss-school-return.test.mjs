@@ -1,4 +1,4 @@
-// v0.22.112 staging: boss/school return classroom stuck (dih Chrome v104-107)
+// v0.22.113 staging: boss/school return classroom stuck (dih Chrome v104-107)
 // err=renderTy:Cannot read properties of undefined (reading 'serve50'), ctx=LOST,
 // shell only, desks/students missing. Root: applySave/freshSave replace ty after
 // the one-time missionsDone guard; cloud save w/o missionsDone -> renderTy throws.
@@ -6,10 +6,10 @@ import fs from 'node:fs'; import assert from 'node:assert'; import vm from 'node
 const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
 const ty3d = fs.readFileSync(new URL('tycoon3d.js', root), 'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.112');
-assert.ok(html.includes("window.ACME_VERSION='0.22.112'"));
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.113');
+assert.ok(html.includes("window.ACME_VERSION='0.22.113'"));
 const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
-assert.equal(versions[0].version, '0.22.112'); assert.equal(versions[0].path, './');
+assert.equal(versions[0].version, '0.22.113'); assert.equal(versions[0].path, './');
 assert.ok(versions.some(v => v.version === '0.22.109' && v.path === 'versions/v0.22.109/'), 'v109 snapshot');
 // static wiring
 for (const t of ['missionsDone:{}', "if(!ty.missionsDone||typeof ty.missionsDone!=='object')ty.missionsDone={};",
