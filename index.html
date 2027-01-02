@@ -11,7 +11,7 @@
    (Cache-Control: max-age=600) and in-app browsers may ignore hard refresh,
    so dih still saw v0.21.12 after v0.22.0 shipped. Check version.json
    no-store on load; if it differs, reload once with a cache-busting ?v=. */
-window.ACME_VERSION='0.22.61';
+window.ACME_VERSION='0.22.62';
 (function(){try{
   if(sessionStorage.getItem('acmeVerTried')===window.ACME_VERSION)return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'})
@@ -1272,7 +1272,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="settings-row" id="accountRow" style="display:none"><span class="k">校長帳號</span><span class="v" id="accountName"></span></div>
     <button class="settings-row" id="versionSwitchBtn" type="button">
       <span class="k">版本<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">撳一下切換版本（測試版專用）</small></span>
-      <span class="gfx-pill">v0.22.61 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="gfx-pill">v0.22.62 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
     <div id="versionList" style="display:none;flex-direction:column;gap:8px;margin:2px 0 10px"></div>
     <script>
@@ -1286,7 +1286,8 @@ document.addEventListener('DOMContentLoaded',function(){
       if(!btn||!list)return;
       var root=location.pathname.replace(/versions\/v[^/]+\/(index\.html)?$/,'').replace(/index\.html$/,'');
       if(root.slice(-1)!=='/')root+='/';
-      var fallback=[{version:'0.22.61',label:'v0.22.61（最新測試版）',path:'./'},
+      var fallback=[{version:'0.22.62',label:'v0.22.62（最新測試版）',path:'./'},
+        {version:'0.22.61',label:'v0.22.61（測試版）',path:'versions/v0.22.61/'},
         {version:'0.22.60',label:'v0.22.60（測試版）',path:'versions/v0.22.60/'},
         {version:'0.22.59',label:'v0.22.59（測試版）',path:'versions/v0.22.59/'},
         {version:'0.22.58',label:'v0.22.58（測試版）',path:'versions/v0.22.58/'},
@@ -1416,15 +1417,15 @@ document.addEventListener('DOMContentLoaded',function(){
 window.ACME_WHATS_NEW={
   version:window.ACME_VERSION,
   changes:[
-    '🏘️ 新劇情「社區學習中心」：畢業生獎學金晚宴之後，Acme 決定開一間社區學習中心，俾街坊同基層學生免費溫書、做功課同參加興趣班——唐子森做主持，WindSon 講 chill 科學，周老師守住聲譽——累積收入 $7,600,000／123,000 學生解鎖，唐子森、WindSon 同周老師一齊到場，結尾留鈎：下一站又會係邊度？呢一步，又邊個估到？',
+    '🏛️ 新劇情「全港補習社大會」：社區學習中心之後，Acme 受邀出席全港補習社大會，同全港同行分享點樣陪學生由 0 分行到 100 分——唐子森做主持，Billy 講「如是者」同罰抄三次，Mrs Lee 帶埋嗰張 0 分卷——累積收入 $9,200,000／148,000 學生解鎖，唐子森、Billy 同 Mrs Lee 一齊到場，結尾留鈎：下一站又會係邊度？呢一步，又邊個估到？',
     '↩️ 預覽退出照舊（dih v0.22.48 retest PASS）：設定「劇情進度」預覽／跳去呢段，睇到最後一句撳一下對話框就會自動關閉、自動返去設定，唔使再撳「返去設定」綠色掣。',
-    '🎬 設定「劇情進度」Debug 清單全部 39 段：撳「預覽」即刻睇任何一段對白，唔會改已睇記錄；撳「跳去呢段」會先彈確認，之前嗰啲段會標記做已睇。',
-    '🔬 正式劇情順序照舊：歌唱比賽→科學展覽（累積 $160,000／2,950 學生）→校慶日→…→正式考試週（累積 $600,000／10,000 學生）→正式放榜日（累積 $720,000／12,000 學生）→升學抉擇（累積 $850,000／14,500 學生）→新分校開幕（累積 $1,000,000／17,000 學生）→分校校長（累積 $1,200,000／20,500 學生）→第一屆畢業生（累積 $1,450,000／24,500 學生）→校友回校日（累積 $1,750,000／29,000 學生）→校友導師計劃（累積 $2,100,000／34,500 學生）→海外交流團（累積 $2,500,000／41,000 學生）→國際學校合作（累積 $3,000,000／49,000 學生）→全球課室（累積 $3,600,000／59,000 學生）→教育科技峰會（累積 $4,300,000／71,000 學生）→獎學金計劃（累積 $5,200,000／85,000 學生）→畢業生獎學金晚宴（累積 $6,300,000／102,000 學生）→社區學習中心（累積 $7,600,000／123,000 學生），累積收入唔等於現金。'
+    '🎬 設定「劇情進度」Debug 清單全部 40 段：撳「預覽」即刻睇任何一段對白，唔會改已睇記錄；撳「跳去呢段」會先彈確認，之前嗰啲段會標記做已睇。',
+    '🔬 正式劇情順序照舊：歌唱比賽→科學展覽（累積 $160,000／2,950 學生）→校慶日→…→正式考試週（累積 $600,000／10,000 學生）→正式放榜日（累積 $720,000／12,000 學生）→升學抉擇（累積 $850,000／14,500 學生）→新分校開幕（累積 $1,000,000／17,000 學生）→分校校長（累積 $1,200,000／20,500 學生）→第一屆畢業生（累積 $1,450,000／24,500 學生）→校友回校日（累積 $1,750,000／29,000 學生）→校友導師計劃（累積 $2,100,000／34,500 學生）→海外交流團（累積 $2,500,000／41,000 學生）→國際學校合作（累積 $3,000,000／49,000 學生）→全球課室（累積 $3,600,000／59,000 學生）→教育科技峰會（累積 $4,300,000／71,000 學生）→獎學金計劃（累積 $5,200,000／85,000 學生）→畢業生獎學金晚宴（累積 $6,300,000／102,000 學生）→社區學習中心（累積 $7,600,000／123,000 學生）→全港補習社大會（累積 $9,200,000／148,000 學生），累積收入唔等於現金。'
   ],
   checklist:[
-    '開設定→劇情進度：預覽「社區學習中心」，最後一句係咪完整寫住「細路，社區學習中心正式開幕啦——由 0 分到 100 分」？睇到最後一句撳一下對話框，係咪自動關閉返去設定？已睇段數有冇變（預覽唔應該變）？截圖貼返嚟 🙏',
-    '「今次改咗咩」popup 第一項結尾係咪完整寫住「結尾留鈎：下一站又會係邊度？呢一步，又邊個估到？」？劇情進度清單係咪變咗 39 段、順序冇亂？',
-    '版本切換清單有冇 v0.22.61（最新測試版）同 v0.22.60 快照？'
+    '開設定→劇情進度：預覽「全港補習社大會」，最後一句係咪完整寫住「細路，全港補習社大會正式開幕啦——由 0 分到 100 分」？睇到最後一句撳一下對話框，係咪自動關閉返去設定？已睇段數有冇變（預覽唔應該變）？截圖貼返嚟 🙏',
+    '「今次改咗咩」popup 第一項結尾係咪完整寫住「結尾留鈎：下一站又會係邊度？呢一步，又邊個估到？」？劇情進度清單係咪變咗 40 段、順序冇亂？',
+    '版本切換清單有冇 v0.22.62（最新測試版）同 v0.22.61 快照？'
   ]
 };
 window.acmeWhatsNewKey=function(v){return 'acmeWhatsNewSeen:'+v;};
@@ -2140,7 +2141,7 @@ window.acmeBugReportText=function(info){
   /* ---------- tycoon v2: 2.5D 經營課室 ---------- */
   function defaultTy(){return {coins:30,earned:0,desks:2,board:1,flyer:0,served:0,items:{},buildingLv:1,
           chapter1:false,billyVisit:false,mrsCall:false,windsonVisit:false,zhouVisit:false,
-          tangzisenVisit:false,teachersGatherVisit:false,examEveVisit:false,examDayVisit:false,resultsDayVisit:false,graduationVisit:false,newYearVisit:false,firstQuizVisit:false,parentsDayVisit:false,sportsDayVisit:false,schoolTripVisit:false,singingContestVisit:false,scienceFairVisit:false,schoolAnniversaryVisit:false,summerCampVisit:false,openingCeremonyVisit:false,mockExamWeekVisit:false,mockExamResultsVisit:false,finalSprintVisit:false,formalExamWeekVisit:false,formalResultsDayVisit:false,furtherStudiesVisit:false,newBranchVisit:false,branchPrincipalVisit:false,firstGraduatesVisit:false,alumniDayVisit:false,alumniMentorVisit:false,overseasTripVisit:false,intlSchoolVisit:false,globalClassroomVisit:false,edutechSummitVisit:false,scholarshipVisit:false,scholarshipDinnerVisit:false,communityCenterVisit:false,goalDone:false,streetUnlocked:false,storySeen:{},storySeenMigrated:0,
+          tangzisenVisit:false,teachersGatherVisit:false,examEveVisit:false,examDayVisit:false,resultsDayVisit:false,graduationVisit:false,newYearVisit:false,firstQuizVisit:false,parentsDayVisit:false,sportsDayVisit:false,schoolTripVisit:false,singingContestVisit:false,scienceFairVisit:false,schoolAnniversaryVisit:false,summerCampVisit:false,openingCeremonyVisit:false,mockExamWeekVisit:false,mockExamResultsVisit:false,finalSprintVisit:false,formalExamWeekVisit:false,formalResultsDayVisit:false,furtherStudiesVisit:false,newBranchVisit:false,branchPrincipalVisit:false,firstGraduatesVisit:false,alumniDayVisit:false,alumniMentorVisit:false,overseasTripVisit:false,intlSchoolVisit:false,globalClassroomVisit:false,edutechSummitVisit:false,scholarshipVisit:false,scholarshipDinnerVisit:false,communityCenterVisit:false,tutorCongressVisit:false,goalDone:false,streetUnlocked:false,storySeen:{},storySeenMigrated:0,
           studentsCollected:[],repBonus:0};}
   var ty=defaultTy();
   var hadSave=false;
@@ -2253,7 +2254,8 @@ window.acmeBugReportText=function(info){
     ['edutechsummit','edutechSummitVisit',4300000,71000],
     ['scholarship','scholarshipVisit',5200000,85000],
     ['scholarshipdinner','scholarshipDinnerVisit',6300000,102000],
-    ['communitycenter','communityCenterVisit',7600000,123000]];
+    ['communitycenter','communityCenterVisit',7600000,123000],
+    ['tutorcongress','tutorCongressVisit',9200000,148000]];
   function normalizeStorySave(){
     /* numeric self-heal: a NaN/missing earned (bad cloud merge) made every
        threshold comparison false forever while coins/served looked fine */
@@ -2299,7 +2301,8 @@ window.acmeBugReportText=function(info){
     edutechsummit:'教育科技峰會',
     scholarship:'獎學金計劃',
     scholarshipdinner:'畢業生獎學金晚宴',
-    communitycenter:'社區學習中心'};
+    communitycenter:'社區學習中心',
+    tutorcongress:'全港補習社大會'};
   function fmtNum(n){return Number(n||0).toLocaleString('en-US');}
   function storyDebugInfo(){
     normalizeStorySave();
@@ -2390,6 +2393,7 @@ window.acmeBugReportText=function(info){
       case 'scholarship':return [SCHOLARSHIP_PLAN,'返去經營'];
       case 'scholarshipdinner':return [SCHOLARSHIP_DINNER,'返去經營'];
       case 'communitycenter':return [COMMUNITY_CENTER,'返去經營'];
+      case 'tutorcongress':return [TUTOR_CONGRESS,'返去經營'];
     }
     return null;
   }
@@ -3807,6 +3811,23 @@ window.acmeBugReportText=function(info){
     {who:'tangzisen',text:'開幕喇！Billy 嗰句「如是者」我仲記得：先掙扎、後成長，先除後乘，唔識就罰抄三次——嗰個 0 分新生坐低做功課，街坊仲主動幫手派文具，成個中心暖笠笠……喂，呢個已經唔係當年嗰個 0 分新生，係開社區學習中心嘅分校校長喇！'},
     {who:'zhou',img:'assets/char-chow.webp',text:'哼，仲有進步空間。不過肯坐定定搞完成個社區學習中心開幕，算係有膽色——唔使留人堂，返去排好免費課程時間表啦，唔好俾我捉到你哋自大。'},
     {who:'student',img:'assets/char-student-idea.webp',text:'唐子森、WindSon、周老師，多謝你哋。細路，社區學習中心正式開幕啦——由 0 分到 100 分，今日 Acme 嘅課室開到入社區。下一站，又會係邊度？呢一步，又邊個估到？',end:true}
+  ];
+  /* v0.22.62 new story beat (handteacher6: more 劇情) — Hong Kong
+     tutoring congress after 「社區學習中心」: Acme is invited to
+     share its 0-to-100 story with the whole trade; Billy recalls
+     「如是者」and 罰抄三次, Mrs Lee brings the 0-mark paper. */
+  var TUTOR_CONGRESS=[
+    {who:'narrator',bg:'assets/bg-classroom.webp',bgAnim:'kenburns',fade:true,text:'全港補習社大會。社區學習中心之後，Acme 收到邀請，出席全港補習社大會，同全港同行分享點樣陪學生由 0 分行到 100 分。大會場地坐滿補習社校長同老師，嗰個當年 0 分嘅新生企喺台邊，手都震埋。'},
+    {who:'tangzisen',enter:'left',text:'喂，全港補習社大會正式開幕喇！我做主持，全港同行都到齊，仲有個 0 分新生坐喺台下聽分享，緊張到不停望住自己份筆記……你估 Acme 今日嘅分享，會唔會幫到其他補習社嘅學生？'},
+    {who:'student',text:'全港補習社大會唔係鬥邊間分校多，係分享點樣陪每個學生行落去。當年我 0 分嗰陣，連自己間課室都未企穩；今日 Acme 企喺全港同行面前，只想講一句：冇學生係教唔好嘅，只有未搵到方法。',choices:[
+      {label:'親自上台分享由 0 分到 100 分嘅故事',reply:[{who:'tangzisen',text:'好，我遞咪俾你——全港補習社大會第一個分享，由你親口講！'}]},
+      {label:'先請全港同行一齊睇社區學習中心片段',reply:[{who:'tangzisen',text:'都啱，片段最有說服力。我開大屏幕，逐段播出嚟！'}]}
+    ]},
+    {who:'billy',enter:'left',img:'assets/char-billy-glasses.webp?v=0.16.1',text:'如是者，全港補習社大會。放心，今日唔使罰抄三次——不過記住先除後乘：先掙扎、後成長，先證明、後結論。當年罰抄數學證明 logic 三次嗰陣，你估唔估到今日要喺全港同行面前分享？'},
+    {who:'mrslee',enter:'left',img:'assets/char-mrslee-paper.webp',text:'……呢張 0 分測驗卷，我帶埋嚟全港補習社大會，擺喺講台正中間。唔係笑邊個，係俾全港同行記住：邊個都係由 0 分開始。冇步驟、冇耐性，開幾多分校都係亂。'},
+    {who:'tangzisen',text:'分享完喇！全港同行即場交換教學心得，仲約定一齊幫基層學生開免費溫習班，嗰個 0 分新生聽到眼都紅晒，仲話第時都要做老師幫返人……喂，呢個已經唔係當年嗰個 0 分新生，係企喺全港補習社大會台上分享嘅分校校長喇！'},
+    {who:'mrslee',img:'assets/char-mrslee-paper.webp',text:'哼，仲有進步空間。不過肯坐定定搞完成場全港補習社大會，算係有膽色——唔使留堂，返去準備同全港同行嘅合作計劃啦。'},
+    {who:'student',img:'assets/char-student-idea.webp',text:'唐子森、Billy、Mrs Lee，多謝你哋。細路，全港補習社大會正式開幕啦——由 0 分到 100 分，今日 Acme 嘅故事講俾全港同行聽。下一站，又會係邊度？呢一步，又邊個估到？',end:true}
   ];
   var GOAL_SCRIPT=[
     {who:'narrator',bg:'assets/bg-starter.webp',bgAnim:'kenburns',fade:true,text:'目標達成：累積賺夠 $500！'},
