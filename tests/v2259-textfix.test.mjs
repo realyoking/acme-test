@@ -5,11 +5,11 @@
 import fs from 'node:fs'; import assert from 'node:assert'; import vm from 'node:vm';
 const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.66');
-assert.ok(html.includes("window.ACME_VERSION='0.22.66'"));
-assert.ok(html.includes('v0.22.66 切換'), 'settings version pill');
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.67');
+assert.ok(html.includes("window.ACME_VERSION='0.22.67'"));
+assert.ok(html.includes('v0.22.67 切換'), 'settings version pill');
 const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
-assert.equal(versions[0].version, '0.22.66'); assert.equal(versions[0].path, './');
+assert.equal(versions[0].version, '0.22.67'); assert.equal(versions[0].path, './');
 assert.ok(versions.some(v => v.version === '0.22.58' && v.path === 'versions/v0.22.58/'), 'v0.22.58 snapshot listed');
 assert.ok(html.includes("{version:'0.22.58',label:'v0.22.58（測試版）',path:'versions/v0.22.58/'}"), 'fallback lists snapshot');
 // wiring: flag, threshold above global classroom, dispatch, order
@@ -28,7 +28,7 @@ for (const who of ["who:'tangzisen'","who:'windson'","who:'zhou'"])
 for (const t of ['獎學金計劃','教育科技峰會','獎學金','申請','0 分新生','如是者','掙扎','罰抄','先除後乘','三次','去馬鞍山轉爆旋陀螺','你唔在乎你嘅成績','我都在乎我嘅聲譽','由 0 分到 100 分','下一站'])
   assert.ok(block.includes(t), 'story content: ' + t);
 const wn = html.slice(html.indexOf('window.ACME_WHATS_NEW='), html.indexOf('window.acmeWhatsNewKey'));
-for (const needle of ['獎學金計劃','$5,200,000','44 段','劇情進度','科學展覽','$160,000','教育科技峰會','$4,300,000','累積收入'])
+for (const needle of ['獎學金計劃','$5,200,000','45 段','劇情進度','科學展覽','$160,000','教育科技峰會','$4,300,000','累積收入'])
   assert.ok(wn.includes(needle), 'whats-new: ' + needle);
 
 // --- v0.22.65 text fixes: complete sentences, truncated forms gone ---
@@ -36,7 +36,7 @@ assert.ok(html.includes('結尾留鈎：下一站又會係邊度？呢一步，�
 assert.ok(!html.includes("結尾留鈎：下一站',"), 'truncated whats-new ending gone');
 assert.ok(block.includes('細路，獎學金計劃正式啟動啦——由 0 分到 100 分'), 'final line has verb 正式啟動');
 assert.ok(!block.includes('細路，獎學金計劃啦'), 'verb-less final line gone');
-assert.ok(wn.includes('新劇情「教育基金擴展計劃」'), 'whats-new notes new story');
+assert.ok(wn.includes('新劇情「基金學校巡迴講座」'), 'whats-new notes new story');
 
 // --- run the REAL story code: old save past threshold backfills ---
 const segA = html.slice(html.indexOf('  var STORY_BEATS=['), html.indexOf('  function normalizeTy(){'));
