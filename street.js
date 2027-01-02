@@ -60,6 +60,7 @@ let lastPosPublish = 0, lastPublishedPos = { x: 999, z: 999 };
 let publishTimer = null;
 let lastRankingSig = '', lastStatusText = '';
 let clouds = [], beamMat = null;
+let savedOwners = null, inputBound = false; // v0.22.111 release/rebuild
 const raycaster = new THREE.Raycaster();
 const texCache = {};
 
@@ -238,6 +239,7 @@ function lamp(x, z) {
 function buildScene(container) {
   renderer = new THREE.WebGLRenderer({ antialias: true });
   applyRenderer(renderer, 1.14); // v0.21 ACES filmic (was missing on street)
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); // v0.22.111
   container.appendChild(renderer.domElement);
   renderer.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none';
 
@@ -410,7 +412,8 @@ function buildScene(container) {
 
   bindInput(container);
   resize();
-  window.addEventListener('resize', resize);
+  if (!buildScene._rz) { buildScene._rz = true;
+    window.addEventListener('resize', resize); }
   built = true;
 }
 
@@ -677,7 +680,8 @@ function updateNpcs(dt, time) {
 
 // ---------- input ----------
 function bindInput(container) {
-  const el = renderer.domElement;
+  const el = renderer.domElement; // new canvas each rebuild: bind it;
+  // joystick + keyboard are persistent DOM/window: bind once (below)
   let down = null;
   el.addEventListener('pointerdown', e => {
     down = { x: e.clientX, y: e.clientY, t: Date.now(), moved: 0 };
@@ -707,6 +711,8 @@ function bindInput(container) {
       opts.onTapPlot(hits[0].object.userData.plot);
     }
   });
+  if (inputBound) return;
+  inputBound = true;
   // joystick (DOM in index.html)
   const joy = document.getElementById('stJoy');
   const knob = document.getElementById('stJoyKnob');
@@ -1345,6 +1351,32 @@ function animate() {
   renderer.render(scene, camera);
 }
 
+/* v0.22.111: fully release the street WebGL context on exit (was
+   stop() only, context live forever — see tycoon3d). Plot owners are
+   kept in module state and restored on re-entry; Firebase listeners
+   and presence are untouched. */
+function releaseStreet() {
+  running = false;
+  if (raf) cancelAnimationFrame(raf);
+  raf = null;
+  savedOwners = plots.map((p) => p.owner || null);
+  if (scene) scene.traverse((o) => {
+    if (o.geometry) { try { o.geometry.dispose(); } catch (e) {} }
+    if (o.material) (Array.isArray(o.material) ? o.material : [o.material])
+      .forEach((m) => { if (!(m.userData && m.userData.gfxShared)) {
+        try { m.dispose(); } catch (e) {} } });
+  });
+  if (renderer) {
+    try { renderer.dispose(); } catch (e) {}
+    try { renderer.forceContextLoss(); } catch (e) {}
+    if (renderer.domElement) renderer.domElement.remove();
+  }
+  renderer = null; scene = null; camera = null; clock = null;
+  built = false; plots = []; npcs = []; clouds = []; beamMat = null;
+  remotes.clear(); avatar = null; avatarLabel = null;
+  avatarHalo = null; avatarAO = null;
+}
+
 // ---------- public API ----------
 function setDayNight(t) {
   dnState = t;
@@ -1359,9 +1391,15 @@ function setDayNight(t) {
 }
 window.AcmeStreet = {
   setDayNight,
+  release: releaseStreet,
   start(container, options) {
     opts = options;
-    if (!built) buildScene(container);
+    // v0.22.111: never reuse a lost context; release + rebuild fresh
+    if (built && renderer) { try { const gl = renderer.getContext();
+      if (gl && gl.isContextLost()) releaseStreet(); } catch (e) { releaseStreet(); } }
+    if (!built) { buildScene(container);
+      if (savedOwners) savedOwners.forEach((o, i) => { if (o) setPlotOwner(i, o); });
+    }
     if (dnState) setDayNight(dnState);
     running = true;
     resize();

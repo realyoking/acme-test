@@ -15,6 +15,38 @@ let paintedOk = false, paintedAt = 0, lastVerifyAt = 0; // v0.21.9 real-paint pr
 let paintFailStreak = 0, paintSample = null; // v0.21.12 latch + diagnostics
 let contextLost = false, qualityTier = 0, rebuildCount = 0, listenersBound = false;
 let rebuildPromise = null; // v0.22.110: never stack rebuilds (see rebuild())
+/* v0.22.111 (dih Chrome v110: boss lose -> classroom stuck 515s,
+   ctx=LOST paint=NO rebuild=380): the rebuild loop itself exhausted
+   Chrome. Every contextlost scheduled a rebuild 700ms later; each new
+   context was lost again (other scenes' contexts still live: school/
+   campus/street only ever stop()ed, never released), so ~1 rebuild/s
+   for 8+ minutes, each stacking window listeners. Structural fix:
+   (a) index/school release EVERY other scene's context on entry, so
+   only ONE WebGL context is live at a time; (b) auto-rebuild is
+   capped + exponential backoff, reset only by proven paint, a fresh
+   entry, or the manual retry button; (c) contextlost first waits for
+   webglcontextrestored instead of instantly tearing down; (d)
+   intentional release (forceContextLoss) no longer fires the
+   '3D interrupted' toast/rebuild path; (e) window listeners bind once. */
+const REBUILD_DELAYS = [2500, 5000, 12000, 30000, 60000];
+let rebuildStreak = 0, nextRebuildAt = 0, rebuildTimer = null;
+function scheduleRebuild(firstWaitMs) {
+  if (rebuildTimer || rebuildStreak >= REBUILD_DELAYS.length) return;
+  const wait = Math.max(firstWaitMs || 0, nextRebuildAt - Date.now(), 0);
+  rebuildTimer = setTimeout(() => {
+    rebuildTimer = null;
+    if (running && contextLost) rebuild().catch(() => {});
+  }, wait);
+}
+function disposeScene() {
+  if (!scene) return;
+  scene.traverse((o) => {
+    if (o.geometry) { try { o.geometry.dispose(); } catch (e) {} }
+    if (o.material) (Array.isArray(o.material) ? o.material : [o.material])
+      .forEach((m) => { if (!(m.userData && m.userData.gfxShared)) {
+        try { m.dispose(); } catch (e) {} } });
+  });
+}
 let step = 'module'; // v0.22.103 debug: which stage is stuck
 let assetsLoading = false; // v0.22.100 rebuild-safe asset load
 let initGen = 0; // stale window listeners from dead renderers no-op
@@ -773,16 +805,20 @@ async function initOnce() {
   container.appendChild(renderer.domElement);
   renderer.domElement.style.cssText = 'position:absolute;inset:0;z-index:2;width:100%;height:100%;display:block;touch-action:none;opacity:1'; // v0.22.98 always visible, no 2D fallback
   renderer.domElement.addEventListener('webglcontextlost', (e) => {
-    e.preventDefault(); contextLost = true;
+    e.preventDefault();
+    if (gen !== initGen) return; // intentional release of a dead canvas
+    contextLost = true;
     paintedOk = false; paintFailStreak = 0; syncCanvasVisibility();
     window.dispatchEvent(new CustomEvent('acme-tycoon-contextlost'));
-    // v0.22.100: do not wait forever for a restore that may never come
-    // (too many live WebGL contexts: classroom+boss+school+campus+
-    // street on a weak phone kills the oldest). Rebuild fresh, lower tier.
-    if (running) setTimeout(() => { if (running && contextLost) rebuild().catch(() => {}); }, 700);
+    // v0.22.111: give Chrome a chance to restore THIS context first
+    // (preventDefault above allows it); only rebuild if still lost
+    // after the backoff wait. Instant rebuilds looped to 380.
+    if (running) scheduleRebuild(REBUILD_DELAYS[0]);
   });
   renderer.domElement.addEventListener('webglcontextrestored', () => {
+    if (gen !== initGen) return;
     contextLost = false;
+    if (rebuildTimer) { clearTimeout(rebuildTimer); rebuildTimer = null; }
     syncCanvasVisibility();
     try { resize(); frameStep(); verifyPainted(); } catch (e) {}
     window.dispatchEvent(new CustomEvent('acme-tycoon-contextrestored'));
@@ -845,8 +881,7 @@ async function initOnce() {
     }
     dragging = true;
   });
-  window.addEventListener('pointermove', (e) => {
-    if (gen !== initGen) return;
+  const onWindowPointerMove = (e) => {
     if (dragDesk) {
       dragMoved += 1;
       const p = floorPoint(e);
@@ -868,9 +903,8 @@ async function initOnce() {
     camTargetAngle = THREE.MathUtils.clamp(
       camTargetAngle - (e.clientX - lastX) * 0.004, Math.PI / 4 - 0.6, Math.PI / 4 + 0.6);
     lastX = e.clientX;
-  });
-  window.addEventListener('pointerup', (e) => {
-    if (gen !== initGen) return;
+  };
+  const onWindowPointerUp = (e) => {
     if (dragDesk) {
       const seat = layoutData[currentFloor][dragDesk.idx];
       if (dragValid && dragDesk.cell) { seat.x = dragDesk.cell.x; seat.z = dragDesk.cell.z; }
@@ -882,11 +916,13 @@ async function initOnce() {
       return;
     }
     dragging = false;
-  });
+  };
   el.addEventListener('click', onTap);
   resize();
-  if (!listenersBound) { // v0.22.100 rebuilds must not stack listeners
+  if (!listenersBound) { // v0.22.111: window listeners bind ONCE, not per rebuild
     listenersBound = true;
+    window.addEventListener('pointermove', onWindowPointerMove);
+    window.addEventListener('pointerup', onWindowPointerUp);
     window.addEventListener('resize', resize);
     window.addEventListener('orientationchange', () => setTimeout(resize, 250));
     if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
@@ -1323,6 +1359,7 @@ function verifyPainted() {
       buckets: buckets.size, dominantFrac: +(dominant / total).toFixed(3), pass };
     if (pass) {
       paintedOk = true; paintFailStreak = 0; paintedAt = performance.now();
+      rebuildStreak = 0; nextRebuildAt = 0; // proven paint: backoff resets
     } else if (paintedOk && ++paintFailStreak < 2) {
       // v0.22.102: tolerate ONE bad re-check, but NEVER refresh
       // paintedAt on failure — the old latch stamped a failed verify
@@ -1352,7 +1389,7 @@ function frameStep() {
          weak phones) fires no canvas event, so nothing scheduled the
          rebuild the event path schedules — room shell + LOST forever.
          Schedule it here too; rebuild() is single-flight. */
-      if (running) setTimeout(() => { if (running && contextLost) rebuild().catch(() => {}); }, 700);
+      if (running) scheduleRebuild(REBUILD_DELAYS[0]);
       return;
     }
   } catch (e) {}
@@ -1421,7 +1458,10 @@ function setDayNight(t) {
    desks/teachers rebuild from them in setBuilding/renderTeachers. */
 function teardown() {
   const wasRunning = running;
+  initGen++; // stale canvas events (incl. our own forceContextLoss) no-op
+  if (rebuildTimer) { clearTimeout(rebuildTimer); rebuildTimer = null; }
   if (raf) cancelAnimationFrame(raf); raf = null;
+  disposeScene();
   if (renderer) {
     try { renderer.dispose(); } catch (e) {}
     try { renderer.forceContextLoss(); } catch (e) {}
@@ -1447,7 +1487,17 @@ function release() {
   if (watchdog) { clearInterval(watchdog); watchdog = null; }
   teardown();
 }
-async function rebuild() {
+async function rebuild(opts) {
+  if (opts && opts.force) { // manual retry button: user action resets cap
+    rebuildStreak = 0; nextRebuildAt = 0;
+    if (rebuildTimer) { clearTimeout(rebuildTimer); rebuildTimer = null; }
+  }
+  if (!rebuildPromise && rebuildStreak >= REBUILD_DELAYS.length)
+    return false; // v0.22.111 cap: auto-rebuild stops, no 380-loop
+  if (!rebuildPromise && Date.now() < nextRebuildAt) {
+    scheduleRebuild(0); // backoff: retry when due, not now
+    return false;
+  }
   /* v0.22.110 single-flight: watchdog (6s) + contextlost handler +
      retry button could stack rebuilds on a slow phone, each tearing
      down the previous one's half-built renderer — perpetual
@@ -1459,12 +1509,17 @@ async function rebuild() {
 }
 async function rebuildOnce() {
   qualityTier = Math.min(2, qualityTier + 1);
-  rebuildCount++;
+  rebuildCount++; rebuildStreak++;
+  nextRebuildAt = Date.now() +
+    REBUILD_DELAYS[Math.min(rebuildStreak - 1, REBUILD_DELAYS.length - 1)];
   const wasRunning = teardown();
   await init();
   if (dnState) setDayNight(dnState);
   resize(); frameStep(); verifyPainted();
   if (wasRunning && !raf) { clock.start(); loop(); }
+  // v0.22.111: index re-applies interior/items + respawns students so
+  // desks/students are back after a rebuild, not just walls/blackboard
+  window.dispatchEvent(new CustomEvent('acme-tycoon-rebuilt'));
   return ready;
 }
 window.AcmeTycoon = {
@@ -1473,6 +1528,7 @@ window.AcmeTycoon = {
   release,
   resize,
   async start(opts) {
+    if (!running) { rebuildStreak = 0; nextRebuildAt = 0; } // fresh entry
     callbacks = Object.assign(callbacks, opts || {});
     if (rebuildPromise) { try { await rebuildPromise; } catch (e) {} }
     // v0.22.100: re-entering must heal a dead canvas, not reuse it
@@ -1511,7 +1567,7 @@ window.AcmeTycoon = {
       canvas: renderer ? [renderer.domElement.width, renderer.domElement.height] : null,
       paintedOk, paintSample, paintedAgoMs: paintedAt ? Math.round(performance.now() - paintedAt) : null,
       lastFrameAgoMs: lastFrameAt ? Math.round(performance.now() - lastFrameAt) : null,
-      contextLost, qualityTier, rebuildCount, step, rebuilding: !!rebuildPromise,
+      contextLost, qualityTier, rebuildCount, rebuildStreak, step, rebuilding: !!rebuildPromise,
       glVersion: (() => { try { const gl = renderer && renderer.getContext();
         return gl ? String(gl.getParameter(gl.VERSION)).slice(0, 28) : null; }
         catch (e) { return null; } })(),

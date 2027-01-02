@@ -11,7 +11,7 @@
    (Cache-Control: max-age=600) and in-app browsers may ignore hard refresh,
    so dih still saw v0.21.12 after v0.22.0 shipped. Check version.json
    no-store on load; if it differs, reload once with a cache-busting ?v=. */
-window.ACME_VERSION='0.22.110';
+window.ACME_VERSION='0.22.111';
 (function(){try{
   if(sessionStorage.getItem('acmeVerTried')===window.ACME_VERSION)return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'})
@@ -1332,7 +1332,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="settings-row" id="accountRow" style="display:none"><span class="k">校長帳號</span><span class="v" id="accountName"></span></div>
     <button class="settings-row" id="versionSwitchBtn" type="button">
       <span class="k">版本<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">撳一下切換版本（測試版專用）</small></span>
-      <span class="gfx-pill">v0.22.110 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="gfx-pill">v0.22.111 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
     <div id="versionList" style="display:none;flex-direction:column;gap:8px;margin:2px 0 10px"></div>
     <script>
@@ -1346,7 +1346,8 @@ document.addEventListener('DOMContentLoaded',function(){
       if(!btn||!list)return;
       var root=location.pathname.replace(/versions\/v[^/]+\/(index\.html)?$/,'').replace(/index\.html$/,'');
       if(root.slice(-1)!=='/')root+='/';
-      var fallback=[{version:'0.22.110',label:'v0.22.110（最新測試版）',path:'./'},
+      var fallback=[{version:'0.22.111',label:'v0.22.111（最新測試版）',path:'./'},
+        {version:'0.22.110',label:'v0.22.110（測試版）',path:'versions/v0.22.110/'},
         {version:'0.22.109',label:'v0.22.109（測試版）',path:'versions/v0.22.109/'},
         {version:'0.22.108',label:'v0.22.108（測試版）',path:'versions/v0.22.108/'},
         {version:'0.22.107',label:'v0.22.107（測試版）',path:'versions/v0.22.107/'},
@@ -1525,6 +1526,7 @@ document.addEventListener('DOMContentLoaded',function(){
 window.ACME_WHATS_NEW={
   version:window.ACME_VERSION,
   changes:[
+    '🛠️ 再修打完 Boss（尤其輸咗）／入完學校返課室卡 loading 得返牆同黑板（dih Chrome v0.22.110 實測 rebuild 去到 380 次）：根源係學校、校園、補習街、Boss、課室五個 3D 畫面嘅 WebGL context 一直冇釋放，Chrome 頂唔順就殺課室嗰個，系統又每秒重建一次越重建越死。而家同一時間只留一個 3D context，離開任何畫面即刻釋放；自動重建有上限同退避（唔會再無限 loop），斷咗會先等瀏覽器自己恢復；重建後枱櫈、學生、老師會即刻出返。照舊強制真 3D，唔會變平面。',
     '🛠️ 修好打完 Boss／入完學校返課室卡 loading、得返牆同黑板冇枱櫈學生（dih Chrome v104-107 回報）：雲端存檔冇任務記錄嗰陣，返課室會喺讀任務嗰步出錯（debug 行 err=renderTy:…serve50）成個課室恢復唔到。而家入課室、讀雲端存檔嗰陣會自動補返所有缺失記錄，render 出錯都唔會再阻住返課室對白同枱櫈重建。',
     '🛠️ 3D context 斷咗（debug 行 ctx=LOST）嗰陣而家會自動重建一次（唔會幾次重建疊埋互相拆台），枱櫈一出嚟就有返大細，唔使等動畫先見到。照舊強制真 3D，唔會變平面。',
     '🎉 新劇情「基金導師校友社區校友導師第一次小測」：基金導師校友社區校友導師首堂課之後，社區課堂迎嚟校友導師嘅第一次小測喇——啱啱教完首堂課嘅畢業生第一次企喺白板前面派小測卷，課室門口貼住小測時間表，枱面擺住小測卷、導師證、校友證同傳承簿，課室入面坐滿第一次俾校友導師考小測嘅 0 分新生，唐子森企喺課室邊陪大家慢慢嚟，周老師守住紀律同聲譽，Mrs Lee 帶埋 0 分測驗卷提醒大家每個人都可能由 0 分開始，新導師第一次出小測、慢慢嚟——累積收入 $12,700,000,000／210,000,000 學生解鎖，唐子森、周老師同 Mrs Lee 一齊到場，結尾留鈎：下一站又會係邊度？呢一步，又邊個估到？',
@@ -1558,7 +1560,7 @@ window.ACME_WHATS_NEW={
     '【最重要】入唐子深紀念書院 → 返課室：係咪見返枱櫈學生，唔係得牆／黑板／地下？入學校再返、重複兩次都試，卡住截圖影 debug 行 🙏',
     '課室四入（最重要）：①新鮮入 ②入完 refresh 頁面再入（Safari 同 Chrome 都試）③Chrome／Google app 入 ④入學校/補習街返嚟再入——次次係咪見到真 3D 課室（枱櫈、學生、老師），唔係得天空/藍色？卡 loading 或得天空就截圖影 debug 行（dbg v0.22.110…）🙏',
     'Boss 戰（Chrome／Google app＋refresh 後再打）：入到去係咪見到 3D 競技場同老師？黑屏/卡 loading 截圖影 debug 行；打完返課室正唔正常？',
-    '入自己補習社課室（最重要，用 Chrome／Google app 試埋）：係咪見到真 3D／2.5D 課室（枱櫈、學生、老師）？如果載入慢，係咪即刻見到「3D 課室載入緊」大提示連「即刻重試 3D」掣同細字 debug 行（寫住 dbg v0.22.110 同瀏覽器名）？如果仲係藍色／卡住 loading，截圖要影到 debug 行貼返嚟 🙏',
+    '入自己補習社課室（最重要，用 Chrome／Google app 試埋）：係咪見到真 3D／2.5D 課室（枱櫈、學生、老師）？如果載入慢，係咪即刻見到「3D 課室載入緊」大提示連「即刻重試 3D」掣同細字 debug 行（寫住 dbg v0.22.111 同瀏覽器名）？如果仲係藍色／卡住 loading，截圖要影到 debug 行貼返嚟 🙏',
     '打一場 Boss 戰（Billy 或梁建0，用 Chrome／Google app 試埋）：入到去係咪見到 3D 競技場同老師？如果黑屏／卡住「Boss 戰 3D 載入緊」，截圖要影到 debug 行（dbg v0.22.110…）貼返嚟；打完返課室，課室係咪正常出返嚟？',
     '入學校再返課室、去補習街再入返自己課室：課室係咪次次都出到 3D，唔會藍屏？',
     '入自己補習社課室（最重要）：係咪見到真 3D／2.5D 課室（枱櫈、學生、老師）？如果載入慢，係咪即刻見到「3D 課室載入緊」提示同「即刻重試 3D」掣，唔係得藍色畫面？等幾耐先出到課室？出唔出入多次都係咁？截圖貼返嚟 🙏',
@@ -1573,7 +1575,7 @@ window.ACME_WHATS_NEW={
     '打贏之後去校簿「員工」頁：梁建0 有冇出現俾你請？請完課室有冇見到佢？',
     '開設定→劇情進度：預覽「基金導師校友社區校友導師第一次小測」，最後一句係咪完整寫住「細路，基金導師校友社區校友導師第一次小測完啦——由 0 分到 100 分，今日 Acme 嘅機會會由校友親手傳入社區，陪下一批 0 分新生行落去。下一站，又會係邊度？呢一步，又邊個估到？」？睇到最後一句撳一下對話框，係咪自動關閉返去設定？已睇段數有冇變（預覽唔應該變）？截圖貼返嚟 🙏',
     '「今次改咗咩」popup 劇情項結尾係咪完整寫住「結尾留鈎：下一站又會係邊度？呢一步，又邊個估到？」？劇情進度清單係咪變咗 79 段、順序冇亂？',
-    '版本切換清單有冇 v0.22.110（最新測試版）同 v0.22.109 快照？'
+    '版本切換清單有冇 v0.22.111（最新測試版）同 v0.22.110 快照？'
   ]
 };
 window.acmeWhatsNewKey=function(v){return 'acmeWhatsNewSeen:'+v;};
@@ -2025,13 +2027,13 @@ window.acmeBugReportText=function(info){
 <script src="active-core.js?v=0.17.0"></script>
 <script src="expansion-core.js?v=0.17.0"></script>
 <script src="daynight-core.js?v=0.20.0"></script>
-<script src="school.js?v=0.22.110"></script>
+<script src="school.js?v=0.22.111"></script>
 <script type="module" src="students.js?v=0.16.0"></script>
-<script type="module" src="school3d.js?v=0.22.12"></script>
-<script type="module" src="campus3d.js?v=0.22.96"></script>
-<script type="module" src="tycoon3d.js?v=0.22.110"></script>
-<script type="module" src="boss3d.js?v=0.22.110"></script>
-<script type="module" src="street.js?v=0.22.12"></script>
+<script type="module" src="school3d.js?v=0.22.111"></script>
+<script type="module" src="campus3d.js?v=0.22.111"></script>
+<script type="module" src="tycoon3d.js?v=0.22.111"></script>
+<script type="module" src="boss3d.js?v=0.22.111"></script>
+<script type="module" src="street.js?v=0.22.111"></script>
 <script type="module" src="auth.js?v=0.22.12"></script>
 <script>
 (function(){
@@ -4804,6 +4806,22 @@ window.acmeBugReportText=function(info){
     {who:'student',text:'補習社帝國，繼續擴張！',end:true}
   ];
   var tyStartSeq=0;
+  /* v0.22.111: ONE live WebGL context at a time. Classroom/boss/
+     school/campus/street each own a renderer; school/campus/street
+     used to only stop() (context live forever), so after visiting
+     them Chrome killed the classroom context on boss/school return
+     and the 700ms rebuild loop ran to 380 (dih Chrome v110, 515s).
+     Every screen entry now releases all other scenes first. */
+  function releaseGlContexts(except){
+    var scenes={tycoon:window.AcmeTycoon,boss:window.AcmeBoss,
+      school:window.AcmeSchool3D,campus:window.AcmeCampus3D,
+      street:window.AcmeStreet};
+    Object.keys(scenes).forEach(function(k){
+      if(k===except)return;
+      var m=scenes[k];
+      try{if(m&&m.release)m.release();}catch(e){}
+    });
+  }
   function stopTycoonTimers(){
     tyStartSeq++; // invalidate any pending entry watchdog/wait3d
     clearInterval(tyTimer); clearInterval(eventTimer); clearInterval(storyTimer); hideEvent(); activeStop();
@@ -4848,11 +4866,23 @@ window.acmeBugReportText=function(info){
   if(ty3dRetryBtn)ty3dRetryBtn.addEventListener('click',function(){
     showToast('重試緊 3D 課室（降畫質都照行真 3D）');
     if(window.AcmeTycoon&&window.AcmeTycoon.rebuild)
-      window.AcmeTycoon.rebuild().then(function(){applyBuildingInterior();}).catch(function(){});
+      window.AcmeTycoon.rebuild({force:true}).then(function(){applyBuildingInterior();}).catch(function(){});
   });
   window.addEventListener('acme-tycoon-contextlost',function(){
+    if(!tyEl.classList.contains('show'))return; // v0.22.111 no mid-battle toast
     showTyFallback();
     showToast('3D 畫面中斷咗，自動重試緊 3D（唔會轉平面）');
+  });
+  /* v0.22.111: after a rebuild/restore the scene is fresh — re-apply
+     interior/items and respawn students so desks+students return,
+     not just walls/blackboard. Loading chip still clears only on
+     proven paint (watchdog). */
+  ['acme-tycoon-rebuilt','acme-tycoon-contextrestored'].forEach(function(ev){
+    window.addEventListener(ev,function(){
+      if(!tyEl.classList.contains('show'))return;
+      try{applyBuildingInterior();}catch(e){}
+      try{spawnStudent();}catch(e){}
+    });
   });
   window.addEventListener('acme-tycoon-contextrestored',function(){
     /* v0.22.103: restored != painted. Keep the chip; the entry
@@ -4865,6 +4895,7 @@ window.acmeBugReportText=function(info){
       startDialogue(CHAPTER1,'開始經營！',function(){startTycoon(true);});
       return;
     }
+    releaseGlContexts('tycoon'); // v0.22.111 one live GL context
     tyEl.classList.add('show'); tyEl.setAttribute('aria-hidden','false');
     /* v0.22.103 (dih v0.22.100: blank blue, NO chip, NO retry, 20s+
        no recovery, 3 entries): the chip was shown only AFTER
@@ -4921,7 +4952,7 @@ window.acmeBugReportText=function(info){
       if(d&&d.clientSize&&(d.clientSize[0]===0||d.clientSize[1]===0)&&
          window.AcmeTycoon.resize)try{window.AcmeTycoon.resize();}catch(e){}
       var dbg=document.getElementById('ty3dDebug');
-      if(dbg)dbg.textContent='dbg v0.22.110 '+browserTag()+' '+(d?
+      if(dbg)dbg.textContent='dbg v0.22.111 '+browserTag()+' '+(d?
         ('step='+(d.step||'-')+' gl='+(d.glVersion||'-')+' ready='+(d.ready?1:0)+' run='+(d.running?1:0)+' ctx='+(d.contextLost||d.glLost?'LOST':'ok')+
          ' paint='+(d.paintedOk?d.paintedAgoMs+'ms':'NO')+' frame='+(d.lastFrameAgoMs===null?'-':d.lastFrameAgoMs+'ms')+
          ' raf='+(lastRafAt?Date.now()-lastRafAt+'ms':'-')+' tier='+d.qualityTier+' rebuild='+d.rebuildCount+
@@ -4958,8 +4989,11 @@ window.acmeBugReportText=function(info){
              retry is a plain start (module may still be loading); from
              the second failure on, rebuild. Context-lost rebuilds at once. */
           if(Date.now()-lastRetryAt>6000&&!(d&&d.rebuilding)){lastRetryAt=Date.now();
+            /* v0.22.111: rebuild only a truly lost/missing canvas.
+               Paint-proof lag on a healthy context must not destroy
+               it (that fed the 380-rebuild loop); plain start() then. */
             if(window.AcmeTycoon&&window.AcmeTycoon.rebuild&&
-               ((d&&(d.contextLost||d.canvasInDom===false))||Date.now()-enteredAt>10000)){
+               d&&(d.contextLost||d.glLost||d.canvasInDom===false)){
               window.AcmeTycoon.rebuild().then(function(){
                 if(seq===tyStartSeq)applyBuildingInterior();
               }).catch(function(){});
@@ -5049,6 +5083,7 @@ window.acmeBugReportText=function(info){
         try{window.AcmeSchool.close();}catch(e){}}
     });
     document.getElementById('tySchool').addEventListener('click',function(){
+      releaseGlContexts('school'); // v0.22.111 (campus released by school.js view switch)
       window.AcmeSchool.open();
     });
   }
@@ -5454,7 +5489,7 @@ window.acmeBugReportText=function(info){
         d.clientSize&&d.clientSize[0]>0&&d.clientSize[1]>0&&
         Date.now()-lastRafAt<1200&&d.lastFrameAgoMs!==null&&d.lastFrameAgoMs<1500);
       var dbg=document.getElementById('boss3dDebug');
-      if(dbg)dbg.textContent='dbg v0.22.110 '+browserTag()+' '+(d?
+      if(dbg)dbg.textContent='dbg v0.22.111 '+browserTag()+' '+(d?
         ('step='+(d.step||'-')+' gl='+(d.glVersion||'-')+' ready='+(d.ready?1:0)+' run='+(d.running?1:0)+' ctx='+(d.contextLost||d.glLost?'LOST':'ok')+
          ' paint='+(d.paintedOk?d.paintedAgoMs+'ms':'NO')+' frame='+(d.lastFrameAgoMs===null?'-':d.lastFrameAgoMs+'ms')+
          ' raf='+(lastRafAt?Date.now()-lastRafAt+'ms':'-')+' tier='+d.qualityTier+' rebuild='+d.rebuildCount+
@@ -5473,7 +5508,8 @@ window.acmeBugReportText=function(info){
       if(sub)sub.textContent='真 3D 競技場準備中（已等 '+
         Math.round((Date.now()-bossEnteredAt)/1000)+' 秒），自動重試中'+
         (d&&d.qualityTier?' · 已降畫質重試 x'+d.qualityTier:'');
-      if(Date.now()-bossEnteredAt>6000&&Date.now()-lastRetryAt>6000){
+      if(Date.now()-bossEnteredAt>6000&&Date.now()-lastRetryAt>6000&&
+         d&&(d.contextLost||d.glLost||d.canvasInDom===false)){
         lastRetryAt=Date.now();
         if(window.AcmeBoss&&window.AcmeBoss.rebuild)
           window.AcmeBoss.rebuild().catch(function(){});
@@ -5484,7 +5520,7 @@ window.acmeBugReportText=function(info){
   if(bossRetryBtn)bossRetryBtn.addEventListener('click',function(){
     showToast('重試緊 Boss 戰 3D（降畫質都照行真 3D）');
     if(window.AcmeBoss&&window.AcmeBoss.rebuild)
-      window.AcmeBoss.rebuild().catch(function(){});
+      window.AcmeBoss.rebuild({force:true}).catch(function(){});
   });
   window.addEventListener('acme-boss-contextlost',function(){
     if(bossEl.classList.contains('show')){
@@ -5501,7 +5537,7 @@ window.acmeBugReportText=function(info){
     /* v0.22.103: free the classroom GL context while fighting —
        five live renderers is what gets contexts killed on weak
        phones. Classroom re-inits on return (startTycoon). */
-    try{if(window.AcmeTycoon&&window.AcmeTycoon.release)window.AcmeTycoon.release();}catch(e){}
+    releaseGlContexts('boss'); // v0.22.111 one live GL context
     bossEl.classList.add('show'); bossEl.setAttribute('aria-hidden','false');
     showBossLoading(); armBossWatch();
     document.getElementById('bossTitle').textContent=team.length>1
@@ -6515,6 +6551,7 @@ window.acmeBugReportText=function(info){
   function enterStreet(){
     closeStSheets();
     stopTycoonTimers();
+    releaseGlContexts('street'); // v0.22.111 one live GL context
     streetEl.classList.add('show'); streetEl.setAttribute('aria-hidden','false');
     renderStreetHud();
     var tries=0;
@@ -6568,7 +6605,8 @@ window.acmeBugReportText=function(info){
   function stopStreet(){
     closeStSheets();
     streetEl.classList.remove('show'); streetEl.setAttribute('aria-hidden','true');
-    if(window.AcmeStreet)window.AcmeStreet.stop();
+    if(window.AcmeStreet){window.AcmeStreet.stop();
+      try{if(window.AcmeStreet.release)window.AcmeStreet.release();}catch(e){}}
   }
   function showPlotInfo(i){
     if(!window.AcmeStreet)return;

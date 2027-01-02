@@ -684,13 +684,14 @@
     root.querySelector('#scTabCampus').classList.toggle('on', !building);
     hideSheet();
     if (building) {
-      if (window.AcmeCampus3D) window.AcmeCampus3D.stop();
+      // v0.22.111: release (not just stop) the other view's context
+      if (window.AcmeCampus3D) (window.AcmeCampus3D.release || window.AcmeCampus3D.stop).call(window.AcmeCampus3D);
       root.querySelector('#scCampus').style.display = 'none';
       root.querySelector('#scCampus3dWrap').style.display = 'none';
       root.querySelector('#scCampusHint').style.display = 'none';
       start3d();
     } else {
-      if (window.AcmeSchool3D) window.AcmeSchool3D.stop();
+      if (window.AcmeSchool3D) (window.AcmeSchool3D.release || window.AcmeSchool3D.stop).call(window.AcmeSchool3D);
       startCampus3d();
     }
     renderMap();
@@ -720,7 +721,7 @@
     root.querySelector('#scCampus').style.display = campus3dOk ? 'none' : '';
     root.querySelector('#scCampus3dWrap').style.display = campus3dOk ? '' : 'none';
     root.querySelector('#scCampusHint').style.display = campus3dOk ? '' : 'none';
-    if (!campus3dOk && window.AcmeCampus3D) window.AcmeCampus3D.stop();
+    if (!campus3dOk && window.AcmeCampus3D) (window.AcmeCampus3D.release || window.AcmeCampus3D.stop).call(window.AcmeCampus3D);
   }
   function start3d() {
     if (!window.AcmeSchool3D) { threeOk = false; }
@@ -999,8 +1000,10 @@
     if (!root) return;
     hideSheet();
     moveFrom = -1;
-    if (window.AcmeSchool3D) window.AcmeSchool3D.stop();
-    if (window.AcmeCampus3D) window.AcmeCampus3D.stop();
+    // v0.22.111: release both school contexts before returning to the
+    // classroom so its fresh context is the only live one
+    if (window.AcmeSchool3D) (window.AcmeSchool3D.release || window.AcmeSchool3D.stop).call(window.AcmeSchool3D);
+    if (window.AcmeCampus3D) (window.AcmeCampus3D.release || window.AcmeCampus3D.stop).call(window.AcmeCampus3D);
     root.classList.remove('show');
     root.setAttribute('aria-hidden', 'true');
     if (bridge.render) bridge.render();

@@ -21,6 +21,28 @@ let running = false, contextLost = false, qualityTier = 0, rebuildCount = 0;
 let paintedOk = false, paintedAt = 0, lastVerifyAt = 0, paintFailStreak = 0;
 let paintSample = null, lastFrameAt = 0, listenersBound = false;
 let step = 'module', rebuildPromise = null; // v0.22.103 debug + no stacked rebuilds
+/* v0.22.111: same context-lifecycle fix as tycoon3d — capped,
+   backed-off auto-rebuild (was 700ms loop), wait-for-restore first,
+   intentional release must not toast/rebuild, scene disposed. */
+const REBUILD_DELAYS = [2500, 5000, 12000, 30000, 60000];
+let rebuildStreak = 0, nextRebuildAt = 0, rebuildTimer = null, initGen = 0;
+function scheduleRebuild(firstWaitMs) {
+  if (rebuildTimer || rebuildStreak >= REBUILD_DELAYS.length) return;
+  const wait = Math.max(firstWaitMs || 0, nextRebuildAt - Date.now(), 0);
+  rebuildTimer = setTimeout(() => {
+    rebuildTimer = null;
+    if (running && contextLost) rebuild().catch(() => {});
+  }, wait);
+}
+function disposeScene() {
+  if (!scene) return;
+  scene.traverse((o) => {
+    if (o.geometry) { try { o.geometry.dispose(); } catch (e) {} }
+    if (o.material) (Array.isArray(o.material) ? o.material : [o.material])
+      .forEach((m) => { if (!(m.userData && m.userData.gfxShared)) {
+        try { m.dispose(); } catch (e) {} } });
+  });
+}
 let billy, billySprite, billyPos = new THREE.Vector3(0, 0, -9);
 let billyTarget = new THREE.Vector3(0, 0, -9);
 /* v0.22.21 multi-teacher: bosses[] is the fight; billy/billyPos/boss stay as
@@ -81,6 +103,7 @@ function canvasTexture(w, h, draw) {
 async function init() {
   step = 'init:renderer';
   if (renderer) return;
+  const gen = ++initGen;
   // v0.22.103 Chrome/Google-app compat fallback ladder (see tycoon3d)
   try {
     renderer = new THREE.WebGLRenderer({ antialias: qualityTier < 2,
@@ -101,12 +124,17 @@ async function init() {
   container.appendChild(renderer.domElement);
   renderer.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none';
   renderer.domElement.addEventListener('webglcontextlost', (e) => {
-    e.preventDefault(); contextLost = true; paintedOk = false;
+    e.preventDefault();
+    if (gen !== initGen) return; // intentional release of a dead canvas
+    contextLost = true; paintedOk = false;
     window.dispatchEvent(new CustomEvent('acme-boss-contextlost'));
-    if (running) setTimeout(() => { if (running && contextLost) rebuild().catch(() => {}); }, 700);
+    if (running) scheduleRebuild(REBUILD_DELAYS[0]); // wait for restore first
   });
   renderer.domElement.addEventListener('webglcontextrestored', () => {
+    if (gen !== initGen) return;
     contextLost = false;
+    if (rebuildTimer) { clearTimeout(rebuildTimer); rebuildTimer = null; }
+    try { resize(); } catch (e) {}
     window.dispatchEvent(new CustomEvent('acme-boss-contextrestored'));
   });
 
@@ -179,7 +207,7 @@ function verifyPainted() {
     const pass = opaque / total > 0.5 && buckets.size >= 10 && dominant / total < 0.92;
     paintSample = { buckets: buckets.size,
       dominantFrac: +(dominant / total).toFixed(3), pass };
-    if (pass) { paintedOk = true; paintFailStreak = 0; paintedAt = performance.now(); }
+    if (pass) { paintedOk = true; paintFailStreak = 0; paintedAt = performance.now(); rebuildStreak = 0; nextRebuildAt = 0; }
     else if (!(paintedOk && ++paintFailStreak < 2)) paintedOk = false;
     return paintedOk;
   } catch (e) {
@@ -189,7 +217,10 @@ function verifyPainted() {
 }
 function teardown() {
   const wasRunning = running;
+  initGen++; // stale canvas events no-op
+  if (rebuildTimer) { clearTimeout(rebuildTimer); rebuildTimer = null; }
   stopLoop();
+  disposeScene();
   if (renderer) {
     try { renderer.dispose(); } catch (e) {}
     try { renderer.forceContextLoss(); } catch (e) {}
@@ -211,7 +242,13 @@ function release() {
   running = false;
   teardown();
 }
-async function rebuild() {
+async function rebuild(opts) {
+  if (opts && opts.force) {
+    rebuildStreak = 0; nextRebuildAt = 0;
+    if (rebuildTimer) { clearTimeout(rebuildTimer); rebuildTimer = null; }
+  }
+  if (!rebuildPromise && rebuildStreak >= REBUILD_DELAYS.length) return false;
+  if (!rebuildPromise && Date.now() < nextRebuildAt) { scheduleRebuild(0); return false; }
   if (rebuildPromise) return rebuildPromise;
   rebuildPromise = rebuildOnce().finally(() => { rebuildPromise = null; });
   return rebuildPromise;
@@ -219,7 +256,9 @@ async function rebuild() {
 async function rebuildOnce() {
   step = 'rebuild';
   qualityTier = Math.min(2, qualityTier + 1);
-  rebuildCount++;
+  rebuildCount++; rebuildStreak++;
+  nextRebuildAt = Date.now() +
+    REBUILD_DELAYS[Math.min(rebuildStreak - 1, REBUILD_DELAYS.length - 1)];
   const wasRunning = teardown();
   await init();
   ensureExtraBosses(bossCfgs ? bossCfgs.length : 1);
@@ -450,13 +489,18 @@ function resize() {
 
 let lookPointer = null, lastLX = 0, lastLY = 0;
 function bindControls() {
+  const el = renderer.domElement;
+  // v0.22.111: after release()+re-init the canvas is NEW — bind its
+  // pointerdown again (old guard left re-entered fights un-aimable);
+  // window/DOM-button listeners still bind only once below.
+  if (!el.__acmeBound) { el.__acmeBound = true;
+    el.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') { firing = true; firePointer = e.pointerId; }
+      else if (lookPointer === null) { lookPointer = e.pointerId; lastLX = e.clientX; lastLY = e.clientY; }
+    });
+  }
   if (controlsBound) return;
   controlsBound = true;
-  const el = renderer.domElement;
-  el.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'mouse') { firing = true; firePointer = e.pointerId; }
-    else if (lookPointer === null) { lookPointer = e.pointerId; lastLX = e.clientX; lastLY = e.clientY; }
-  });
   window.addEventListener('pointermove', (e) => {
     if (e.pointerId !== lookPointer) return;
     player.yaw -= (e.clientX - lastLX) * 0.0042;
@@ -800,7 +844,7 @@ function loop() {
     if (gl && gl.isContextLost()) {
       contextLost = true; paintedOk = false;
       window.dispatchEvent(new CustomEvent('acme-boss-contextlost'));
-      if (running) setTimeout(() => { if (running && contextLost) rebuild().catch(() => {}); }, 700);
+      if (running) scheduleRebuild(REBUILD_DELAYS[0]);
       return;
     }
   } catch (e) {}
@@ -1056,6 +1100,7 @@ function resetFight() {
 
 window.AcmeBoss = {
   async start(opts) {
+    if (!running) { rebuildStreak = 0; nextRebuildAt = 0; } // fresh entry
     callbacks = Object.assign(callbacks, opts || {});
     if (opts && opts.weapon) weapon = Object.assign({}, weapon, opts.weapon);
     if (opts && opts.melee) melee = Object.assign({}, melee, opts.melee);
@@ -1101,7 +1146,7 @@ window.AcmeBoss = {
       paintedAgoMs: paintedAt ? Math.round(performance.now() - paintedAt) : null,
       lastFrameAgoMs: lastFrameAt ? Math.round(performance.now() - lastFrameAt) : null,
       verifyAgoMs: lastVerifyAt ? Math.round(performance.now() - lastVerifyAt) : null,
-      contextLost, qualityTier, rebuildCount, step,
+      contextLost, qualityTier, rebuildCount, rebuildStreak, step,
       glVersion: (() => { try { const gl = renderer && renderer.getContext();
         return gl ? String(gl.getParameter(gl.VERSION)).slice(0, 28) : null; }
         catch (e) { return null; } })(),

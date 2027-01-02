@@ -11,18 +11,18 @@ import fs from 'node:fs'; import assert from 'node:assert';
 const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
 const tycoon = fs.readFileSync(new URL('tycoon3d.js', root), 'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.110');
-assert.ok(html.includes("window.ACME_VERSION='0.22.110'"));
-assert.ok(html.includes('v0.22.110 切換'), 'settings version pill');
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.111');
+assert.ok(html.includes("window.ACME_VERSION='0.22.111'"));
+assert.ok(html.includes('v0.22.111 切換'), 'settings version pill');
 const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
-assert.equal(versions[0].version, '0.22.110'); assert.equal(versions[0].path, './');
+assert.equal(versions[0].version, '0.22.111'); assert.equal(versions[0].path, './');
 assert.ok(versions.some(v => v.version === '0.22.99' && v.path === 'versions/v0.22.99/'), 'v0.22.99 snapshot listed');
 assert.ok(html.includes("{version:'0.22.99',label:'v0.22.99（測試版）',path:'versions/v0.22.99/'}"), 'fallback lists snapshot');
-for (const t of ['school.js?v=0.22.110', 'tycoon3d.js?v=0.22.110'])
+for (const t of ['school.js?v=0.22.111', 'tycoon3d.js?v=0.22.111'])
   assert.ok(html.includes(t), 'cache bust ' + t);
 
 // --- classroom 3D actually paints / recovers ---
-assert.ok(tycoon.includes('async function rebuild()'), 'renderer rebuild exists');
+assert.ok(tycoon.includes('async function rebuild(opts)'), 'renderer rebuild exists');
 assert.ok(tycoon.includes('renderer.forceContextLoss()'), 'old context released');
 assert.ok(tycoon.includes('qualityTier = Math.min(2, qualityTier + 1)'), 'rebuild lowers quality tier');
 assert.ok(tycoon.includes('qualityTier === 0 ? 1.5 : qualityTier === 1 ? 1.25 : 1'), 'pixel ratio capped/tiered');
@@ -35,7 +35,7 @@ assert.ok(html.includes('.ty-fallback{display:none!important}'), 'flat div perma
 assert.ok(html.includes('id="ty3dRetry"'), 'visible retry button');
 assert.ok(html.includes('即刻重試 3D'), 'retry button label');
 assert.ok(html.includes('showTyFallback();\n    var seq=++tyStartSeq'), 'loading chip FIRST on entry, before renderTy (v0.22.104)');
-assert.ok(html.includes('window.AcmeTycoon.rebuild()'), 'watchdog/button escalate to rebuild');
+assert.ok(html.includes('window.AcmeTycoon.rebuild'), 'watchdog/button escalate to rebuild');
 assert.ok(html.includes('d.paintedAgoMs<2500'), 'watchdog needs fresh paint proof');
 assert.ok(html.includes('已等 '), 'chip shows elapsed seconds, never silent blank');
 assert.ok(!html.includes('已切換平面課室'), 'no flat-mode toast');

@@ -303,9 +303,13 @@ function tapAt(cx, cy) {
 function mount(el, o) {
   opts = o; container = el;
   try {
+    // v0.22.111: a lost context must not be reused on re-entry
+    if (renderer) { try { const gl = renderer.getContext();
+      if (gl && gl.isContextLost()) release(); } catch (e) { release(); } }
     if (!renderer) {
       renderer = new THREE.WebGLRenderer({ antialias: true });
       applyRenderer(renderer, 1.1);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       if (!GFX_ON) renderer.shadowMap.enabled = false;
       renderer.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
       bindPointer(renderer.domElement);
@@ -323,9 +327,30 @@ function mount(el, o) {
   }
 }
 function stop() { running = false; if (raf) cancelAnimationFrame(raf); raf = null; }
+/* v0.22.111: fully release this scene's WebGL context when leaving
+   (was stop() only — school+campus+street contexts stayed live
+   forever and Chrome killed the classroom's on boss/school return,
+   rebuild loop x380). Only one scene's context live at a time;
+   mount() rebuilds from module state on re-entry. */
+function release() {
+  stop();
+  if (scene) scene.traverse((o) => {
+    if (o.geometry) { try { o.geometry.dispose(); } catch (e) {} }
+    if (o.material) (Array.isArray(o.material) ? o.material : [o.material])
+      .forEach((m) => { if (!(m.userData && m.userData.gfxShared)) {
+        try { m.dispose(); } catch (e) {} } });
+  });
+  if (renderer) {
+    try { renderer.dispose(); } catch (e) {}
+    try { renderer.forceContextLoss(); } catch (e) {}
+    if (renderer.domElement) renderer.domElement.remove();
+  }
+  renderer = null; scene = null; camera = null; built = false;
+  floorGroups = []; floorMats = []; hitMeshes = []; npcSprites = [];
+}
 
 window.AcmeSchool3D = {
-  mount, stop, setFloor,
+  mount, stop, release, setFloor,
   setDayNight: applyDayNight,
   resize,
   state: () => ({ built, running, floor: curFloor, floors: floorGroups.length,
