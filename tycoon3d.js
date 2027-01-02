@@ -14,6 +14,7 @@ let running = false, watchdog = null, lastFrameAt = 0; // rAF-stall watchdog
 let paintedOk = false, paintedAt = 0, lastVerifyAt = 0; // v0.21.9 real-paint proof
 let paintFailStreak = 0, paintSample = null; // v0.21.12 latch + diagnostics
 let contextLost = false, qualityTier = 0, rebuildCount = 0, listenersBound = false;
+let rebuildPromise = null; // v0.22.110: never stack rebuilds (see rebuild())
 let step = 'module'; // v0.22.103 debug: which stage is stuck
 let assetsLoading = false; // v0.22.100 rebuild-safe asset load
 let initGen = 0; // stale window listeners from dead renderers no-op
@@ -1083,10 +1084,10 @@ function rebuildDesks() {
     const g = buildDeskUnit(shadows, seat.chairLv || 1);
     g.position.set(seat.x, 0, seat.z);
     g.rotation.y = (seat.rot || 0) * Math.PI / 180;
-    g.scale.setScalar(0.01);
+    g.scale.setScalar(DESK_SCALE * 0.55); // v0.22.110 visible even if pop stalls
     if (seat.broken) { g.rotation.z = 0.14; g.position.y = -0.06; }
     scene.add(g);
-    desks.push({ group: g, x: seat.x, z: seat.z, index: i, targetScale: DESK_SCALE, pop: 0 });
+    desks.push({ group: g, x: seat.x, z: seat.z, index: i, targetScale: DESK_SCALE, pop: 0.55 });
   });
   if (editMode && selectedIdx >= 0 && seats[selectedIdx])
     moveSelectRing(seats[selectedIdx].x, seats[selectedIdx].z, true);
@@ -1347,6 +1348,11 @@ function frameStep() {
     if (gl && gl.isContextLost()) {
       contextLost = true; paintedOk = false;
       window.dispatchEvent(new CustomEvent('acme-tycoon-contextlost'));
+      /* v0.22.110: a silently-killed context (boss/school return on
+         weak phones) fires no canvas event, so nothing scheduled the
+         rebuild the event path schedules — room shell + LOST forever.
+         Schedule it here too; rebuild() is single-flight. */
+      if (running) setTimeout(() => { if (running && contextLost) rebuild().catch(() => {}); }, 700);
       return;
     }
   } catch (e) {}
@@ -1442,6 +1448,16 @@ function release() {
   teardown();
 }
 async function rebuild() {
+  /* v0.22.110 single-flight: watchdog (6s) + contextlost handler +
+     retry button could stack rebuilds on a slow phone, each tearing
+     down the previous one's half-built renderer — perpetual
+     ctx=LOST / shell-only room on boss/school return (dih v104-107).
+     Concurrent callers share the one in-flight rebuild. */
+  if (rebuildPromise) return rebuildPromise;
+  rebuildPromise = rebuildOnce().finally(() => { rebuildPromise = null; });
+  return rebuildPromise;
+}
+async function rebuildOnce() {
   qualityTier = Math.min(2, qualityTier + 1);
   rebuildCount++;
   const wasRunning = teardown();
@@ -1458,6 +1474,7 @@ window.AcmeTycoon = {
   resize,
   async start(opts) {
     callbacks = Object.assign(callbacks, opts || {});
+    if (rebuildPromise) { try { await rebuildPromise; } catch (e) {} }
     // v0.22.100: re-entering must heal a dead canvas, not reuse it
     let glLost = false;
     try { const gl = renderer && renderer.getContext(); glLost = !!(gl && gl.isContextLost()); } catch (e) {}
@@ -1494,7 +1511,7 @@ window.AcmeTycoon = {
       canvas: renderer ? [renderer.domElement.width, renderer.domElement.height] : null,
       paintedOk, paintSample, paintedAgoMs: paintedAt ? Math.round(performance.now() - paintedAt) : null,
       lastFrameAgoMs: lastFrameAt ? Math.round(performance.now() - lastFrameAt) : null,
-      contextLost, qualityTier, rebuildCount, step,
+      contextLost, qualityTier, rebuildCount, step, rebuilding: !!rebuildPromise,
       glVersion: (() => { try { const gl = renderer && renderer.getContext();
         return gl ? String(gl.getParameter(gl.VERSION)).slice(0, 28) : null; }
         catch (e) { return null; } })(),
