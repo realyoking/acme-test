@@ -1,4 +1,4 @@
-// v0.22.100 staging: NO 2D flat classroom (kign: "make no 2D even so
+// v0.22.101 staging: NO 2D flat classroom (kign: "make no 2D even so
 // lag / My friend only get 2D / In his 補習社 / Fix it") + Liang Jian0
 // challenge entry fix (dih: click instantly returned to classroom).
 import fs from 'node:fs'; import assert from 'node:assert'; import vm from 'node:vm';
@@ -6,14 +6,14 @@ const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
 const tycoon = fs.readFileSync(new URL('tycoon3d.js', root), 'utf8');
 const school = fs.readFileSync(new URL('school.js', root), 'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.100');
-assert.ok(html.includes("window.ACME_VERSION='0.22.100'"));
-assert.ok(html.includes('v0.22.100 切換'), 'settings version pill');
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.101');
+assert.ok(html.includes("window.ACME_VERSION='0.22.101'"));
+assert.ok(html.includes('v0.22.101 切換'), 'settings version pill');
 const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
-assert.equal(versions[0].version, '0.22.100'); assert.equal(versions[0].path, './');
+assert.equal(versions[0].version, '0.22.101'); assert.equal(versions[0].path, './');
 assert.ok(versions.some(v => v.version === '0.22.97' && v.path === 'versions/v0.22.97/'), 'v0.22.97 snapshot listed');
 assert.ok(html.includes("{version:'0.22.97',label:'v0.22.97（測試版）',path:'versions/v0.22.97/'}"), 'fallback lists snapshot');
-for (const t of ['school.js?v=0.22.100', 'tycoon3d.js?v=0.22.100'])
+for (const t of ['school.js?v=0.22.101', 'tycoon3d.js?v=0.22.101'])
   assert.ok(html.includes(t), 'cache bust ' + t);
 
 // --- no 2D: canvas always visible, flat fallback gone, retry loop ---

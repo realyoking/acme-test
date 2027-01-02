@@ -3,7 +3,7 @@ import fs from 'node:fs'; import assert from 'node:assert';
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const boss=fs.readFileSync(new URL('../boss3d.js',import.meta.url),'utf8');
 assert.equal(JSON.parse(fs.readFileSync(new URL('../version.json',import.meta.url),'utf8')).version,'0.22.21');
-assert.ok(html.includes("window.ACME_VERSION='0.22.100'"));
+assert.ok(html.includes("window.ACME_VERSION='0.22.101'"));
 // Billy softened for Lv1, Mrs Lee v0.22.9 nerf kept
 assert.ok(html.includes('hp:420,throwDmg:8,rageDmg:12,moveSpeed:3.2,rageSpeed:4.4,throwMs:2100,rageThrowMs:1500'),'billy softened');
 assert.ok(html.includes('hp:1400,throwDmg:14,rageDmg:20'),'mrslee nerf kept');
