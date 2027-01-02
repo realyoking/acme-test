@@ -237,7 +237,8 @@ function buildRoom() {
   const floorTex = floorTexture();
   floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping;
   floorTex.repeat.set(2, 2);
-  const woodMaps = GFX_ON ? groundMaps('wood') : null;
+  let woodMaps = null;
+  try { woodMaps = GFX_ON ? groundMaps('wood') : null; } catch (e) { woodMaps = null; }
   if (woodMaps) { woodMaps.roughnessMap.repeat.set(2, 2); woodMaps.normalMap.repeat.set(2, 2); }
   const floor = new THREE.Mesh(new THREE.BoxGeometry(11, 0.3, 9),
     new THREE.MeshStandardMaterial({ map: floorTex, roughness: 1,
@@ -788,7 +789,7 @@ async function initOnce() {
 
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0x8fc3e8); renderer.setClearColor(0x8fc3e8, 1); // v0.21.12 opaque sky; canvas stays opacity:0 until the room itself is pixel-proven, so a blank canvas still cannot cover the 2D underlay
-  scene.fog = new THREE.Fog(0x8fc3e8, GFX_ON ? 34 : 30, GFX_ON ? 58 : 52); // subtle: room stays clear
+  scene.fog = new THREE.Fog(0x8fc3e8, 42, 80); // v0.22.104 camera is ~31 away; old fog from 30 could wash room to sky-only
   camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
   clock = new THREE.Clock();
 
@@ -809,12 +810,24 @@ async function initOnce() {
   // with timeouts — a slow/hung asset must never leave a blank blue
   // classroom (v0.21.6 retest: gradient only, no desks/students for 30s+).
   step = 'init:room';
-  buildRoom();
-  buildFurniture();
-  buildEditHelpers();
-  ready = true; step = 'ready';
-  setBuilding(buildingInfo);
-  loadAssetsBackground();
+  /* v0.22.104 (Safari: works once, after reload only sky+UI): a throw
+     in any build step used to abort init after the scene/sky existed,
+     leaving sky-only forever. Isolate each step, record it in step
+     for the debug line, and always leave a real room standing. */
+  try { buildRoom(); } catch (e) {
+    step = 'init:room-fallback';
+    try {
+      const floor = box(11, 0.3, 9, 0xc98d54, 0, -0.15, 0.4);
+      const back = box(11, 4.8, 0.3, 0xf6e7cb, 0, 2.4, -4.1);
+      const left = box(0.3, 4.8, 9, 0xf0dcba, -5.5, 2.4, 0.4);
+      scene.add(floor, back, left);
+    } catch (e2) {}
+  }
+  try { buildFurniture(); } catch (e) { step = 'init:furniture-failed'; }
+  try { buildEditHelpers(); } catch (e) {}
+  ready = true; if (step === 'init:room') step = 'ready';
+  try { setBuilding(buildingInfo); } catch (e) { step = 'init:building-failed'; }
+  try { loadAssetsBackground(); } catch (e) {}
 
   const el = renderer.domElement;
   el.addEventListener('pointerdown', (e) => {
@@ -1390,8 +1403,8 @@ function setDayNight(t) {
   const sky = new THREE.Color(t.sky[0]/255, t.sky[1]/255, t.sky[2]/255);
   scene.background = sky; renderer.setClearColor(sky, 1); // v0.21.12 opaque day/night sky
   if (scene.fog) scene.fog.color.copy(sky);
-  if (dnHemi) dnHemi.intensity = t.hemi;
-  if (dnSun) { dnSun.intensity = t.sun;
+  if (dnHemi) dnHemi.intensity = Math.max(0.55, t.hemi); // v0.22.104 room always readable
+  if (dnSun) { dnSun.intensity = Math.max(0.5, t.sun);
     dnSun.color.setRGB(t.sunColor[0]/255, t.sunColor[1]/255, t.sunColor[2]/255); }
   if (dnFill) dnFill.intensity = 0.25 + t.hemi * 0.3;
 }
@@ -1442,6 +1455,7 @@ window.AcmeTycoon = {
   setDayNight,
   rebuild,
   release,
+  resize,
   async start(opts) {
     callbacks = Object.assign(callbacks, opts || {});
     // v0.22.100: re-entering must heal a dead canvas, not reuse it
@@ -1486,6 +1500,7 @@ window.AcmeTycoon = {
         catch (e) { return null; } })(),
       glLost: (() => { try { const gl = renderer && renderer.getContext(); return !!(gl && gl.isContextLost()); } catch (e) { return true; } })(),
       verifyAgoMs: lastVerifyAt ? Math.round(performance.now() - lastVerifyAt) : null,
+      sceneChildren: scene ? scene.children.length : 0,
       containerSize: [container.clientWidth, container.clientHeight],
       canvasInDom: !!(renderer && renderer.domElement.isConnected),
       clientSize: renderer ? [renderer.domElement.clientWidth, renderer.domElement.clientHeight] : null };

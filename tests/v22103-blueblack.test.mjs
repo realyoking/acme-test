@@ -1,4 +1,4 @@
-// v0.22.103 staging: classroom blank-blue round 2 (dih v0.22.100: 3
+// v0.22.104 staging: classroom blank-blue round 2 (dih v0.22.100: 3
 // entries, NO loading chip, NO retry, 20s+ no recovery) + boss black
 // screen (friend: UI present, arena black). Root causes fixed:
 // chip shown only after renderTy (a throw killed chip+watchdog),
@@ -12,10 +12,10 @@ const html = fs.readFileSync(new URL('index.html', root), 'utf8');
 const ty = fs.readFileSync(new URL('tycoon3d.js', root), 'utf8');
 const boss = fs.readFileSync(new URL('boss3d.js', root), 'utf8');
 const school = fs.readFileSync(new URL('school.js', root), 'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.103');
-assert.ok(html.includes("window.ACME_VERSION='0.22.103'"));
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.104');
+assert.ok(html.includes("window.ACME_VERSION='0.22.104'"));
 const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
-assert.equal(versions[0].version, '0.22.103'); assert.equal(versions[0].path, './');
+assert.equal(versions[0].version, '0.22.104'); assert.equal(versions[0].path, './');
 assert.ok(versions.some(v => v.version === '0.22.102' && v.path === 'versions/v0.22.102/'), 'v0.22.102 snapshot listed');
 
 // --- classroom: chip FIRST, before renderTy, entry steps isolated ---

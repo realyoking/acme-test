@@ -131,9 +131,17 @@ async function init() {
   scene.add(redGlow);
 
   step = 'init:arena';
-  buildArena();
-  await buildBilly();
-  buildGun();
+  /* v0.22.104 isolate build steps (see tycoon3d): never sky/black-only */
+  try { buildArena(); } catch (e) {
+    step = 'init:arena-fallback';
+    try {
+      const floor = box(20, 0.3, 26, 0xc98d54, 0, -0.15, 0);
+      const back = box(20, 6, 0.3, 0x2a3a5f, 0, 3, -12);
+      scene.add(floor, back);
+    } catch (e2) {}
+  }
+  try { await buildBilly(); } catch (e) { step = 'init:billy-failed'; }
+  try { buildGun(); } catch (e) { step = 'init:gun-failed'; }
   bindControls();
   resize();
   if (!listenersBound) { listenersBound = true;
@@ -1098,6 +1106,7 @@ window.AcmeBoss = {
         return gl ? String(gl.getParameter(gl.VERSION)).slice(0, 28) : null; }
         catch (e) { return null; } })(),
       glLost: (() => { try { const gl = renderer && renderer.getContext(); return !!(gl && gl.isContextLost()); } catch (e) { return true; } })(),
+      sceneChildren: scene ? scene.children.length : 0,
       containerSize: [container.clientWidth, container.clientHeight],
       canvasInDom: !!(renderer && renderer.domElement.isConnected),
       clientSize: renderer ? [renderer.domElement.clientWidth, renderer.domElement.clientHeight] : null };
