@@ -1,14 +1,14 @@
-// v0.22.117 staging: handteacher6 more 劇情 — 「基金導師校友社區校友導師第一次運動會」
+// v0.22.118 staging: handteacher6 more 劇情 — 「基金導師校友社區校友導師第一次運動會」
 // Alumni mentors host their first sports day after 「基金導師校友社區校友導師第一次家長日」, same checkStory system (seen stamped at dialogue
 // end, old saves past the threshold backfill sequentially).
 import fs from 'node:fs'; import assert from 'node:assert'; import vm from 'node:vm';
 const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.117');
-assert.ok(html.includes("window.ACME_VERSION='0.22.117'"));
-assert.ok(html.includes('v0.22.117 切換'), 'settings version pill');
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.118');
+assert.ok(html.includes("window.ACME_VERSION='0.22.118'"));
+assert.ok(html.includes('v0.22.118 切換'), 'settings version pill');
 const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
-assert.equal(versions[0].version, '0.22.117'); assert.equal(versions[0].path, './');
+assert.equal(versions[0].version, '0.22.118'); assert.equal(versions[0].path, './');
 assert.ok(versions.some(v => v.version === '0.22.112' && v.path === 'versions/v0.22.112/'), 'v0.22.112 snapshot listed');
 assert.ok(html.includes("{version:'0.22.112',label:'v0.22.112（測試版）',path:'versions/v0.22.112/'}"), 'fallback lists snapshot');
 // wiring: flag, threshold, dispatch, order
@@ -27,7 +27,7 @@ for (const who of ["who:'tangzisen'","who:'zhou'","who:'mrslee'"])
 for (const t of ['基金導師校友社區校友導師第一次運動會','基金導師校友社區校友導師第一次家長日','第一次運動會','運動場','號碼布','社區','免費','校友','校友證','傳承簿','0 分新生','第一步','你唔在乎你嘅成績','留人堂','0 分測驗卷','由 0 分到 100 分','下一站','正式開始','細路，基金導師校友社區校友導師第一次運動會完啦——由 0 分到 100 分，今日 Acme 嘅機會會由校友親手傳入社區，陪下一批 0 分新生行落去。下一站，又會係邊度？呢一步，又邊個估到？'])
   assert.ok(block.includes(t), 'story content: ' + t);
 const wn = html.slice(html.indexOf('window.ACME_WHATS_NEW='), html.indexOf('window.acmeWhatsNewKey'));
-for (const needle of ['基金導師校友社區校友導師第一次運動會','$18,200,000,000','85 段','劇情進度','科學展覽','$160,000','基金導師校友社區校友導師第一次家長日','$15,200,000,000','累積收入','結尾留鈎：下一站又會係邊度？呢一步，又邊個估到？'])
+for (const needle of ['基金導師校友社區校友導師第一次運動會','$18,200,000,000','86 段','劇情進度','科學展覽','$160,000','基金導師校友社區校友導師第一次家長日','$15,200,000,000','累積收入','結尾留鈎：下一站又會係邊度？呢一步，又邊個估到？'])
   assert.ok(wn.includes(needle), 'whats-new: ' + needle);
 
 // --- run the REAL story code: old save past threshold backfills ---
