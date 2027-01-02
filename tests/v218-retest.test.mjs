@@ -14,7 +14,7 @@ assert.ok(tycoon.includes('webglcontextlost'), 'context lost handled');
 assert.ok(tycoon.includes('diagnostics()'), 'diagnostics exposed');
 // 2D fallback classroom, never blank gradient
 assert.ok(html.includes('function showTyFallback()'), 'fallback fn');
-assert.ok(html.includes('平面課室模式'), 'fallback label');
+assert.ok(html.includes('ty3dLoading'), 'v0.22.99 loading chip, no flat label');
 assert.ok(html.includes('assets/bg-classroom.webp') && html.includes('assets/desk.webp'), 'fallback art');
 assert.ok(html.includes('paintWatch'), 'fallback via paint watchdog (v0.21.12)');
 assert.ok(html.includes('hideTyFallback();'), 'fallback removed when 3D loads');

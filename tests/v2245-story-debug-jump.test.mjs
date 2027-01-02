@@ -5,11 +5,11 @@
 import fs from 'node:fs'; import assert from 'node:assert'; import vm from 'node:vm';
 const root = new URL('../', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', root), 'utf8');
-assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.97');
-assert.ok(html.includes("window.ACME_VERSION='0.22.97'"));
-assert.ok(html.includes('v0.22.97 切換'), 'settings version pill');
+assert.equal(JSON.parse(fs.readFileSync(new URL('version.json', root), 'utf8')).version, '0.22.99');
+assert.ok(html.includes("window.ACME_VERSION='0.22.99'"));
+assert.ok(html.includes('v0.22.99 切換'), 'settings version pill');
 const versions = JSON.parse(fs.readFileSync(new URL('versions.json', root), 'utf8')).versions;
-assert.equal(versions[0].version, '0.22.97'); assert.equal(versions[0].path, './');
+assert.equal(versions[0].version, '0.22.99'); assert.equal(versions[0].path, './');
 assert.ok(versions.some(v => v.version === '0.22.44' && v.path === 'versions/v0.22.44/'), 'v0.22.44 snapshot listed');
 assert.ok(html.includes("{version:'0.22.44',label:'v0.22.44（測試版）',path:'versions/v0.22.44/'}"), 'fallback lists snapshot');
 for (const t of ['id="storyJumpList"', 'function previewStoryBeat(beat)',
@@ -111,7 +111,7 @@ function harness(ty, confirmAnswer = true) {
   const h = harness({ coins: 0, earned: 0, served: 0,
     storySeenMigrated: 1, storySeen: {} });
   h.run('renderStoryJumpList()');
-  assert.equal(h.jumpList.children.length, 71, 'all segments listed');
+  assert.equal(h.jumpList.children.length, 72, 'all segments listed');
   const scienceRow = h.jumpList.children[17];
   const [name, prev, jump] = scienceRow.children;
   assert.ok(name.textContent.includes('科學展覽'), 'row 18 is 科學展覽');
