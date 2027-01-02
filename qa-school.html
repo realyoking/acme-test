@@ -3,6 +3,7 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script src="school.js"></script>
 <script type="module" src="school3d.js"></script>
+<script type="module" src="campus3d.js"></script>
 <script>
 var ty={coins:8888,earned:0,seatsOwned:8,pendingStudents:0,school:{plots:[{type:'library',lv:2,spent:2000},null,{type:'tuckshop',lv:1,spent:500},null,null,null],visited:true,recruitAt:0,rooms:{}}};
 window.addEventListener('load',function(){
@@ -12,7 +13,7 @@ window.addEventListener('load',function(){
     var q=new URLSearchParams(location.search);
     if(q.get('floor')) setTimeout(function(){document.querySelectorAll('#scLift button').forEach(function(b){if(b.dataset.floor===q.get('floor'))b.click()})},600);
     if(q.get('view')==='campus') setTimeout(function(){document.getElementById('scTabCampus').click()},600);
-    setTimeout(function(){console.log('STATE',JSON.stringify(window.AcmeSchool3D&&window.AcmeSchool3D.state()))},2500);
+    setTimeout(function(){console.log('STATE',JSON.stringify((window.AcmeSchool3D&&window.AcmeSchool3D.state())+' CAMPUS '+JSON.stringify(window.AcmeCampus3D&&window.AcmeCampus3D.state())))},2500);
   },800);
 });
 </script>

@@ -11,7 +11,7 @@
    (Cache-Control: max-age=600) and in-app browsers may ignore hard refresh,
    so dih still saw v0.21.12 after v0.22.0 shipped. Check version.json
    no-store on load; if it differs, reload once with a cache-busting ?v=. */
-window.ACME_VERSION='0.22.96';
+window.ACME_VERSION='0.22.97';
 (function(){try{
   if(sessionStorage.getItem('acmeVerTried')===window.ACME_VERSION)return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'})
@@ -1125,6 +1125,41 @@ document.addEventListener('DOMContentLoaded',function(){
   .visit-seat .desk:after{content:'';position:absolute;left:6px;right:6px;top:5px;height:8px;
     background:#fff8e7;border-radius:3px}
   .visit-seat img{position:relative;z-index:1;height:46px;margin-top:-4px}
+  /* v0.22.97 visit 2.5D (YK): stacked iso dollhouse floors, not flat 2D.
+     Each floor = front interior + skewed top slab + skewed side wall;
+     desks sit in 3 depth rows (back rows smaller + iso-shifted). */
+  .visit-floor-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .visit-floor-tabs button{border:2.5px solid #1c2340;border-radius:999px;background:#fff8e7;
+    font-weight:900;font-size:13px;padding:5px 12px;cursor:pointer;box-shadow:2px 2px 0 rgba(28,35,64,.7)}
+  .visit-floor-tabs button.on{background:#ffd34d}
+  .visit-building{margin-top:16px;padding:14px 26px 10px 8px;
+    background:linear-gradient(180deg,#a8dcff,#dff3ff 55%,#bfe8c8);border:3px solid #1c2340;
+    border-radius:16px;overflow:hidden}
+  .visit-floor{position:relative;margin:0 0 10px 14px}
+  .visit-floor .vf-top{height:16px;margin:0 -14px 0 14px;background:#f4a259;
+    border:3px solid #1c2340;border-bottom:none;transform:skewX(-45deg);transform-origin:bottom left}
+  .visit-floor .vf-side{position:absolute;top:16px;right:-14px;bottom:0;width:14px;
+    background:#d97b36;border:3px solid #1c2340;border-left:none;
+    transform:skewY(-45deg);transform-origin:top left}
+  .visit-floor .vf-front{position:relative;border:3px solid #1c2340;overflow:hidden;
+    background:linear-gradient(180deg,#cdeaff 0 30%,#9fd8ae 30% 33%,#eccd96 33% 100%);
+    padding:26px 8px 8px;min-height:118px}
+  .visit-floor .vf-label{position:absolute;top:6px;left:8px;z-index:3;background:#fff8e7;
+    border:2.5px solid #1c2340;border-radius:999px;font-weight:900;font-size:12.5px;
+    padding:2px 10px;box-shadow:2px 2px 0 rgba(28,35,64,.7)}
+  .visit-floor .vf-board{position:absolute;top:6px;right:8px;z-index:3;background:#1e4d3a;color:#fff;
+    border:3px solid #8a5a33;border-radius:8px;font-weight:900;font-size:12px;padding:3px 10px;
+    max-width:58%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .visit-floor .vf-teachers{position:absolute;top:30px;left:6px;z-index:2;display:flex;gap:0}
+  .visit-floor .vf-teachers img{height:74px;filter:drop-shadow(0 5px 5px rgba(0,0,0,.3))}
+  .visit-floor .vf-rows{position:relative;z-index:1;margin-left:52px}
+  .visit-floor .vf-row{display:flex;justify-content:center;gap:6px}
+  .visit-floor .vf-row.r0{transform:translateX(14px) scale(.74);margin-bottom:-14px;opacity:.92}
+  .visit-floor .vf-row.r1{transform:translateX(7px) scale(.87);margin-bottom:-8px}
+  .visit-seat.iso{height:46px;width:46px;flex:0 0 auto}
+  .visit-seat.iso .desk{width:44px;height:24px;transform:translateX(-50%) skewX(-18deg);
+    box-shadow:5px 5px 0 rgba(122,77,33,.55)}
+  .visit-seat.iso img{height:38px}
   .visit-stats{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
   .visit-stats span{background:rgba(255,255,255,.7);border:2.5px solid #1c2340;border-radius:999px;
     padding:5px 12px;font-weight:900;font-size:13.5px}
@@ -1272,7 +1307,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="settings-row" id="accountRow" style="display:none"><span class="k">校長帳號</span><span class="v" id="accountName"></span></div>
     <button class="settings-row" id="versionSwitchBtn" type="button">
       <span class="k">版本<small style="display:block;font-size:12px;font-weight:700;color:#bcd2ff;margin-top:2px">撳一下切換版本（測試版專用）</small></span>
-      <span class="gfx-pill">v0.22.96 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="gfx-pill">v0.22.97 切換 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </button>
     <div id="versionList" style="display:none;flex-direction:column;gap:8px;margin:2px 0 10px"></div>
     <script>
@@ -1286,7 +1321,8 @@ document.addEventListener('DOMContentLoaded',function(){
       if(!btn||!list)return;
       var root=location.pathname.replace(/versions\/v[^/]+\/(index\.html)?$/,'').replace(/index\.html$/,'');
       if(root.slice(-1)!=='/')root+='/';
-      var fallback=[{version:'0.22.96',label:'v0.22.96（最新測試版）',path:'./'},
+      var fallback=[{version:'0.22.97',label:'v0.22.97（最新測試版）',path:'./'},
+        {version:'0.22.96',label:'v0.22.96（測試版）',path:'versions/v0.22.96/'},
         {version:'0.22.95',label:'v0.22.95（測試版）',path:'versions/v0.22.95/'},
         {version:'0.22.94',label:'v0.22.94（測試版）',path:'versions/v0.22.94/'},
         {version:'0.22.93',label:'v0.22.93（測試版）',path:'versions/v0.22.93/'},
@@ -1451,6 +1487,7 @@ document.addEventListener('DOMContentLoaded',function(){
 window.ACME_WHATS_NEW={
   version:window.ACME_VERSION,
   changes:[
+    '🏢 參觀人哋補習社升級 2.5D：補習街撳人哋間補習社「👀 參觀課室」，而家成棟樓逐層疊起、斜面屋頂加側牆、枱櫈有前後景深，唔再係平面圖；上面有「全部樓層／1F／2F…」掣，睇晒所有樓層或者逐層睇都得（跟對方公開數據生成，唯讀）。',
     '🌳 唐子深紀念書院校園外面地面變真 3D 喇：入學校撳「校園空地」，成個校園立體晒——草地、中央行人路、3D 校舍外觀連校徽、圖書館／操場／小食部都係立體建築，唐子森同同學喺草地上面行嚟行去。拖動可以旋轉、雙指縮放，撳空地／建築照舊起樓升級搬拆，撳同學照舊介紹新同學嚟 Acme。',
     '🎓 新系統「校友導師」登場：第一屆畢業生返嚟做兼職導師，幫手睇住成間補習社！累積學生夠 100 位解鎖，去校簿「員工」頁下面「🎓 校友導師」請人，每位 $5,000 起（之後每位貴啲），每位學費 +3%，最多請 10 位合共 +30% 封頂。請咗幾多位會存檔，重新入 game 都喺度。',
     '⚛️ 新老師 Boss「梁建0」登場：佢唔係 Acme 老師，係唐子深紀念書院嘅學校物理老師！入學校畫面，撳上面「挑戰梁建0」就打得（累積賺夠 $8,000 解鎖）。佢會指住你挑戰、拎住物理書掟測驗卷，大招「作用力與反作用力！」50%／20% 血量觸發，1.1 秒前搖俾你走位。',
@@ -1463,6 +1500,7 @@ window.ACME_WHATS_NEW={
     '🔬 正式劇情順序照舊：歌唱比賽→科學展覽（累積 $160,000／2,950 學生）→校慶日→…→正式考試週（累積 $600,000／10,000 學生）→正式放榜日（累積 $720,000／12,000 學生）→升學抉擇（累積 $850,000／14,500 學生）→新分校開幕（累積 $1,000,000／17,000 學生）→分校校長（累積 $1,200,000／20,500 學生）→第一屆畢業生（累積 $1,450,000／24,500 學生）→校友回校日（累積 $1,750,000／29,000 學生）→校友導師計劃（累積 $2,100,000／34,500 學生）→海外交流團（累積 $2,500,000／41,000 學生）→國際學校合作（累積 $3,000,000／49,000 學生）→全球課室（累積 $3,600,000／59,000 學生）→教育科技峰會（累積 $4,300,000／71,000 學生）→獎學金計劃（累積 $5,200,000／85,000 學生）→畢業生獎學金晚宴（累積 $6,300,000／102,000 學生）→社區學習中心（累積 $7,600,000／123,000 學生）→全港補習社大會（累積 $9,200,000／148,000 學生）→教育基金成立（累積 $11,000,000／178,000 學生）→教育基金頒獎禮（累積 $13,200,000／214,000 學生）→基金受惠學生分享會（累積 $15,800,000／257,000 學生）→教育基金擴展計劃（累積 $19,000,000／310,000 學生）→基金學校巡迴講座（累積 $23,000,000／375,000 學生）→基金導師培訓營（累積 $27,500,000／452,000 學生）→基金導師結業禮（累積 $33,000,000／545,000 學生）→基金導師首堂課（累積 $40,000,000／660,000 學生）→基金導師學員成果展（累積 $48,000,000／800,000 學生）→基金導師學員畢業典禮（累積 $58,000,000／970,000 學生）→基金導師校友會成立（累積 $70,000,000／1,170,000 學生）→基金導師校友首聚（累積 $84,000,000／1,410,000 學生）→基金導師校友義教日（累積 $100,000,000／1,700,000 學生）→基金導師校友義教分享會（累積 $120,000,000／2,050,000 學生）→基金導師校友社區課堂（累積 $145,000,000／2,450,000 學生）→基金導師校友社區成果展（累積 $175,000,000／2,950,000 學生）→基金導師校友社區嘉許禮（累積 $210,000,000／3,550,000 學生）→基金導師校友社區傳承日（累積 $255,000,000／4,300,000 學生）→基金導師校友社區周年晚會（累積 $310,000,000／5,200,000 學生）→基金導師校友社區新學年（累積 $375,000,000／6,300,000 學生）→基金導師校友社區開學禮（累積 $450,000,000／7,600,000 學生）→基金導師校友社區第一堂課（累積 $545,000,000／9,200,000 學生）→基金導師校友社區第一次小測（累積 $660,000,000／11,100,000 學生）→基金導師校友社區家長日（累積 $800,000,000／13,400,000 學生）→基金導師校友社區運動會（累積 $960,000,000／16,100,000 學生）→基金導師校友社區學校旅行（累積 $1,150,000,000／19,400,000 學生）→基金導師校友社區歌唱比賽（累積 $1,400,000,000／23,400,000 學生）→基金導師校友社區科學展覽（累積 $1,700,000,000／28,200,000 學生）→基金導師校友社區校慶日（累積 $2,050,000,000／34,000,000 學生）→基金導師校友社區暑假特訓營（累積 $2,450,000,000／41,000,000 學生）→基金導師校友社區開學典禮（累積 $2,940,000,000／49,000,000 學生），累積收入唔等於現金。'
   ],
   checklist:[
+    '去補習街撳一間人哋補習社「👀 參觀課室」：係咪 2.5D 成棟樓疊起？「全部樓層」同逐層掣（1F／2F…）撳唔撳到、樓層數啱唔啱佢等級？截圖貼返嚟 🙏',
     '入唐子深紀念書院撳「校園空地」：外面地面係咪變咗真 3D（草地、路、校舍、建築立體）？拖動旋轉、雙指縮放順唔順？撳空地起建築、撳唐子森，係咪照舊有反應？手機 lag 唔 lag？截圖貼返嚟 🙏',
     '去校簿「員工」頁拉落去：有冇「🎓 校友導師」卡？未夠 100 位累積學生會顯示 🔒 進度；夠咗撳請一位，學費係咪即刻 +3%、重新入 game 人數仲喺度？截圖貼返嚟 🙏',
     '入唐子深紀念書院：上面有冇「挑戰梁建0」掣連佢個樣？撳入去有冇學校物理老師對白？截圖貼返嚟 🙏',
@@ -1470,7 +1508,7 @@ window.ACME_WHATS_NEW={
     '打贏之後去校簿「員工」頁：梁建0 有冇出現俾你請？請完課室有冇見到佢？',
     '開設定→劇情進度：預覽「基金導師校友社區開學典禮」，最後一句係咪完整寫住「細路，基金導師校友社區開學典禮正式開始啦——由 0 分到 100 分，今日 Acme 嘅機會會由校友親手傳入社區，陪下一批 0 分新生行落去。下一站，又會係邊度？呢一步，又邊個估到？」？睇到最後一句撳一下對話框，係咪自動關閉返去設定？已睇段數有冇變（預覽唔應該變）？截圖貼返嚟 🙏',
     '「今次改咗咩」popup 劇情項結尾係咪完整寫住「結尾留鈎：下一站又會係邊度？呢一步，又邊個估到？」？劇情進度清單係咪變咗 71 段、順序冇亂？',
-    '版本切換清單有冇 v0.22.96（最新測試版）同 v0.22.95 快照？'
+    '版本切換清單有冇 v0.22.97（最新測試版）同 v0.22.96 快照？'
   ]
 };
 window.acmeWhatsNewKey=function(v){return 'acmeWhatsNewSeen:'+v;};
@@ -6177,44 +6215,77 @@ window.acmeBugReportText=function(info){
   }
   var TEACHER_IMG={billy:'assets/char-billy.webp?v=0.16.1',windson:'assets/char-windson.webp?v=0.16.1',
     zhou:'assets/char-chow.webp',mrslee:'assets/char-mrslee.webp',
-    assistant:'assets/char-student.webp'};
+    liangjian0:'assets/char-liangjian0.webp?v=0.22.93',assistant:'assets/char-student.webp'};
+  /* v0.22.97 (YK): visit other centres in 2.5D + see ALL floors.
+     Public profile only carries aggregate stats (level/seats/students/
+     teacherTypes), no per-floor layout, so floors/desks/teachers are
+     generated from those aggregates and labelled as such (read-only). */
   function openVisit(info){
     var b=BUILDINGS[info.owner.level-1], ost=info.owner.stats||{};
+    var floors=Math.max(1,b.interiorFloors||1);
     document.getElementById('stVisitTitle').textContent=
-      '👀 '+info.owner.name+'嘅課室';
-    var teachersHtml='', shown=0;
-    ['mrslee','zhou','windson','billy','assistant'].forEach(function(id){
+      '👀 '+info.owner.name+'嘅補習社（2.5D 參觀）';
+    var teacherIds=[];
+    ['mrslee','zhou','windson','billy','liangjian0','assistant'].forEach(function(id){
       var n=(ost.teacherTypes&&ost.teacherTypes[id])||0;
-      for(var i=0;i<n&&shown<6;i++,shown++)
-        teachersHtml+='<img alt="" src="'+TEACHER_IMG[id]+'">';
+      for(var i=0;i<n;i++)teacherIds.push(id);
     });
-    if(!teachersHtml)teachersHtml='<img alt="" src="assets/char-student.webp">';
-    var seatsShown=Math.min(24,Math.max(4,ost.seats||4));
-    var sitting=Math.min(seatsShown,ost.students||0);
-    var desksHtml='';
-    for(var i=0;i<seatsShown;i++){
-      var stu='';
-      if(i<sitting&&window.AcmeStudents)
-        stu='<img alt="" src="'+window.AcmeStudents.spriteDataURL(
-          window.AcmeStudents.ROSTER[(i*7+info.plot*3)%100])+'">';
-      desksHtml+='<div class="visit-seat">'+stu+'<div class="desk"></div></div>';
+    var seatsPerFloor=Math.max(4,Math.min(18,Math.ceil((ost.seats||4)/floors)));
+    var sitPerFloor=Math.min(seatsPerFloor,Math.ceil((ost.students||0)/floors));
+    var tabsHtml='', floorsHtml='';
+    if(floors>1){
+      tabsHtml='<div class="visit-floor-tabs"><button type="button" class="on" data-visit-floor="all">🏢 全部樓層</button>';
+      for(var f=floors;f>=1;f--)
+        tabsHtml+='<button type="button" data-visit-floor="'+f+'">'+f+'F</button>';
+      tabsHtml+='</div>';
     }
-    document.getElementById('stVisitBody').innerHTML=
-      '<div class="visit-room">'+
-        '<div class="visit-board">'+escHtml(info.owner.name)+'補習社'+
-          '<small>Lv'+b.level+' '+b.name+' · '+b.perk+'</small></div>'+
-        '<div class="visit-teachers">'+teachersHtml+'</div>'+
-        '<div class="visit-desks">'+desksHtml+'</div>'+
-      '</div>'+
+    for(var fl=floors;fl>=1;fl--){
+      var teachersHtml='';
+      teacherIds.forEach(function(id,idx){
+        if(idx%floors===fl-1&&teachersHtml.split('<img').length<=3)
+          teachersHtml+='<img alt="" src="'+TEACHER_IMG[id]+'">';
+      });
+      if(!teachersHtml&&fl===1)teachersHtml='<img alt="" src="assets/char-student.webp">';
+      var rowsHtml='';
+      for(var r=0;r<3;r++){
+        rowsHtml+='<div class="vf-row r'+r+'">';
+        for(var i=r*6;i<Math.min(seatsPerFloor,r*6+6);i++){
+          var stu='';
+          if(i<sitPerFloor&&window.AcmeStudents)
+            stu='<img alt="" src="'+window.AcmeStudents.spriteDataURL(
+              window.AcmeStudents.ROSTER[((fl-1)*18+i*7+info.plot*3)%100])+'">';
+          rowsHtml+='<div class="visit-seat iso">'+stu+'<div class="desk"></div></div>';
+        }
+        rowsHtml+='</div>';
+      }
+      floorsHtml+='<div class="visit-floor" data-floor="'+fl+'">'+
+        '<div class="vf-top"></div><div class="vf-side"></div>'+
+        '<div class="vf-front"><span class="vf-label">'+fl+'F</span>'+
+        (fl===floors?'<span class="vf-board">'+escHtml(info.owner.name)+'補習社 · Lv'+b.level+' '+b.name+'</span>':'')+
+        '<div class="vf-teachers">'+teachersHtml+'</div>'+
+        '<div class="vf-rows">'+rowsHtml+'</div></div></div>';
+    }
+    document.getElementById('stVisitBody').innerHTML=tabsHtml+
+      '<div class="visit-building">'+floorsHtml+'</div>'+
       '<div class="visit-stats">'+
+        '<span>🏢 '+floors+' 層課室</span>'+
         '<span>⭐ 聲譽 '+(ost.stars!=null?Number(ost.stars).toFixed(1):'—')+'</span>'+
         '<span>👩‍🏫 老師 '+(ost.teachers||0)+' 位</span>'+
         '<span>🪑 座位使用 '+(ost.students||0)+'/'+(ost.seats||0)+' 位</span>'+
         '<span>💰 學費約 $'+fmt(ost.fee||0)+'</span>'+
         '<span>🏢 空間最多 '+fmt(b.cap)+' 位</span>'+
       '</div>'+
-      '<p class="st-sub">唯讀參觀：呢個課室畫面係跟對方公開數據（等級、座位、老師、學生、聲譽）生成，唔係佢真實佈置，亦改唔到佢啲嘢。'+
+      '<p class="st-sub">唯讀 2.5D 參觀：成棟樓逐層疊起俾你睇晒，上面可以揀「全部樓層」或者逐層睇。畫面係跟對方公開數據（等級、座位、老師、學生、聲譽）生成，唔係佢真實逐層佈置，亦改唔到佢啲嘢。'+
       (info.simulated?'呢位係模擬對手。':'')+'</p>';
+    document.querySelectorAll('[data-visit-floor]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        document.querySelectorAll('[data-visit-floor]').forEach(function(x){
+          x.classList.toggle('on',x===btn);});
+        var want=btn.getAttribute('data-visit-floor');
+        document.querySelectorAll('.visit-floor').forEach(function(el){
+          el.style.display=(want==='all'||el.getAttribute('data-floor')===want)?'':'none';});
+      });
+    });
     openStSheet('stVisitSheet');
   }
   document.getElementById('stVisitBack').addEventListener('click',closeStSheets);

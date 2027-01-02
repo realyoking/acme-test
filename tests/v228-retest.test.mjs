@@ -1,7 +1,7 @@
 import fs from 'node:fs'; import assert from 'node:assert';
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 assert.equal(JSON.parse(fs.readFileSync(new URL('../version.json',import.meta.url),'utf8')).version,'0.22.21');
-assert.ok(html.includes("window.ACME_VERSION='0.22.95'"));
+assert.ok(html.includes("window.ACME_VERSION='0.22.97'"));
 assert.ok(html.includes('倍數 ×0–×50'),'casino multiplier range in description');
 for(const id of ['goldstatue','vipwing','empirecrown','onlinecourse','examcamp','franchise','aiplatform'])
   assert.ok(html.includes(`{id:'${id}',max:10,`),id+' Lv cap');
